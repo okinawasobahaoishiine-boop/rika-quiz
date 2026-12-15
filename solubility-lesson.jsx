@@ -56,6 +56,7 @@ function SolubilitySummary({openComic}) {
    <p className="reader-key">40℃の<strong>約64 gは溶ける限界</strong>です。次の再結晶の例で、実際に溶かす量は60 gです。</p>
   </LessonSummarySection>
   <LessonSummarySection id="solubility-summary-recrystallization" title="再結晶：一度溶かしたものを結晶へ" page={1} openComic={openComic}>
+   <ScienceClip file="recrystallization-20261215.mp4" title="動画：冷やすとなぜ結晶が出る？" summary="硝酸カリウムを例に、水温が下がると溶けていられる量がどう変わるかを確かめよう。（字幕あり・音声なし）"/>
    <p>固体の物質を水に溶かし、再び結晶として取り出すことを<strong>再結晶</strong>といいます。</p>
    <p>例2では、40℃の<strong>水100 g</strong>に硝酸カリウム<strong>60 gを全部溶かし</strong>、20℃に冷やします。<strong>水は蒸発しない</strong>条件です。</p>
    <table className="solubility-crystals-table"><caption>例2：溶かした60 gを、冷却前後で比べる</caption><thead><tr><th>条件</th><th>溶けている量</th><th>出てくる結晶</th></tr></thead><tbody><tr><th>40℃</th><td>60 g</td><td>なし</td></tr><tr><th>20℃に冷却</th><td>約32 g</td><td>約28 g</td></tr></tbody></table>

@@ -28,6 +28,19 @@ const ANIMATION_LESSONS={
     note:"車は、左右の車輪が速さの変わる場所に入るときのたとえです。光そのものが車のような形をしているわけではありません。"
   }
 };
+
+function ScienceClip({file,title,summary}) {
+ const [opened,setOpened]=React.useState(false);
+ return <section aria-label={title} style={{margin:"16px 0",padding:"13px",border:"1px solid #b9cdd3",borderRadius:12,background:"#f6fafb"}}>
+   <h2 style={{margin:"0 0 4px",fontWeight:800}}>{title}</h2>
+   <p style={{margin:"0 0 10px"}}>{summary}</p>
+   {opened ? <>
+      <video aria-label={title} src={"assets/animations/"+file} controls playsInline preload="metadata" style={{width:"100%",maxWidth:360,maxHeight:"65vh",margin:"0 auto 10px",display:"block",borderRadius:9,background:"#111"}}/>
+      <Btn onClick={()=>setOpened(false)}>動画を閉じる</Btn>
+   </> : <Btn kind="main" onClick={()=>setOpened(true)}>字幕付き動画を開く</Btn>}
+ </section>;
+}
+
 function AnimationLesson({topic}) {
  const lesson=ANIMATION_LESSONS[topic],water=topic==="water-balance-explanation";
  const stillText=["左右の物質を書く。","酸素は左1個、右2個。","左に水を1分子。酸素がそろう。","今度は水素が左4個、右2個。","右に水素を1分子。水素もそろう。","酸素は2個ずつ、水素は4個ずつ。"];
@@ -52,6 +65,7 @@ function AnimationLesson({topic}) {
  const stillActive=water&&!gif;
  return <article className="animation-lesson">
    <header><p className="eyebrow">{lesson.eyebrow}</p><h1 className="text-2xl font-black">{lesson.title}</h1><p>{lesson.lead}</p></header>
+   {topic==="blood-circulation-explanation"&&<ScienceClip file="pulmonary-route-20261215.mp4" title="ズーム解説：肺循環" summary="右心室から肺を通って左心房に戻るまで。どこで酸素を受け取るか、血管をたどって確かめよう。（字幕あり・音声なし）"/>}
    <div style={controls} role="group" aria-label="見る方法">
     {water&&<button type="button" className="lesson-topic-entry" style={{width:"auto",padding:"8px 12px",minHeight:44}} onClick={showStill} aria-pressed={stillActive}>静止画で一コマずつ</button>}
     <Btn kind="main" onClick={play}>{gif?"最初から再生":water?"GIFで通して見る":"アニメーションを再生"}</Btn>
