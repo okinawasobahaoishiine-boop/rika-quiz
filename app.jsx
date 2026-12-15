@@ -1029,7 +1029,7 @@ const ScienceNavigation = React.createContext(null);
 
 function syncLessonLocation(screen) {
   LESSON_RESTORE_PENDING=false;
-  const topics={"solubility-explanation":"solubility-crystallization","dissolving-explanation":"dissolving","states-explanation":"states-temperature","density-explanation":"density","organic-explanation":"organic-inorganic","gases-explanation":"gases","metal-explanation":"metal-nonmetal"};
+  const topics={"water-balance-explanation":"water-balance","refraction-explanation":"refraction","blood-circulation-explanation":"blood-circulation","moon-phase-explanation":"moon-phase","solubility-explanation":"solubility-crystallization","dissolving-explanation":"dissolving","states-explanation":"states-temperature","density-explanation":"density","organic-explanation":"organic-inorganic","gases-explanation":"gases","metal-explanation":"metal-nonmetal"};
   const url=new URL(location.href);
   if(topics[screen])url.searchParams.set("explanation",topics[screen]);else url.searchParams.delete("explanation");
   if(/^(#density-|#organic-|#gases-|#states-|#dissolving-|#solubility-|#metal-)/.test(url.hash))url.hash="";
@@ -1037,7 +1037,7 @@ function syncLessonLocation(screen) {
 }
 
 function App() {
-  const initialScreen = INITIAL_QUIZ_SESSION?.screen || ({"solubility-crystallization":"solubility-explanation","dissolving":"dissolving-explanation","states-temperature":"states-explanation","metal-nonmetal":"metal-explanation",density:"density-explanation","organic-inorganic":"organic-explanation",gases:"gases-explanation"}[new URLSearchParams(window.location.search).get("explanation")] || "home");
+  const initialScreen = INITIAL_QUIZ_SESSION?.screen || ({"water-balance":"water-balance-explanation","refraction":"refraction-explanation","blood-circulation":"blood-circulation-explanation","moon-phase":"moon-phase-explanation","solubility-crystallization":"solubility-explanation","dissolving":"dissolving-explanation","states-temperature":"states-explanation","metal-nonmetal":"metal-explanation",density:"density-explanation","organic-inorganic":"organic-explanation",gases:"gases-explanation"}[new URLSearchParams(window.location.search).get("explanation")] || "home");
   const [scr, updateScreen] = useState(initialScreen);
   const navigation = React.useRef({ current: initialScreen, trail: INITIAL_QUIZ_SESSION ? ["home", "questions"] : [] });
   const setScr = (next) => {
@@ -1577,7 +1577,7 @@ function ScienceApp() {
       setScr("ready");
     };
 
-  if (scr === "profile" || (!profileSaved && !["explanations", "metal-explanation", "density-explanation", "organic-explanation", "gases-explanation", "states-explanation", "dissolving-explanation", "solubility-explanation", "explanation-updates"].includes(scr)))
+  if (scr === "profile" || (!profileSaved && !["water-balance-explanation","refraction-explanation","blood-circulation-explanation","moon-phase-explanation","explanations", "metal-explanation", "density-explanation", "organic-explanation", "gases-explanation", "states-explanation", "dissolving-explanation", "solubility-explanation", "explanation-updates"].includes(scr)))
     return (
       <Main>
         <C>
@@ -1621,6 +1621,8 @@ function ScienceApp() {
         </C>
       </Main>
     );
+  if (Object.hasOwn(ANIMATION_LESSONS,scr))
+    return <Main><C><AnimationLesson key={scr} topic={scr} /></C></Main>;
   if (scr === "solubility-explanation")
     return <Main><C><LessonReader topic="solubility-crystallization"><SolubilityExplanation /></LessonReader></C></Main>;
   if (scr === "dissolving-explanation")
@@ -1639,7 +1641,8 @@ function ScienceApp() {
     return (
       <Main>
         <C>
-          <header><p className="eyebrow">中学1年・化学</p><h1 className="text-2xl font-black">解説を読む</h1><p>文章と図で、物質の性質を理解しよう。</p></header>
+          <header><p className="eyebrow">中学理科</p><h1 className="text-2xl font-black">解説を読む</h1><p>アニメーション・図・文章で、なぜそうなるかを確かめよう。</p></header>
+          {Object.entries(ANIMATION_LESSONS).map(([id,lesson])=><button key={id} className="lesson-topic-entry" onClick={()=>setScr(id)}><span><strong>{lesson.title}</strong><small>{lesson.eyebrow}／{id==="water-balance-explanation" ? "静止画とGIF" : "GIFと理由のまとめ"}</small></span><span aria-hidden="true">→</span></button>)}
           <button className="lesson-topic-entry" onClick={() => setScr("metal-explanation")}><span><strong>金属と非金属</strong><small>図解付きページ／金属光沢・電気・熱・展性と延性</small></span><span aria-hidden="true">→</span></button>
           <button className="lesson-topic-entry" onClick={() => setScr("density-explanation")}><span><strong>密度</strong><small>表と図のまとめ＋漫画9ページ／質量・体積・計算・浮沈</small></span><span aria-hidden="true">→</span></button>
           <button className="lesson-topic-entry" onClick={() => setScr("organic-explanation")}><span><strong>有機物と無機物</strong><small>表と図のまとめ＋漫画5ページ／加熱・燃焼・分類</small></span><span aria-hidden="true">→</span></button>
@@ -2125,7 +2128,7 @@ function Main({ children, className = "" }) {
       <nav className="science-bottom-nav" aria-label="画面下の移動ボタン">
         {SCIENCE_IS_PREVIEW && <p className="science-preview-nav-label">テスト版・本番の記録には反映されません</p>}
         <div className="science-bottom-nav-inner">
-          <Btn kind="main" onClick={navigation.goBack} disabled={navigation.scr === "home"}>{["density-explanation","organic-explanation","gases-explanation","states-explanation","dissolving-explanation","solubility-explanation"].includes(navigation.scr) ? (navigation.previousScreen==="result"?"← 結果へ":navigation.previousScreen==="explanations"?"← 解説一覧へ":navigation.previousScreen==="explanation-updates"?"← 更新情報へ":"← ホームへ") : "← 戻る"}</Btn>
+          <Btn kind="main" onClick={navigation.goBack} disabled={navigation.scr === "home"}>{(Object.hasOwn(ANIMATION_LESSONS,navigation.scr)||["density-explanation","organic-explanation","gases-explanation","states-explanation","dissolving-explanation","solubility-explanation"].includes(navigation.scr)) ? (navigation.previousScreen==="result"?"← 結果へ":navigation.previousScreen==="explanations"?"← 解説一覧へ":navigation.previousScreen==="explanation-updates"?"← 更新情報へ":"← ホームへ") : "← 戻る"}</Btn>
           <Btn onClick={navigation.goHome} disabled={navigation.scr === "home"}>理科ホーム</Btn>
         </div>
       </nav>
