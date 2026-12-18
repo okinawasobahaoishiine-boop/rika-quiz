@@ -1650,6 +1650,7 @@ function ScienceApp() {
           <button className="lesson-topic-entry" onClick={() => setScr("dissolving-explanation")}><span><strong>溶けるしくみ</strong><small>用語・粒子モデルのまとめ＋漫画1ページ／質量・濃度などは準備中</small></span><span aria-hidden="true">→</span></button>
           <button className="lesson-topic-entry" onClick={() => setScr("states-explanation")}><span><strong>状態変化と温度</strong><small>図と表のまとめ＋漫画4ページ／加熱グラフ・蒸発と沸騰の比較</small></span><span aria-hidden="true">→</span></button>
           <button className="lesson-topic-entry" onClick={() => setScr("gases-explanation")}><span><strong>気体の性質と集め方</strong><small>表と図のまとめ＋漫画10ページ／5種類の特徴・実験・集め方</small></span><span aria-hidden="true">→</span></button>
+          <a className="lesson-topic-entry" href="./weather-winds.html"><span><strong>海陸風と季節風</strong><small>中2・天気／仕組みがわかる動画2本</small></span><span aria-hidden="true">→</span></a>
           <p className="text-sm text-slate-600">ほかのテーマは順次制作します。</p>
         </C>
       </Main>
@@ -1667,6 +1668,7 @@ function ScienceApp() {
             <p className="text-sm muted">公開中の解説と、制作中のテーマをこちらに掲載します。</p>
           </div>
           <section className="explanation-status-list" aria-label="解説の制作状況">
+            <article><h2>海陸風と季節風 <span className="explanation-state">動画・公開中</span></h2><p>昼夜・季節によって風向が変わる理由を、温度差と気圧配置から解説します。</p><a href="./weather-winds.html">海陸風と季節風の動画を見る</a></article>
             <article>
               <h2>金属と非金属 <span className="explanation-state">{SCIENCE_IS_PREVIEW ? "図解ページ・テスト公開" : "図解ページ・公開中"}</span></h2>
               <p>7つの項目を文章と図で読むページ版を追加しました。</p>
@@ -1719,7 +1721,7 @@ function ScienceApp() {
               </button>
               <button className="home-entry home-entry-explanation" onClick={() => setScr("explanations")}>
                 <span className="home-entry-icon" aria-hidden="true">📖</span>
-                <span><strong>解説を読む</strong><small>密度・有機物・気体・状態変化・溶けるしくみ・溶解度、金属の図解<br />文章と図で理解を深める</small></span>
+                <span><strong>解説を読む</strong><small>金属・密度・気体・状態変化・天気など<br />文章・図・動画で理解を深める</small></span>
                 <span aria-hidden="true">→</span>
               </button>
               <button className="home-entry home-entry-records" onClick={() => setScr("records")}>
