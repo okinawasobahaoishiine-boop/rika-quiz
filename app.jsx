@@ -1650,6 +1650,7 @@ function ScienceApp() {
           <button className="lesson-topic-entry" onClick={() => setScr("dissolving-explanation")}><span><strong>溶けるしくみ</strong><small>用語・粒子モデルのまとめ＋漫画1ページ／質量・濃度などは準備中</small></span><span aria-hidden="true">→</span></button>
           <button className="lesson-topic-entry" onClick={() => setScr("states-explanation")}><span><strong>状態変化と温度</strong><small>図と表のまとめ＋漫画4ページ／加熱グラフ・蒸発と沸騰の比較</small></span><span aria-hidden="true">→</span></button>
           <button className="lesson-topic-entry" onClick={() => setScr("gases-explanation")}><span><strong>気体の性質と集め方</strong><small>表と図のまとめ＋漫画10ページ／5種類の特徴・実験・集め方</small></span><span aria-hidden="true">→</span></button>
+          <a className="lesson-topic-entry" href="./cell-division.html"><span><strong>体細胞分裂：タマネギの根はどう伸びる？</strong><small>中3・生物／34秒の水彩アニメーション</small></span><span aria-hidden="true">→</span></a>
           <a className="lesson-topic-entry" href="./weather-winds.html"><span><strong>海陸風と季節風</strong><small>中2・天気／仕組みがわかる動画2本</small></span><span aria-hidden="true">→</span></a>
           <p className="text-sm text-slate-600">ほかのテーマは順次制作します。</p>
         </C>
