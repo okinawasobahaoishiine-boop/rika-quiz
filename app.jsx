@@ -1027,49 +1027,125 @@ function HomeMotivation({
 
 const ScienceNavigation = React.createContext(null);
 
-function syncLessonLocation(screen) {
+const SCIENCE_NAV_KEY = "scienceNavigationV1";
+const SCIENCE_LESSON_TOPICS = {
+  "water-balance-explanation":"water-balance","refraction-explanation":"refraction",
+  "blood-circulation-explanation":"blood-circulation","moon-phase-explanation":"moon-phase",
+  "solubility-explanation":"solubility-crystallization","dissolving-explanation":"dissolving",
+  "states-explanation":"states-temperature","density-explanation":"density",
+  "organic-explanation":"organic-inorganic","gases-explanation":"gases","metal-explanation":"metal-nonmetal",
+};
+const SCIENCE_ATTEMPT_SCREENS = new Set(["ready","quiz","result"]);
+const SCIENCE_SCREEN_SET = new Set([
+  "home","questions","profile","soon","records","explanations","explanation-updates",
+  ...Object.keys(SCIENCE_LESSON_TOPICS),
+]);
+const validScienceScreen = screen => SCIENCE_SCREEN_SET.has(screen) || SCIENCE_ATTEMPT_SCREENS.has(screen);
+
+function readScienceNav(state) {
+  const entry = state?.[SCIENCE_NAV_KEY];
+  if (!entry || !validScienceScreen(entry.screen) || !Number.isInteger(entry.depth) || entry.depth < 0 ||
+      !Array.isArray(entry.trail) || !entry.trail.every(validScienceScreen)) return null;
+  return entry;
+}
+
+function scienceLocation(screen) {
   LESSON_RESTORE_PENDING=false;
-  const topics={"water-balance-explanation":"water-balance","refraction-explanation":"refraction","blood-circulation-explanation":"blood-circulation","moon-phase-explanation":"moon-phase","solubility-explanation":"solubility-crystallization","dissolving-explanation":"dissolving","states-explanation":"states-temperature","density-explanation":"density","organic-explanation":"organic-inorganic","gases-explanation":"gases","metal-explanation":"metal-nonmetal"};
   const url=new URL(location.href);
-  if(topics[screen])url.searchParams.set("explanation",topics[screen]);else url.searchParams.delete("explanation");
+  if(SCIENCE_LESSON_TOPICS[screen])url.searchParams.set("explanation",SCIENCE_LESSON_TOPICS[screen]);
+  else url.searchParams.delete("explanation");
   if(/^(#density-|#organic-|#gases-|#states-|#dissolving-|#solubility-|#metal-)/.test(url.hash))url.hash="";
-  history.replaceState({...history.state,lessonReader:null},"",url.pathname+url.search+url.hash);
+  return url.pathname+url.search+url.hash;
 }
 
 function App() {
-  const initialScreen = INITIAL_QUIZ_SESSION?.screen || ({"water-balance":"water-balance-explanation","refraction":"refraction-explanation","blood-circulation":"blood-circulation-explanation","moon-phase":"moon-phase-explanation","solubility-crystallization":"solubility-explanation","dissolving":"dissolving-explanation","states-temperature":"states-explanation","metal-nonmetal":"metal-explanation",density:"density-explanation","organic-inorganic":"organic-explanation",gases:"gases-explanation"}[new URLSearchParams(window.location.search).get("explanation")] || "home");
-  const [scr, updateScreen] = useState(initialScreen);
-  const navigation = React.useRef({ current: initialScreen, trail: INITIAL_QUIZ_SESSION ? ["home", "questions"] : [] });
-  const setScr = (next) => {
-    const nav = navigation.current;
-    if (next === nav.current) return;
-    if (next === "home") nav.trail = [];
-    else nav.trail.push(nav.current);
-    nav.current = next;
-    syncLessonLocation(next);
-    updateScreen(next);
+  const [initial] = useState(() => {
+    const saved = readScienceNav(history.state);
+    const topic = new URLSearchParams(location.search).get("explanation");
+    const deep = Object.keys(SCIENCE_LESSON_TOPICS).find(screen => SCIENCE_LESSON_TOPICS[screen] === topic);
+    const restored = INITIAL_QUIZ_SESSION?.screen;
+    const screen = deep || restored || (saved && !SCIENCE_ATTEMPT_SCREENS.has(saved.screen) ? saved.screen : saved?.trail.at(-1)) || "home";
+    // On reload, only a real restored quiz session can open an attempt screen.
+    const safeScreen = SCIENCE_ATTEMPT_SCREENS.has(screen) && !deep && !restored ? "home" : screen;
+    const flow = saved?.flow || "";
+    return {
+      screen:safeScreen, depth:saved?.depth ?? 0,
+      trail:saved?.screen===safeScreen ? saved.trail : (restored ? ["home","questions"] : []),
+      flow,
+    };
+  });
+  const [scr, updateScreen] = useState(initial.screen);
+  const navigation = React.useRef({entry:initial, activeFlow:initial.flow, recovering:false, pendingBack:false});
+  const readPrevious = entry => entry.trail.at(-1) || "home";
+  const draw = entry => {
+    navigation.current.entry=entry;
+    updateScreen(entry.screen);
   };
-  const allowLeave = () => navigation.current.current !== "quiz" || window.confirm(
+  const allowLeave = () => navigation.current.entry.screen !== "quiz" || window.confirm(
     "学習を中断しますか？今回の途中の回答は保存されません。過去の学習記録は残ります。",
   );
+  const setScr = (next) => {
+    const nav=navigation.current;
+    const old=nav.entry;
+    if (next===old.screen) return;
+    // A quiz attempt is one browser entry: never return to a running or completed test.
+    const replace=SCIENCE_ATTEMPT_SCREENS.has(old.screen) &&
+      (SCIENCE_ATTEMPT_SCREENS.has(next) || next==="home");
+    const flow=next==="ready" ? (Date.now().toString(36)+":"+Math.random().toString(36).slice(2)) : nav.activeFlow;
+    if(next==="ready")nav.activeFlow=flow;
+    const entry={
+      screen:next, depth:old.depth+(replace?0:1),
+      trail:next==="home" ? [] : replace ? old.trail : [...old.trail,old.screen],
+      flow:SCIENCE_ATTEMPT_SCREENS.has(next)?flow:"",
+    };
+    history[replace ? "replaceState" : "pushState"](
+      {...history.state,[SCIENCE_NAV_KEY]:entry,lessonReader:null},"",scienceLocation(next)
+    );
+    draw(entry);
+  };
+  React.useLayoutEffect(() => {
+    history.replaceState({...history.state,[SCIENCE_NAV_KEY]:initial},"");
+    const onPop = event => {
+      const nav=navigation.current, next=readScienceNav(event.state);
+      nav.pendingBack=false;
+      if(!next)return;
+      if(nav.recovering){nav.recovering=false;return;}
+      if(nav.entry.screen==="quiz" && next.screen!=="quiz" && !allowLeave()) {
+        nav.recovering=true;
+        history.forward();
+        return;
+      }
+      if(next.screen==="quiz" || (SCIENCE_ATTEMPT_SCREENS.has(next.screen) && next.flow!==nav.activeFlow)){
+        // Forward after abandoning a quiz or returning to a superseded attempt
+        // must not revive old answers or a stale clock.
+        const previous=[...next.trail].reverse().find(screen=>!SCIENCE_ATTEMPT_SCREENS.has(screen)) || "home";
+        const safe={...next,screen:previous,flow:"",trail:previous==="home"?[]:next.trail.slice(0,next.trail.lastIndexOf(previous))};
+        history.replaceState({...history.state,[SCIENCE_NAV_KEY]:safe,lessonReader:null},"",scienceLocation(previous));
+        draw(safe);
+        return;
+      }
+      // Reader summary/comic entries keep this same screen and restore independently.
+      if(next.screen!==nav.entry.screen)LESSON_RESTORE_PENDING=false;
+      draw(next);
+    };
+    window.addEventListener("popstate",onPop);
+    return () => window.removeEventListener("popstate",onPop);
+  }, []);
   const goBack = () => {
-    if (!allowLeave()) return;
-    const nav = navigation.current;
-    let previous;
-    if (nav.current === "quiz" || nav.current === "ready") {
-      previous = nav.trail.includes("questions") ? "questions" : "home";
-      nav.trail = [];
-    } else if (nav.current === "result") {
-      previous = "home";
-      nav.trail = [];
-    } else previous = nav.trail.pop() || "home";
-    nav.current = previous;
-    syncLessonLocation(previous);
-    updateScreen(previous);
+    const {entry}=navigation.current;
+    const nav=navigation.current;
+    if(nav.pendingBack||nav.recovering)return;
+    if(entry.depth>0){nav.pendingBack=true;history.back();return;}
+    if(!allowLeave())return;
+    const previous=readPrevious(entry);
+    if(previous===entry.screen)return;
+    const fallback={...entry,screen:previous,trail:entry.trail.slice(0,-1),flow:""};
+    history.replaceState({...history.state,[SCIENCE_NAV_KEY]:fallback,lessonReader:null},"",scienceLocation(previous));
+    draw(fallback);
   };
   const goHome = () => { if (allowLeave()) setScr("home"); };
   return (
-    <ScienceNavigation.Provider value={{ scr, setScr, goBack, goHome, previousScreen:navigation.current.trail.at(-1) }}>
+    <ScienceNavigation.Provider value={{ scr, setScr, goBack, goHome, previousScreen:navigation.current.entry.trail.at(-1) }}>
       <ScienceApp />
     </ScienceNavigation.Provider>
   );
