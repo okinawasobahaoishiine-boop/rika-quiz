@@ -1744,8 +1744,8 @@ function ScienceApp() {
       </Main>
     );
   const latestScienceUpdates = [
-    {iso:"2026-12-22",type:"使いやすさ", title:"スマホの戻るボタンに対応",description:"解説や問題の選択画面を、一つ前の画面へ戻れるようにしました。",screen:"explanations",action:"解説を読む"},
-    {iso:"2026-12-21",type:"解説動画", title:"20本の解説動画をまとめました",description:"雲・前線・海陸風・季節風、滑車、遺伝など。解説のページからそれぞれの動画を見られます。",href:"./video-library.html",action:"動画一覧を開く"},
+    {iso:"2026-12-22",type:"使いやすさ", title:"スマホの戻るボタンに対応",description:"アプリの中で解説や問題の画面を開いたあと、端末の戻るボタンで一つ前の画面へ戻れます。",screen:"explanations",action:"解説を読む"},
+    {iso:"2026-12-21",type:"解説動画", title:"20本の解説動画をまとめました",description:"雲・前線・海陸風・季節風、滑車、遺伝など、公開中の20本をまとめました。各小単元からも見られます。",href:"./video-library.html",action:"動画一覧を開く"},
     {iso:"2026-12-21",type:"解説の整理", title:"物理・化学・生物・地学から探せます",description:"「解説を読む」を、分野 → 学年 → 小単元の順に探せるようにしました。",screen:"explanations",action:"分野別の解説を開く"},
   ];
   const latestUpdateCards = (compact = false) => latestScienceUpdates.map(({iso,type,title,description,screen,href,action}) => {
@@ -1762,19 +1762,19 @@ function ScienceApp() {
       <Main>
         <C>
           <header className="science-page-heading">
-            <b>{scr === "explanation-updates" ? "解説の更新情報" : "解説を読む"}</b>
+            <b>{scr === "explanation-updates" ? "サイトの更新情報" : "解説を読む"}</b>
           </header>
           <div>
             <p className="eyebrow">理科一問一答</p>
-            <h1 className="text-2xl font-black">解説の更新情報</h1>
-            <p className="text-sm muted">新しい解説や使い方の変更を、新しい順に掲載します。</p>
+            <h1 className="text-2xl font-black">サイトの更新情報</h1>
+            <p className="text-sm muted">理科サイトで変わったところを、新しい順に紹介します。</p>
           </div>
-          <section aria-label="最近の更新" style={{margin:"14px 0 22px"}}>
-            <h2 className="font-bold">最近の更新</h2>
+          <section aria-label="新しくできるようになったこと" style={{margin:"14px 0 22px"}}>
+            <h2 className="font-bold">新しくできるようになったこと</h2>
             {latestUpdateCards()}
           </section>
-          <section className="explanation-status-list" aria-label="これまでの解説と制作状況">
-            <h2 className="font-bold">これまでの解説と制作状況</h2>
+          <section className="explanation-status-list" aria-label="これまでの解説の更新・制作状況">
+            <h2 className="font-bold">これまでの解説の更新・制作状況</h2>
             <article><h2>海陸風と季節風 <span className="explanation-state">動画・公開中</span></h2><p>昼夜・季節によって風向が変わる理由を、温度差と気圧配置から解説します。</p><a href="./weather-winds.html">海陸風と季節風の動画を見る</a></article>
             <article>
               <h2>金属と非金属 <span className="explanation-state">{SCIENCE_IS_PREVIEW ? "図解ページ・テスト公開" : "図解ページ・公開中"}</span></h2>
@@ -1848,18 +1848,8 @@ function ScienceApp() {
             </div>
           </section>
           <section className="home-explanation-updates" aria-labelledby="home-updates-heading">
-            <div className="home-updates-heading"><h2 id="home-updates-heading">解説の更新情報</h2><button onClick={() => setScr("explanation-updates")}>一覧を見る →</button></div>
+            <div className="home-updates-heading"><h2 id="home-updates-heading">サイトの更新情報</h2><button onClick={() => setScr("explanation-updates")}>一覧を見る →</button></div>
             {latestUpdateCards(true)}
-            <button className="home-update-item" onClick={() => setScr("solubility-explanation")}><strong>溶解度と再結晶 <span className="explanation-state">概説漫画1ページを追加</span></strong><span>11月5日・中1 化学／水100 g・溶け残りと再結晶の違い</span></button>
-            <button className="home-update-item" onClick={() => setScr("dissolving-explanation")}><strong>溶けるしくみ <span className="explanation-state">溶質・溶媒・溶液の漫画を追加</span></strong><span>10月30日・中1 化学／用語1ページ・表と粒子の模式図</span></button>
-            <button className="home-update-item" onClick={() => setScr("states-explanation")}><strong>状態変化と温度 <span className="explanation-state">蒸発と沸騰の漫画を追加</span></strong><span>10月21日・中1 化学／漫画4ページ・蒸発と沸騰の比較表を追加</span></button>
-            <button className="home-update-item" onClick={() => setScr("gases-explanation")}><strong>気体の性質と集め方 <span className="explanation-state">漫画10ページを追加</span></strong><span>10月19日・中1 化学／アンモニア噴水・目次・拡大表示付き</span></button>
-            <button className="home-update-item" onClick={() => setScr("organic-explanation")}><strong>有機物と無機物 <span className="explanation-state">漫画5ページを追加</span></strong><span>10月17日・中1 化学／結晶修正版・目次・拡大表示付き</span></button>
-            <button className="home-update-item" onClick={() => setScr("density-explanation")}><strong>密度 <span className="explanation-state">漫画9ページを追加</span></strong><span>10月16日・中1 化学／目次・拡大表示付き</span></button>
-            <button className="home-update-item" onClick={() => setScr("metal-explanation")}>
-              <strong>金属と非金属 <span className="explanation-state">図解ページを追加</span></strong>
-              <span>10月16日・中1 化学／文章と図のページ版を{SCIENCE_IS_PREVIEW ? "テスト公開" : "公開"}</span>
-            </button>
           </section>
           </>}
           <div className="save-status" role="status">
