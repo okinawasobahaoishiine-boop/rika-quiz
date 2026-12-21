@@ -1642,6 +1642,7 @@ function ScienceApp() {
       <Main>
         <C>
           <header><p className="eyebrow">中学理科</p><h1 className="text-2xl font-black">解説を読む</h1><p>アニメーション・図・文章で、なぜそうなるかを確かめよう。</p></header>
+          <a className="lesson-topic-entry" href="./video-library.html"><span><strong>解説動画を分野から探す</strong><small>物理・化学・生物・地学 → 学年 → 小単元</small></span><span aria-hidden="true">→</span></a>
           {Object.entries(ANIMATION_LESSONS).map(([id,lesson])=><button key={id} className="lesson-topic-entry" onClick={()=>setScr(id)}><span><strong>{lesson.title}</strong><small>{lesson.eyebrow}／{id==="water-balance-explanation" ? "静止画とGIF" : "GIFと理由のまとめ"}</small></span><span aria-hidden="true">→</span></button>)}
           <button className="lesson-topic-entry" onClick={() => setScr("metal-explanation")}><span><strong>金属と非金属</strong><small>図解付きページ／金属光沢・電気・熱・展性と延性</small></span><span aria-hidden="true">→</span></button>
           <button className="lesson-topic-entry" onClick={() => setScr("density-explanation")}><span><strong>密度</strong><small>表と図のまとめ＋漫画9ページ／質量・体積・計算・浮沈</small></span><span aria-hidden="true">→</span></button>
