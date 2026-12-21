@@ -1743,6 +1743,20 @@ function ScienceApp() {
         </C>
       </Main>
     );
+  const latestScienceUpdates = [
+    {iso:"2026-12-22",type:"使いやすさ", title:"スマホの戻るボタンに対応",description:"解説や問題の選択画面を、一つ前の画面へ戻れるようにしました。",screen:"explanations",action:"解説を読む"},
+    {iso:"2026-12-21",type:"解説動画", title:"20本の解説動画をまとめました",description:"雲・前線・海陸風・季節風、滑車、遺伝など。解説のページからそれぞれの動画を見られます。",href:"./video-library.html",action:"動画一覧を開く"},
+    {iso:"2026-12-21",type:"解説の整理", title:"物理・化学・生物・地学から探せます",description:"「解説を読む」を、分野 → 学年 → 小単元の順に探せるようにしました。",screen:"explanations",action:"分野別の解説を開く"},
+  ];
+  const latestUpdateCards = (compact = false) => latestScienceUpdates.map(({iso,type,title,description,screen,href,action}) => {
+    const [year,month,day] = iso.split("-");
+    return <article key={title} className="home-update-item" style={{display:"block",boxSizing:"border-box",marginTop:8,color:"#17343c",background:"#fff",border:"1px solid #c3dadd",padding:"12px 14px",borderRadius:10,width:"100%",textAlign:"left"}}>
+      <p style={{margin:0,fontSize:".85rem",color:"#185966"}}><time dateTime={iso}>{compact?"":year+"年"}{Number(month)}月{Number(day)}日</time> ・ {type}</p>
+      <h3 style={{fontSize:"1rem",margin:"4px 0",fontWeight:800,overflowWrap:"anywhere"}}>{title}</h3>
+      {!compact && <><p style={{margin:"0 0 4px"}}>{description}</p>
+      {href ? <a href={href} style={{display:"inline-flex",alignItems:"center",minHeight:44,textDecoration:"underline",color:"#185966"}}>{action}</a> : <Btn onClick={() => setScr(screen)}>{action}</Btn>}</>}
+    </article>;
+  });
   if (scr === "explanation-updates")
     return (
       <Main>
@@ -1751,11 +1765,16 @@ function ScienceApp() {
             <b>{scr === "explanation-updates" ? "解説の更新情報" : "解説を読む"}</b>
           </header>
           <div>
-            <p className="eyebrow">中学1年・化学</p>
-            <h1 className="text-2xl font-black">身のまわりの物質</h1>
-            <p className="text-sm muted">公開中の解説と、制作中のテーマをこちらに掲載します。</p>
+            <p className="eyebrow">理科一問一答</p>
+            <h1 className="text-2xl font-black">解説の更新情報</h1>
+            <p className="text-sm muted">新しい解説や使い方の変更を、新しい順に掲載します。</p>
           </div>
-          <section className="explanation-status-list" aria-label="解説の制作状況">
+          <section aria-label="最近の更新" style={{margin:"14px 0 22px"}}>
+            <h2 className="font-bold">最近の更新</h2>
+            {latestUpdateCards()}
+          </section>
+          <section className="explanation-status-list" aria-label="これまでの解説と制作状況">
+            <h2 className="font-bold">これまでの解説と制作状況</h2>
             <article><h2>海陸風と季節風 <span className="explanation-state">動画・公開中</span></h2><p>昼夜・季節によって風向が変わる理由を、温度差と気圧配置から解説します。</p><a href="./weather-winds.html">海陸風と季節風の動画を見る</a></article>
             <article>
               <h2>金属と非金属 <span className="explanation-state">{SCIENCE_IS_PREVIEW ? "図解ページ・テスト公開" : "図解ページ・公開中"}</span></h2>
@@ -1830,6 +1849,7 @@ function ScienceApp() {
           </section>
           <section className="home-explanation-updates" aria-labelledby="home-updates-heading">
             <div className="home-updates-heading"><h2 id="home-updates-heading">解説の更新情報</h2><button onClick={() => setScr("explanation-updates")}>一覧を見る →</button></div>
+            {latestUpdateCards(true)}
             <button className="home-update-item" onClick={() => setScr("solubility-explanation")}><strong>溶解度と再結晶 <span className="explanation-state">概説漫画1ページを追加</span></strong><span>11月5日・中1 化学／水100 g・溶け残りと再結晶の違い</span></button>
             <button className="home-update-item" onClick={() => setScr("dissolving-explanation")}><strong>溶けるしくみ <span className="explanation-state">溶質・溶媒・溶液の漫画を追加</span></strong><span>10月30日・中1 化学／用語1ページ・表と粒子の模式図</span></button>
             <button className="home-update-item" onClick={() => setScr("states-explanation")}><strong>状態変化と温度 <span className="explanation-state">蒸発と沸騰の漫画を追加</span></strong><span>10月21日・中1 化学／漫画4ページ・蒸発と沸騰の比較表を追加</span></button>
