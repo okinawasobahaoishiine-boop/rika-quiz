@@ -1760,7 +1760,7 @@ function ScienceApp() {
       </Main>
     );
   const latestScienceUpdates = [
-    {iso:"2026-12-22",type:"新機能",title:"相棒を育てよう！",description:"一問一答の満点でチケットをゲット。相棒の成長、着せ替え、家具、仲間集めを楽しめます。相棒の記録は端末に保存されます。",screen:"buddy-room",action:"相棒のすみかへ"},
+    {iso:"2026-12-22",type:"新機能",title:"相棒の秘密の進化と図鑑",description:"満点6回で5段階の成長！ オクポンは選んだ行動で10種類の大人に進化します。以前の満点回数・チケットは引き継ぎます。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-22",type:"使いやすさ", title:"スマホの戻るボタンに対応",description:"アプリの中で解説や問題の画面を開いたあと、端末の戻るボタンで一つ前の画面へ戻れます。",screen:"explanations",action:"解説を読む"},
     {iso:"2026-12-21",type:"解説動画", title:"20本の解説動画をまとめました",description:"雲・前線・海陸風・季節風、滑車、遺伝など、公開中の20本をまとめました。各小単元からも見られます。",href:"./video-library.html",action:"動画一覧を開く"},
     {iso:"2026-12-21",type:"解説の整理", title:"物理・化学・生物・地学から探せます",description:"「解説を読む」を、分野 → 学年 → 小単元の順に探せるようにしました。",screen:"explanations",action:"分野別の解説を開く"},

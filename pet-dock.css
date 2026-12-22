@@ -166,3 +166,33 @@
 .buddy-learning-card .buddy-advice-growth{background:#eef6f2;padding:7px;border-radius:9px}
 .buddy-advice-btn{border:1px solid #275c50;border-radius:10px;background:#245e50;color:white;padding:8px;min-height:44px;font-size:14px;font-weight:bold;cursor:pointer}
 .buddy-learning-card>small{font-size:11px;line-height:1.5;color:#536b60}
+
+/* Evolution artwork is layered into the existing room without changing its motion or wardrobe rig. */
+.buddy-evo-art{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mix-blend-mode:multiply;filter:none!important}
+.buddy-room-pet{width:clamp(108px,34vw,177px);height:clamp(108px,34vw,177px)}
+.buddy-room-scene{aspect-ratio:3/2.15}
+.buddy-evo-progress{border:1px solid #c7ddcb;border-radius:13px;padding:10px;background:#f7fbf4;display:grid;gap:8px}
+.buddy-evo-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.buddy-evo-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.buddy-evo-stages>div{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8a9a90;text-align:center}
+.buddy-evo-stages>div span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e6eae4;font-size:12px;font-weight:bold}
+.buddy-evo-stages>div.done{color:#356b43}.buddy-evo-stages>div.done span{color:white;background:#4b8a66}
+.buddy-evo-stages small{font-size:10px;white-space:normal}.buddy-evo-progress p,.buddy-evo-book p{font-size:13px;line-height:1.55;margin:0}
+.buddy-evo-event{padding:10px;background:#fff1d2;border:1px solid #e6cea1;border-radius:11px;display:grid;gap:8px}
+.buddy-evo-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.buddy-room .buddy-evo-choice button{font-size:13px;min-height:52px;white-space:normal}
+.buddy-evo-book{display:grid;gap:10px}
+.buddy-evo-book h2{font-size:21px;font-weight:900}
+.buddy-evo-book h3{font-size:16px;font-weight:800;border-bottom:1px solid #dce5d8;padding-bottom:5px;margin-top:8px}
+.buddy-evo-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;border:1px solid #ead5ad;padding:10px;background:#fff0d0;border-radius:12px;font-size:13px}
+.buddy-evo-gallery,.buddy-evo-youth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.buddy-evo-youth{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.buddy-evo-card{display:flex;flex-direction:column;align-items:center;justify-content:start;text-align:center;gap:4px;background:#fffdf4;border:1px solid #d9e1d6;border-radius:11px;overflow:hidden;padding:7px;min-width:0}
+.buddy-evo-card.unknown{background:#f1f0e7}
+.buddy-evo-image{display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden}
+.buddy-evo-image>span,.buddy-evo-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.buddy-evo-image .buddy-dressed-art{width:100%;height:100%}
+.buddy-evo-animal-sil{filter:brightness(0)}
+.buddy-evo-card b{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.buddy-evo-card small{font-size:10px;color:#63776a;line-height:1.25}
+.buddy-evo-youth .buddy-evo-card{padding:4px}.buddy-evo-youth .buddy-evo-image>b{color:#91a59a;font-size:24px}.buddy-room .buddy-evo-primary{background:#23604e!important;color:#fff!important}

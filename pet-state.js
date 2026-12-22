@@ -1,6 +1,6 @@
 const BUDDY_SAVE=typeof scienceStorageKey==="function"?scienceStorageKey("buddyHome:v1"):"buddyHome:v1";
 const BUDDY_UPDATED="rika-buddy-home-change";
-const BUDDY_IDS=["dragon","deforme","real","cat","dog","shisa","robot"];
+const BUDDY_IDS=["dragon","deforme","cat","dog","shisa","robot"];
 const BUDDY_CLOTHES=[
   ["basic","いつもの姿",0],["hoodie","星のパーカー",0],["suit","おめかしスーツ",1],
   ["gyaru","黒ギャルコーデ",1],["science","理科コーデ",1],["shisa","シーサーコーデ",1]
@@ -13,28 +13,34 @@ const BUDDY_PARTS={
 };
 const BUDDY_PROPS=[["mat","砂浜マット",0],["cushion","窓辺のクッション",1],["ball","遊びボール",1]];
 const BUDDY_FRIEND_PRICE=3;
-const buddyFresh=()=>({starter:null,friends:[],clothes:["basic","hoodie"],outfit:"basic",props:["mat"],prop:null,earned:[],spent:0,diary:[]});
+const buddyFresh=()=>({starter:null,friends:[],clothes:["basic","hoodie"],outfit:"basic",props:["mat"],prop:null,earned:[],spent:0,diary:[],...buddyEvoFields()});
 const BUDDY_TEST_MODE=false;
 const BUDDY_TEST_ALLOWANCE=BUDDY_TEST_MODE?100:0;
 const buddyTestCredit=s=>BUDDY_TEST_ALLOWANCE+(BUDDY_TEST_MODE&&Number.isSafeInteger(s.testExtra)&&s.testExtra>=0?s.testExtra:0);
 const buddyBalance=s=>Math.max(0,buddyTestCredit(s)+s.earned.length-s.spent);
-const buddyAge=s=>s.earned.length>=8?2:s.earned.length>=3?1:0;
+const buddyAge=s=>buddyEvoPortraitAge(s);
 const buddyShownAge=s=>buddyAge(s);
 const BUDDY_AGES=["赤ちゃん","子ども","大人"];
-const buddyLineup=s=>s.starter?[s.starter,...s.friends]:[];
+const buddyLineup=s=>s.starter?[...new Set([s.starter,...s.friends].map(buddySpecies))]:[];
 function buddyReduce(s,a){
-  if(!s||!a)return s;
+  if(!s||!a||typeof a.type!=="string")return s;
+  s=buddyEvoAdvance(buddyUpgrade(s));
   const diary=(next,info)=>({...next,diary:[{info,at:new Date().toISOString()},...s.diary].slice(0,18)});
   if(a.type==="start"){
     if(s.starter||!BUDDY_IDS.includes(a.id))return s;
-    return diary({...s,starter:a.id},"最初の相棒を迎えた");
+    return diary(buddyEvoAdvance({...s,starter:a.id}),"相棒を迎えた（満点回数・チケット引き継ぎ）");
   }
   if(a.type==="perfect"){
     if(!a.eligible||typeof a.id!=="string"||!a.id||s.earned.includes(a.id))return s;
-    const n={...s,earned:[...s.earned,a.id]};
-    return diary(n,buddyAge(n)!==buddyAge(s)?"相棒が「"+BUDDY_AGES[buddyAge(n)]+"」に成長！":"一問一答で満点チケットを1枚獲得");
+    const raw={...s,earned:[...s.earned,a.id]},n=buddyEvoAdvance(buddyEvoLevel(raw)!==buddyEvoLevel(s)?{...raw,evoSport:null}:raw);
+    return diary(n,buddyEvoLevel(n)!==buddyEvoLevel(s)&&s.starter?"相棒が一歩成長！ 満点チケットも1枚獲得":"一問一答で満点チケットを1枚獲得");
   }
   if(!s.starter)return s;
+  if(a.type.startsWith("evo-")){
+    const n=buddyEvoReduce(s,a,buddyBalance(s));
+    if(n===s)return s;
+    return diary(n,a.type==="evo-choice"?(buddyEvoAdult(n)?"大人の姿が図鑑に登録されました！":"成長イベントの選択を記録しました"):a.type==="evo-next"?"新しい相棒を迎える準備":a.type==="evo-sport"?"スポーツの姿を選びました":"進化の姿に戻しました");
+  }
   if(a.type==="test-tickets"&&BUDDY_TEST_MODE)return {...s,testExtra:buddyTestCredit(s)};
   if(a.type==="test-grow"&&BUDDY_TEST_MODE){
     const age=buddyShownAge(s);
@@ -47,7 +53,7 @@ function buddyReduce(s,a){
   }
   if(a.type==="friend"){
     if(!BUDDY_IDS.includes(a.id)||buddyLineup(s).includes(a.id)||buddyBalance(s)<BUDDY_FRIEND_PRICE)return s;
-    return diary({...s,friends:[...s.friends,a.id],spent:s.spent+BUDDY_FRIEND_PRICE},a.label+"を仲間に迎えた");
+    return diary({...s,friends:[...s.friends,a.id],spent:s.spent+BUDDY_FRIEND_PRICE},(a.label||a.id)+"を仲間に迎えた");
   }
   if(a.type==="wear-part"){
     if(!Object.hasOwn(BUDDY_PARTS,a.slot))return s;
@@ -59,7 +65,7 @@ function buddyReduce(s,a){
     if(s.partsMode&&(worn[a.slot]||null)===a.id)return s;
     const partWear={...worn};
     if(item)partWear[a.slot]=a.id;else delete partWear[a.slot];
-    const ns={...s,partWear,partsMode:true,partOwned:item&&!owned.includes(key)?[...owned,key]:owned,spent:s.spent+cost};
+    const ns={...s,partWear,partsMode:true,evoSport:null,partOwned:item&&!owned.includes(key)?[...owned,key]:owned,spent:s.spent+cost};
     return cost?diary(ns,item[1]+"を手に入れた"):ns;
   }
   if(a.type==="wear"){
@@ -67,7 +73,7 @@ function buddyReduce(s,a){
     if(!cloth||(!s.partsMode&&a.id===s.outfit))return s;
     const cost=s.clothes.includes(a.id)?0:cloth[2];
     if(cost>buddyBalance(s))return s;
-    const ns={...s,clothes:s.clothes.includes(a.id)?s.clothes:[...s.clothes,a.id],outfit:a.id,partsMode:false,spent:s.spent+cost};
+    const ns={...s,clothes:s.clothes.includes(a.id)?s.clothes:[...s.clothes,a.id],outfit:a.id,partsMode:false,evoSport:null,spent:s.spent+cost};
     return cost?diary(ns,cloth[1]+"を手に入れた"):ns;
   }
   if(a.type==="place"){
@@ -84,7 +90,7 @@ function buddyReduce(s,a){
 function buddyRead(){
   try{
     const v=JSON.parse(localStorage.getItem(BUDDY_SAVE)||"null");
-    return v&&(v.starter===null||BUDDY_IDS.includes(v.starter))&&["friends","clothes","props","earned","diary"].every(k=>Array.isArray(v[k]))&&Number.isInteger(v.spent)?v:buddyFresh();
+    return v&&(v.starter===null||BUDDY_IDS.includes(buddySpecies(v.starter)))&&["friends","clothes","props","earned","diary"].every(k=>Array.isArray(v[k]))&&Number.isInteger(v.spent)?buddyEvoAdvance(buddyUpgrade(v)):buddyFresh();
   }catch{return buddyFresh();}
 }
 let buddyVolatile=null;
@@ -92,7 +98,15 @@ function buddyCurrent(){return buddyVolatile||buddyRead();}
 function buddyDispatch(a){
  const old=buddyCurrent(),next=buddyReduce(old,a);
  if(old!==next){
-  try {localStorage.setItem(BUDDY_SAVE,JSON.stringify(next));buddyVolatile=null;}
+  try {
+    // Preserve a single recovery copy before first write; never overwrite student learning history.
+    const raw=localStorage.getItem(BUDDY_SAVE);
+    if(raw&&!localStorage.getItem(BUDDY_SAVE+":before-evolution")){
+      const parsed=JSON.parse(raw);
+      if(parsed&&!parsed.evoVersion)localStorage.setItem(BUDDY_SAVE+":before-evolution",raw);
+    }
+    localStorage.setItem(BUDDY_SAVE,JSON.stringify(next));buddyVolatile=null;
+  }
   catch {buddyVolatile=next;}
   window.dispatchEvent(new CustomEvent(BUDDY_UPDATED,{detail:next}));
  }
