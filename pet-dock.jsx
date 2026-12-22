@@ -277,11 +277,10 @@ function ScienceBuddyWelcome({onDaily,onRoom}){
     </button>
     <div className="buddy-welcome-bubble">
       <span className="buddy-eyebrow">{id?buddyInfo(id).name+"からのひとこと":"相棒と理科を始めよう"}</span>
-      <h2>今日は何する？</h2>
       <p>{line}</p>
     </div>
     <div className="buddy-welcome-actions">
-      <button type="button" onClick={onDaily}>今日の5問</button>
+      <button type="button" onClick={onDaily}>今日の5問 <span aria-hidden="true"> →</span></button>
       <button type="button" onClick={onRoom}>{id?"相棒のすみか":"相棒を迎える"}</button>
     </div>
   </div>;

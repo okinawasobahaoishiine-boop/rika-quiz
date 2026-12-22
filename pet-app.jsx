@@ -1,3 +1,41 @@
+function StudyLog({records,grade,setGrade,streak,onPractice,onChoose,home}){
+ const fields=assessmentStats(records,grade),slots=fields.flatMap(f=>f.slots)
+ const tested=slots.filter(s=>s.record).sort((a,b)=>b.record.id-a.record.id)
+ const next=tested.filter(s=>s.score<s.total).sort((a,b)=>a.accuracy-b.accuracy)[0]
+ const rows=chronologicalRecords(records).filter(r=>grade==="全学年"||r.grade===grade||(r.unitScores||[]).some(s=>String(s.unit).startsWith(grade)))
+ const [limit,more]=useState(4)
+ const latest=rows[0],buddy=useBuddyState()
+ const result=latest&&tested.find(s=>s.record===latest)
+ const same=result?rows.filter(r=>!assessmentReason(r,result.unit)).slice(0,5).map(r=>r.unitScores.find(s=>s.unit===result.unit).score).reverse():[]
+ const delta=same.length>1?same.at(-1)-same.at(-2):null
+ const title=r=>r.activityType==="daily"?"今日の5問":r.focusTopic||r.unit||r.unitScores?.[0]?.unit||r.activityType||"学習"
+ const mode=r=>r.isRetry?"復習":historyKind(r)==="test"?"テスト":historyKind(r)==="practice"?"練習":"過去の記録"
+ const pct=latest&&latest.total>0?displayAssessmentPercent(latest.score/latest.total*100):null
+ return <div className="logbook">
+ <header><h1>学習記録</h1><span>連続 <b>{streak.current}日</b>　最長 {streak.best}日</span></header>
+ <div className="log-tabs" role="group" aria-label="表示する学年">{analysisGrades.map(g=><button key={g} aria-pressed={grade===g} onClick={()=>setGrade(g)}>{g}</button>)}</div>
+ <div className="log-overview"><section className="log-hero" aria-live="polite">
+ {latest?<><div className="log-score">
+ {pct!==null&&<div className="log-ring" style={{"--p":pct+"%"}}><strong>{pct}<small>%</small></strong></div>}
+ <div><span>直近の{mode(latest)}　<time>{recordDate(latest)}</time></span><h2>{title(latest)}</h2>
+ <b>{latest.total}問中 {latest.score}問正解</b></div></div>
+ {delta!==null&&<div className="log-change"><div>同じテストの正解数<strong>{delta===0?"前回と同じ":delta>0?"前回より "+delta+" 問アップ！":"前回より "+Math.abs(delta)+" 問少なめ"}</strong></div>
+ <div className="log-graph" aria-label="古い順の正解数">{same.map((v,i)=><div key={i}>{v}<i style={{height:Math.max(3,v/result.total*30)}}/></div>)}</div></div>}</>:<><h2>{grade==="全学年"?"最初の記録を作ろう":grade+"の記録はこれから"}</h2><p>練習やテストを終えると、ここに結果が残るよ。</p></>}
+ </section>
+ <div className="log-next"><BuddyAdvicePortrait state={buddy}/><div><span>{next?"次のおすすめ":tested.length?"最新テストはすべて満点！":"まずは一問一答"}</span><strong>{next?next.unit+" を復習しよう":"問題を選んでみよう"}</strong></div>
+ <button onClick={()=>next?onPractice({unit:next.unit}):onChoose()}>{next?"練習へ":"問題へ"} →</button></div></div>
+ <section className="log-box"><h2>分野別のテスト結果</h2>
+ <p>一問一答の最新の完了テスト。未受験は「—」</p>
+ {fields.map(f=><div key={f.field} className="log-field">
+ <b>{f.field}</b><div>{f.slots.map(s=><span key={s.unit}><small>{grade==="全学年"?s.unit.slice(0,2):""}{s.unit.slice(-1)}</small><strong>{s.record?displayAssessmentPercent(s.accuracy)+"%":"—"}</strong><i><i style={{width:s.accuracy+"%"}}/></i></span>)}</div></div>)}
+ <details><summary>レーダーと評価の内訳を見る</summary><Radar items={fields} grade={grade}/></details></section>
+ {rows.length>0&&<section className="log-box"><h2>最近の学習</h2>{rows.slice(0,limit).map(r=><div className="log-item" key={r.id}><div><small>{recordDate(r)}　{mode(r)}　{tm(r.timeSeconds)}</small><b>{title(r)}</b></div><strong>{r.score} / {r.total} 問</strong></div>)}
+ {rows.length>limit&&<button onClick={()=>more(limit+5)}>さらに表示（残り{rows.length-limit}件）</button>}</section>}
+ <LearningHistory records={records} grade={grade}/>
+ <HomeLinks home={home}/>
+ </div>
+}
+
 function BackupCard() {
   return (
     <Box className="backup-card">
@@ -575,8 +613,8 @@ function Radar({ items, grade }) {
   return (
     <Box>
       <div id="radar" className="scroll-mt-4">
-        <b>得意・弱点分析</b>
-        <div className="text-sm text-slate-600">暫定評価：各学年のA・Bを半々、全学年は6枠を均等に平均。各枠の最新の完了テストを使用します。</div>
+        <b>分野別レーダー</b>
+        <div className="text-sm text-slate-600">各学年のA・Bを同じ重みで計算します。全学年では6つのテストの平均です。</div>
         <p className="text-xs text-slate-500">未受験は計算上0％ですが、不正解ではありません。練習・今日の5問は履歴に残り、レーダーには入りません。</p>
       </div>
       <div className="mx-auto max-w-xs">
@@ -620,9 +658,6 @@ function Radar({ items, grade }) {
               />
             );
           })}
-          <text x={c} y={c + 4} textAnchor="middle" className="fill-slate-400 text-[11px]">
-            100%
-          </text>
         </svg>
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -641,7 +676,7 @@ function Radar({ items, grade }) {
       <div className="assessment-breakdowns">
         {items.map(x => (
           <details key={x.field} className="assessment-breakdown">
-            <summary>{x.field}の内訳・100％になっていない理由</summary>
+            <summary>{x.field}のテスト内訳</summary>
             <p>{x.missing.length ? `未受験：${x.missing.join("、")}` : "すべての枠で受験済みです。"}</p>
             {x.improving.length > 0 && <p>100％未満：{x.improving.join("、")}</p>}
             {!x.missing.length && !x.improving.length && <p>すべての枠で満点です！</p>}
@@ -1760,6 +1795,7 @@ function ScienceApp() {
       </Main>
     );
   const latestScienceUpdates = [
+    {iso:"2026-12-23",type:"使いやすさ",title:"理科ホームと学習記録が新しくなりました",description:"同じテストで前回より何問伸びたかを確認して、相棒と次の復習に進もう。",screen:"records",action:"学習記録を見る"},
     {iso:"2026-12-22",type:"新機能",title:"相棒の秘密の進化と図鑑",description:"満点6回で5段階の成長！ オクポンは選んだ行動で10種類の大人に進化します。以前の満点回数・チケットは引き継ぎます。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-22",type:"使いやすさ", title:"スマホの戻るボタンに対応",description:"アプリの中で解説や問題の画面を開いたあと、端末の戻るボタンで一つ前の画面へ戻れます。",screen:"explanations",action:"解説を読む"},
     {iso:"2026-12-21",type:"解説動画", title:"20本の解説動画をまとめました",description:"雲・前線・海陸風・季節風、滑車、遺伝など、公開中の20本をまとめました。各小単元からも見られます。",href:"./video-library.html",action:"動画一覧を開く"},
@@ -1832,37 +1868,15 @@ function ScienceApp() {
             <Btn onClick={() => setScr("profile")}>設定</Btn>
           </header>
           {scr === "home" && <>
-          <section className="welcome-panel large-home-welcome">
-            <p className="eyebrow">
-              {userGrade}・{name}さん
-            </p>
-            <ScienceBuddyWelcome onDaily={startDaily} onRoom={()=>setScr("buddy-room")} />
-            <ScienceBuddyLearningCard advice={buddyLearningAdvice(records,name,userGrade)} onReview={openBuddyReview} />
-            <div className="home-entry-grid">
-              <button className="home-entry" onClick={() => setScr("questions")}>
-                <span className="home-entry-icon" aria-hidden="true">✏️</span>
-                <span><strong>問題を解く</strong><small>一問一答・記述対策など<br />練習モード／テストモード</small></span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <button className="home-entry home-entry-explanation" onClick={() => setScr("explanations")}>
-                <span className="home-entry-icon" aria-hidden="true">📖</span>
-                <span><strong>解説を読む</strong><small>金属・密度・気体・状態変化・天気など<br />文章・図・動画で理解を深める</small></span>
-                <span aria-hidden="true">→</span>
-              </button>
-              <button className="home-entry home-entry-records" onClick={() => setScr("records")}>
-                <span className="home-entry-icon" aria-hidden="true">📊</span>
-                <span><strong>学習記録を見る</strong><small>点数・得意と苦手・これまでのがんばり</small></span>
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-            <div className="welcome-stats">
-              <span>
-                連続学習 <b>{streak.current}日</b>
-              </span>
-              <span>自分のペースで続けよう</span>
-            </div>
-          </section>
-          <section className="home-explanation-updates" aria-labelledby="home-updates-heading">
+          <section className="reef"><div className="who"><b>{userGrade}・{name}さん</b><span>連続学習 <strong>{streak.current}日</strong></span></div>
+<ScienceBuddyWelcome onDaily={startDaily} onRoom={()=>setScr("buddy-room")} />
+</section>
+<nav className="paths" aria-label="学習メニュー">
+<button onClick={()=>setScr("questions")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 16L16 4Q18 2 20 4T20 8L8 20L3 21Z M14 6L18 10M4 16L8 20"/></svg><strong>問題を解く</strong><small>単元別・テスト</small></button>
+<button onClick={()=>setScr("explanations")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg><strong>解説を読む</strong><small>図解・動画</small></button>
+<button onClick={()=>setScr("records")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M3 21H21M5 17V11H8V17ZM11 17V4H14V17ZM17 17V8H20V17Z"/></svg><strong>学習記録</strong><small>成績・進捗</small></button></nav>
+<ScienceBuddyLearningCard advice={buddyLearningAdvice(records,name,userGrade)} onReview={openBuddyReview} />
+<section className="home-explanation-updates" aria-labelledby="home-updates-heading">
             <div className="home-updates-heading"><h2 id="home-updates-heading">サイトの更新情報</h2><button onClick={() => setScr("explanation-updates")}>一覧を見る →</button></div>
             {latestUpdateCards(true)}
           </section>
@@ -2202,33 +2216,8 @@ function ScienceApp() {
     return (
       <Main>
         <C>
-          <div className="space-y-3">
-            <div>
-              <h1 className="text-2xl font-black">保存履歴</h1>
-              <p className="text-sm text-slate-500">
-                履歴は全件保存。レーダーは学年・A/B別の最新完了テストを均等に評価する暫定仕様です。
-              </p>
-            </div>
-            <HomeLinks home={home} />
-          </div>
-          <div>
-            <b>表示する学年</b>
-            <div className="grid grid-cols-4 gap-2">
-              {analysisGrades.map((g) => (
-                <Btn key={g} onClick={() => setRg(g)} kind={rg === g ? "main" : ""}>
-                  {g}
-                </Btn>
-              ))}
-            </div>
-          </div>
-          <Radar items={assessmentStats(records, rg)} grade={rg} />
-          <LearningHistory key={rg} records={records} grade={rg} />
-          <Box>
-            <div className="text-sm text-slate-500">連続学習記録</div>
-            <div className="text-2xl font-black">🔥 {streak.current}日目</div>
-            <div className="text-xs text-slate-500">最長 {streak.best}日</div>
-          </Box>
-        </C>
+          <StudyLog key={rg} records={records} grade={rg} setGrade={setRg} streak={streak} onPractice={openBuddyReview} onChoose={()=>{if(rg!=="全学年")setGrade(rg);setScr("questions")}} home={home}/>
+</C>
       </Main>
     );
   }
@@ -2258,12 +2247,12 @@ function Main({ children, className = "", buddyScreen }) {
       <nav ref={buddyDock} className="science-bottom-nav" aria-label="画面下の移動ボタン">
         <ScienceBuddy screen={buddyScreen||navigation.scr} />
         {SCIENCE_IS_PREVIEW && <p className="science-preview-nav-label">テスト版・本番の記録には反映されません</p>}
-        <div className="science-bottom-nav-inner">
+        {navigation.scr!=="home" && <div className="science-bottom-nav-inner">
           <Btn kind="main" onClick={navigation.goBack} disabled={navigation.scr === "home"}>{(Object.hasOwn(ANIMATION_LESSONS,navigation.scr)||["density-explanation","organic-explanation","gases-explanation","states-explanation","dissolving-explanation","solubility-explanation"].includes(navigation.scr)) ? (navigation.previousScreen==="result"?"← 結果へ":navigation.previousScreen==="explanations"?"← 解説一覧へ":navigation.previousScreen==="explanation-updates"?"← 更新情報へ":"← ホームへ") : "← 戻る"}</Btn>
           <Btn onClick={navigation.goHome} disabled={navigation.scr === "home"}>理科ホーム</Btn>
-        </div>
-      </nav>
-    </>
+        </div>}
+</nav>
+</>
   );
 }
 function Box({ children, className = "" }) {
