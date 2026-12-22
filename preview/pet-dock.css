@@ -81,3 +81,19 @@
 .buddy-room .buddy-items button{font-size:12px}
 .buddy-diary-list li{font-size:13px;border-bottom:1px solid #dae7df;padding:8px}
 .buddy-diary-list time{font-size:11px;color:#48645a}
+.buddy-room-scene{isolation:isolate}
+.buddy-beach-actor{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:3}
+.buddy-beach-actor:not(.lane-0){z-index:1}
+.buddy-beach-lift{position:absolute;bottom:0;left:0;width:0;height:0}
+.buddy-beach-actor .buddy-room-pet,.buddy-beach-actor:not(.lane-0) .buddy-dressed-art{position:absolute;left:0;top:auto;bottom:-4px;transform:translateX(-50%);pointer-events:auto}
+.buddy-beach-actor:not(.lane-0) .buddy-dressed-art{width:clamp(44px,14vw,77px);height:clamp(44px,14vw,77px);pointer-events:none}
+.buddy-beach-shadow{position:absolute;width:36px;height:8px;left:0;top:-3px;transform:translateX(-50%);border-radius:50%;background:#765735;filter:blur(2px)}
+.buddy-beach-actor:not(.lane-0) .buddy-beach-shadow{width:24px;height:5px}
+.buddy-room .buddy-room-scene .buddy-beach-prop{position:absolute;z-index:2;left:47%;top:71%;width:27%;height:23%;transform:translate(-50%,-50%);background:transparent;border:0;padding:0}
+.buddy-room .buddy-room-scene .buddy-beach-prop.prop-ball{left:83%;top:73%;width:14%}
+.buddy-room-scene .buddy-beach-prop .buddy-prop{position:static;width:100%;transform:none}
+.buddy-room-scene .buddy-beach-prop.is-playing.prop-ball .buddy-prop{animation:buddy-ball-roll .95s ease-in-out alternate 4}
+.buddy-beach-book{position:absolute;z-index:4;left:40%;top:71%;width:18%;transform:translate(-40%,0);pointer-events:none}
+.buddy-beach-rest{position:absolute;z-index:4;left:53%;top:45%;color:#254d44;font-size:clamp(12px,4vw,20px);font-weight:bold;pointer-events:none}
+@keyframes buddy-ball-roll{from{transform:translateX(0) rotate(0)}to{transform:translateX(-47%) rotate(-135deg)}}
+@media(prefers-reduced-motion:reduce){.buddy-room-scene .buddy-beach-prop.is-playing.prop-ball .buddy-prop{animation:none}}

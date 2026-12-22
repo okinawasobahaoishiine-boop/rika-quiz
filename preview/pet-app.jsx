@@ -1805,7 +1805,7 @@ function ScienceApp() {
         </C>
       </Main>
     );
-  if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom /></C></Main>;
+  if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom onDaily={startDaily} /></C></Main>;
   if (scr === "home" || scr === "questions")
     return (
       <Main>
