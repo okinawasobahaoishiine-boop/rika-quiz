@@ -44,6 +44,18 @@ function youthDraw(s,random=Math.random()){
 }
 const pending=s=>GATES.find(g=>g<=s.earned&&!ROUTES[s.choices[g]])||null;
 const level=s=>Math.max(0,LEVELS.findLastIndex(v=>v[0]<=s.earned));
+function catchUpYouth(s,random=Math.random()){
+ const count=s.earned; let next=s;
+ for(const gate of YOUTH_GATES.filter(n=>n<=count)){next=youthDraw({...next,earned:gate},random)}
+ return {...next,earned:count};
+}
+function migrateLegacy(old){
+ if(!old||!Array.isArray(old.earned)||!Number.isSafeInteger(old.spent)||old.spent<0)throw Error("引き継ぎ可能な本番データがありません");
+ const earned=[...new Set(old.earned.filter(x=>typeof x==="string"&&x))], count=earned.length;
+ if(old.spent>count)throw Error("チケットの整合性を確認できません");
+ const preserved={earnedIds:earned,spent:old.spent,clothes:Array.isArray(old.clothes)?old.clothes.slice():[],props:Array.isArray(old.props)?old.props.slice():[],friends:Array.isArray(old.friends)?old.friends.slice():[],partOwned:Array.isArray(old.partOwned)?old.partOwned.slice():[],previousStarter:old.starter||null};
+ return {...FRESH(),earned:count,totalEarned:count,spent:old.spent,migrated:true,legacy:preserved,journey:[count+"回の満点・"+(count-old.spent)+"枚の所持チケット・育成回数を引き継ぎました。"]};
+}
 function collect(s){
  const route=lastStyle(s);
  if(s.earned<8||!route||pending(s))return s;
@@ -53,10 +65,10 @@ function collect(s){
  return {...s,collection:prior?s.collection.map(x=>x.key===key?entry:x):[...s.collection,entry],journey:[prior?"図鑑の相棒がマスターに成長！":ROUTES[route].name+"を図鑑に登録！",...s.journey].slice(0,20)};
 }
 function change(s,a){
- if(a.type==="start"&&s.starter===null&&ANIMALS.some(([id])=>id===a.id))return {...s,starter:a.id,journey:["初めての相棒を迎えた。"]};
+ if(a.type==="start"&&s.starter===null&&ANIMALS.some(([id])=>id===a.id))return catchUpYouth({...s,starter:a.id,journey:["新しい相棒を迎えた。",...s.journey].slice(0,20)},a.random);
  if(!s.starter)return s;
  if(a.type==="new-pet"&&s.earned>=8&&!pending(s)&&s.collection.some(x=>x.species===s.starter&&x.route===lastStyle(s))){
-  return {...FRESH(),totalEarned:s.totalEarned,spent:s.spent,collection:s.collection,youthCollection:s.youthCollection,sports:s.sports,quizRound:s.quizRound,cycle:s.cycle+1,journey:["次の相棒を迎える準備。",...s.journey].slice(0,20)};
+  return {...FRESH(),totalEarned:s.totalEarned,spent:s.spent,collection:s.collection,youthCollection:s.youthCollection,sports:s.sports,quizRound:s.quizRound,cycle:s.cycle+1,migrated:s.migrated,legacy:s.legacy,journey:["次の相棒を迎える準備。",...s.journey].slice(0,20)};
  }
  if(a.type==="earn"){
   if(a.id!==undefined&&a.id!==s.quizRound)return s;
@@ -75,7 +87,7 @@ function change(s,a){
  }
  return s;
 }
-if(typeof module==="object")module.exports={FRESH,LEVELS,GATES,ROUTES,change,pending,lastStyle,level};
+if(typeof module==="object")module.exports={FRESH,LEVELS,GATES,ROUTES,change,pending,lastStyle,level,migrateLegacy,tickets};
 if(typeof window!=="undefined"){
 const $=id=>document.getElementById(id);
 let s=FRESH();try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&(saved.starter===null||ANIMALS.some(a=>a[0]===saved.starter))&&Number.isSafeInteger(saved.earned)&&saved.earned>=0&&Number.isSafeInteger(saved.totalEarned)&&saved.choices&&Array.isArray(saved.collection)&&Array.isArray(saved.youthCollection)&&Array.isArray(saved.sports)&&saved.youthByStage&&Array.isArray(saved.journey))s={...FRESH(),...saved};}catch{}
@@ -96,7 +108,7 @@ const personalityArt=id=>Object.hasOwn(ROUTES,id)?"style-"+id+".webp":null;
 const human=()=>humanSpecies(s.starter);
 function portraitCSS(id,age){return "background-image:url("+spriteUrl(id)+");background-size:300% 600%;background-position:"+(age*50)+"% 0;";}
 function renderStart(){
- $("start").innerHTML='<p class="eyebrow">最初の相棒</p><h2>どの子と成長する？</h2><p>育成 '+s.cycle+' 周目｜図鑑 '+s.collection.length+'体｜所持 '+tickets(s)+'枚</p><p>育て始めた相棒は大人になるまで固定。大人になると図鑑に残して、次の相棒を迎えられます。</p><div class="starter-grid">'+ANIMALS.map(([id,name])=>'<button class="starter" data-id="'+id+'" data-selected="'+(id===selected)+'"><div class="portrait" style="'+portraitCSS(id,0)+'"></div><strong>'+name+'</strong></button>').join("")+'</div><button class="primary" id="adopt" style="width:100%;margin-top:12px" '+(!selected?"disabled":"")+'>この相棒を迎える</button>';
+ $("start").innerHTML='<p class="eyebrow">最初の相棒</p><h2>どの子と成長する？</h2><p>育成 '+s.cycle+' 周目｜図鑑 '+s.collection.length+'体｜所持 '+tickets(s)+'枚｜育成 '+s.earned+'回</p><p>育て始めた相棒は大人になるまで固定。大人になると図鑑に残して、次の相棒を迎えられます。</p><div class="starter-grid">'+ANIMALS.map(([id,name])=>'<button class="starter" data-id="'+id+'" data-selected="'+(id===selected)+'"><div class="portrait" style="'+portraitCSS(id,0)+'"></div><strong>'+name+'</strong></button>').join("")+'</div><button class="primary" id="adopt" style="width:100%;margin-top:12px" '+(!selected?"disabled":"")+'>この相棒を迎える</button>';
  $("start").querySelectorAll(".starter").forEach(b=>b.onclick=()=>{selected=b.dataset.id;renderStart()});
  $("adopt").onclick=()=>{dispatch({type:"start",id:selected});say("これから一緒に育っていこう！");};
 }
@@ -104,6 +116,7 @@ function say(t){$("speech").textContent=t;}
 function baseSay(){const st=lastStyle(s);const msgs=st?ROUTES[st].say:["こんにちは！ 一緒に勉強しよう。","今日も一問ずつ、ゆっくりいこう。","成長するのが楽しみ！"];return msgs[speechIndex%msgs.length];}
 function animate(text){const a=$("actor"),r=$("reaction");a.classList.remove("reacting");r.classList.remove("pop");void a.offsetWidth;a.classList.add("reacting");r.textContent=text;r.classList.add("pop");}
 function render(){
+ if(s.migrated&&s.legacy){$("migrationSummary").hidden=false;$("migrationSummary").textContent="引き継ぎ確認：満点 "+s.totalEarned+" 回／所持 "+tickets(s)+" 枚／育成 "+s.earned+" 回。旧購入品の記録 "+(s.legacy.clothes.length+s.legacy.props.length+s.legacy.partOwned.length)+"点、仲間 "+s.legacy.friends.length+"体をコピーしました。";}
  $("start").hidden=!!s.starter;$("game").hidden=!s.starter;
  if(!s.starter){renderStart();return}
  const i=level(s),lv=LEVELS[i],st=lastStyle(s),gate=pending(s),next=LEVELS[i+1];
@@ -138,6 +151,12 @@ function render(){
  $("nextPet").disabled=s.earned<8||!!gate||!s.collection.some(f=>f.species===s.starter&&f.route===st);
  $("journal").innerHTML=s.journey.slice(0,5).map(x=>'<div>• '+esc(x)+'</div>').join("");say(baseSay());
 }
+function importForTest(old){
+ try{const next=migrateLegacy(old);if(s.starter&&!confirm("このテスト版の育成だけを引き継ぎ例に置き換えますか？ 本番には影響しません。"))return;s=next;selected=null;save();render();window.scrollTo({top:0,behavior:"smooth"})}
+ catch(e){$("migrationSummary").hidden=false;$("migrationSummary").textContent=e.message;}
+}
+$("migrationFive").onclick=()=>importForTest({starter:"deforme",earned:["quiz:1","quiz:2","quiz:3","quiz:4","quiz:5"],spent:0,clothes:["basic","hoodie"],props:["mat"],friends:[]});
+$("migrationActual").onclick=()=>{try{const raw=localStorage.getItem("buddyHome:v1");if(!raw)throw Error("この端末に本番の育成データがまだありません。満点5回の例で試せます。");importForTest(JSON.parse(raw))}catch(e){$("migrationSummary").hidden=false;$("migrationSummary").textContent=e.message}};
 function earn(){const old=level(s);dispatch({type:"earn"});say(level(s)>old?"やった！ "+LEVELS[level(s)][1]+" に成長したよ！":baseSay());animate("+1枚");if(pending(s))$("choicesCard").scrollIntoView({behavior:"smooth",block:"nearest"});}
 $("plus").onclick=earn;
 $("fast").onclick=()=>{const target=LEVELS[level(s)+1]?.[0];if(target===undefined)return;while(s.earned<target&&!pending(s))s=change(s,{type:"earn"});save();render();animate("成長！");if(pending(s))$("choicesCard").scrollIntoView({behavior:"smooth",block:"nearest"});};
@@ -145,7 +164,7 @@ document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{const k=["pat"
 $("clearSport").onclick=()=>dispatch({type:"clear-sport"});
 $("nextPet").onclick=()=>{if(confirm("今の相棒を図鑑に残して、次の相棒を迎えますか？ 累計チケットと図鑑は残ります。")){selected=null;dispatch({type:"new-pet"});window.scrollTo({top:0,behavior:"smooth"});}};
 $("actor").onclick=()=>{speechIndex++;say(baseSay());animate("♪");};
-$("reset").onclick=()=>{if(confirm("テスト版の育成データだけを初期化しますか？ 本番には影響しません。")){s=FRESH();selected=null;quizPos=quizCorrect=0;quizAnswered=quizDone=false;save();render();renderQuiz();window.scrollTo({top:0,behavior:"smooth"})}};
+$("reset").onclick=()=>{if(confirm("テスト版の育成データだけを初期化しますか？ 本番には影響しません。")){s=FRESH();selected=null;$("migrationSummary").hidden=true;quizPos=quizCorrect=0;quizAnswered=quizDone=false;save();render();renderQuiz();window.scrollTo({top:0,behavior:"smooth"})}};
 function renderQuiz(){
  if(quizDone){$("quiz").innerHTML='<div class="qfeedback">'+quizCorrect+' / 3 正解'+(quizCorrect===3?"　満点チケット＋1枚！":"　もう一度挑戦しよう")+'</div><button class="primary" id="again">次の3問に挑戦</button>';$("again").onclick=()=>{quizPos=quizCorrect=0;quizAnswered=quizDone=false;renderQuiz()};return}
  const q=quizPool[(s.quizRound*3+quizPos)%quizPool.length];$("quiz").innerHTML='<p>第'+(quizPos+1)+'問 / 3問</p><strong>'+q[0]+'</strong><div class="quiz-opts">'+q[1].map((x,i)=>'<button data-option="'+i+'">'+x+'</button>').join("")+'</div><div class="qfeedback" id="feedback"></div>';

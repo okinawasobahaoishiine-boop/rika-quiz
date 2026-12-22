@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f1e6"><title>相棒の成長研究室｜テスト版</title>
-<link rel="stylesheet" href="growth.css?v=20261222-collection2"></head>
+<link rel="stylesheet" href="growth.css?v=20261222-migration1"></head>
 <body><main class="app"><header><div><p class="eyebrow">理科一問一答 · 育成ラボ</p><h1>相棒の成長研究室</h1></div><span class="test">テスト版</span></header>
 <div class="notice">本番の学習履歴・相棒・通知には影響しません。ここでは成長を早送りできます。</div>
-<section id="start" class="card"></section><section id="game" hidden>
+<section id="start" class="card"></section><section id="migration" class="card"><p class="eyebrow">データ引き継ぎ試験</p><h2>今の生徒の回数を引き継ぐ</h2><p>本番のデータは読むだけで、テスト用のコピーに保存します。満点回数・所持チケット・育成回数を保ったまま、相棒だけ選び直せます。</p><div class="test-controls"><button id="migrationActual">本番データをコピーして試す</button><button id="migrationFive">満点5回の例を試す</button></div><div id="migrationSummary" class="speech" aria-live="polite" hidden></div></section><section id="game" hidden>
 <section class="card scene" id="scene"><div class="scene-top"><div><p class="eyebrow" id="species"></p><h2 id="age"></h2><p id="routeLabel"></p></div><div class="counter"><b id="tickets">0</b><small>所持チケット</small></div></div>
 <div class="room" id="room"><div class="window"></div><div class="floor"></div><div class="actor" id="actor" aria-label="相棒のイラスト"></div><span id="reaction" aria-hidden="true"></span><div class="scene-pill" id="scenePill"></div></div>
 <div class="speech" id="speech" aria-live="polite"></div><div class="actions"><button data-act="pat">なでる</button><button data-act="praise">ほめる</button><button data-act="study">一緒に勉強</button></div>
@@ -17,4 +17,4 @@
 <section class="card"><p class="eyebrow">性格の育成履歴</p><h2>相棒の個性</h2><div id="traits" class="traits"></div><div id="journal" class="journal"></div></section>
 <section class="card"><p class="eyebrow">学習ミニテスト</p><h2>一問一答で育てる</h2><p>3問すべて正解すると、テスト版のチケットを1枚獲得します。</p><div id="quiz"></div></section>
 <button id="reset" class="reset">テスト版だけ最初からやり直す</button>
-</section><footer>成長研究室 / 本番とは別の端末内データ保存</footer></main><script src="growth.js?v=20261222-collection2"></script></body></html>
+</section><footer>成長研究室 / 本番とは別の端末内データ保存</footer></main><script src="growth.js?v=20261222-migration1"></script></body></html>
