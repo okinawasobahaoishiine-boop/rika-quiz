@@ -12,8 +12,9 @@ select cron.schedule('rika-study-reminders', '* * * * *', $job$
  )
  where exists (
   select 1 from public.rika_study_reminders
-  where enabled and last_attempt_day is distinct from (now() at time zone 'Asia/Tokyo')::date
-  and reminder_time<=(now() at time zone 'Asia/Tokyo')::time
-  and reminder_time>=greatest((now() at time zone 'Asia/Tokyo')::date::timestamp,(now() at time zone 'Asia/Tokyo')-interval '5 minutes')::time
+  where enabled and (
+    (public.rika_reminder_slot(now())='evening' and last_evening_day is distinct from (now() at time zone 'Asia/Tokyo')::date)
+    or (public.rika_reminder_slot(now())='night' and last_night_day is distinct from (now() at time zone 'Asia/Tokyo')::date)
+  )
  );
 $job$);

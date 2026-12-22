@@ -46,8 +46,11 @@ Deno.serve(async req=>{
   const {data:current,error:lookup}=await db.from("rika_study_reminders").select("enabled,endpoint").eq("user_id",r.user_id).maybeSingle();
   if(lookup||!current?.enabled||current.endpoint!==r.endpoint){skipped++;return;}
   const [title,options]=messages[r.pet]||messages.deforme;
+  if(!["evening","night"].includes(r.slot)){skipped++;return;}
+  const night=["寝る前に、今日の大切なポイントを1つだけ思い出そう。","今日もおつかれさま。短く復習して、しっかり休もう。"];
+  const choices=r.slot==="night"?night:options;
   try{
-   await webpush.sendNotification({endpoint:r.endpoint,keys:{p256dh:r.p256dh,auth:r.auth}},JSON.stringify({title,body:options[Math.floor(Math.random()*options.length)]}),{TTL:300,urgency:"normal",timeout:10000});
+   await webpush.sendNotification({endpoint:r.endpoint,keys:{p256dh:r.p256dh,auth:r.auth}},JSON.stringify({title,body:choices[Math.floor(Math.random()*choices.length)]}),{TTL:300,urgency:"normal",timeout:10000});
    sent++;
   }catch(e){
    const status=(e as {statusCode?:number})?.statusCode;
