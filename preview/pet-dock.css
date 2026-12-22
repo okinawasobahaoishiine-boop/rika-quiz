@@ -108,3 +108,33 @@
 .buddy-part-options{grid-template-columns:repeat(3,minmax(0,1fr))}
 .buddy-room .buddy-part-options button{font-size:13px;overflow-wrap:anywhere}
 .buddy-part-shop .buddy-wardrobe-portrait .buddy-dressed-art{width:144px;height:144px}
+
+/* Short, distinct planted poses preserve the watercolor outline and clothes. */
+.buddy-room-pet[data-action]>.buddy-dressed-art{transform-origin:50% 96%}
+.buddy-action-art{position:absolute;inset:0 auto auto 5%;width:90%;height:auto;pointer-events:none;overflow:visible}
+.buddy-beach-actor[data-travel="moving"] .buddy-action-art{visibility:hidden}
+.buddy-beach-actor[data-travel="planted"] [data-action="pat"]>.buddy-dressed-art{animation:buddy-pat-pose .9s ease-in-out both}
+.buddy-beach-actor[data-travel="planted"] [data-action="pat"]>.buddy-action-art{animation:buddy-pat-hand .9s ease-in-out both}
+.buddy-beach-actor[data-travel="planted"] [data-action="praise"]>.buddy-dressed-art{animation:buddy-bow-pose 1.25s ease-in-out both}
+.buddy-beach-actor[data-travel="planted"] .buddy-award-star{animation:buddy-award-pop 1.25s ease-out both;transform-box:fill-box;transform-origin:center}
+.buddy-beach-actor[data-travel="planted"] [data-action="study"]>.buddy-dressed-art{animation:buddy-study-lean 3s ease-in-out infinite}
+.buddy-beach-actor[data-travel="planted"] [data-action="ball"]>.buddy-dressed-art{animation:buddy-play-push .95s ease-in-out 4}
+.buddy-beach-actor[data-travel="planted"] [data-action="cushion"]>.buddy-dressed-art{animation:buddy-rest-lean 2.1s ease-in-out infinite}
+.buddy-beach-actor[data-travel="planted"] [data-action="mat"]>.buddy-dressed-art{animation:buddy-settle 1.25s ease-out both}
+.buddy-study-props{position:relative}.buddy-study-props>svg:first-child{width:100%}
+.buddy-study-writing{position:absolute;width:100%;left:0;top:-22%;height:auto;overflow:visible}
+.buddy-study-pencil{animation:buddy-write 1.6s ease-in-out infinite}
+.buddy-study-page{transform-origin:53px 24px;animation:buddy-page 3.2s ease-in-out infinite}
+.buddy-study-marks{stroke-dasharray:40;animation:buddy-ink 1.6s linear infinite}
+@keyframes buddy-pat-pose{0%,100%{rotate:0deg}28%,70%{rotate:-6deg}}
+@keyframes buddy-pat-hand{0%,100%{opacity:0;translate:-10px -8px}20%,76%{opacity:1;translate:4px 3px}40%,64%{translate:4px 7px}}
+@keyframes buddy-bow-pose{0%,20%,55%,100%{rotate:0deg;translate:0 0}34%{rotate:-4deg;translate:0 -8px}72%{rotate:5deg;translate:0 -5px}90%{rotate:0deg;translate:0 0}}
+@keyframes buddy-award-pop{0%{opacity:0;scale:.3;translate:0 8px}25%,74%{opacity:1;scale:1;translate:0 -2px}100%{opacity:0;translate:0 -8px}}
+@keyframes buddy-study-lean{0%,100%{rotate:0deg}22%,72%{rotate:9deg}}
+@keyframes buddy-play-push{0%,100%{translate:0 0;rotate:0deg}30%,51%{translate:3px 0;rotate:10deg}}
+@keyframes buddy-rest-lean{0%,100%{rotate:-8deg}50%{rotate:-11deg}}
+@keyframes buddy-settle{0%{rotate:2deg}65%,100%{rotate:-5deg}}
+@keyframes buddy-write{0%,100%{translate:-11px 0}40%{translate:5px 0}68%{translate:-8px 7px}82%{translate:1px 7px}}
+@keyframes buddy-page{0%,72%,100%{transform:scaleX(1);opacity:0}80%{opacity:1}90%{transform:scaleX(-1);opacity:1}}
+@keyframes buddy-ink{0%{stroke-dashoffset:40}90%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.buddy-room-pet[data-action]>.buddy-dressed-art,.buddy-room-pet .buddy-action-art,.buddy-room-pet .buddy-award-star,.buddy-study-writing *{animation:none!important}.buddy-study-page{visibility:hidden}}

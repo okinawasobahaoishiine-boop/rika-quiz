@@ -93,12 +93,75 @@ const BUDDY_TEXTILES={
  sea:["#9bc5ad","#4b897e","#315b58"],rose:["#d8ac94","#ad655c","#753c36"],
  sand:["#ddc79c","#b49669","#755838"],denim:["#92a9be","#4d6b8a","#293f58"]
 };
+// Explicit eye contact points and collar curves for each ORIGINAL pose.
+// Lenses have independent width, height and tilt; the turned adult dragon
+// has one visible eye and a band to the side of the head, not a floating lens.
+const BUDDY_FACE_RIGS={
+ deforme:[
+  [[[45,45,7.0,6.4,-5],[63,44.7,6.2,6.3,4]],"M35 65Q48 70 64 65 Q57 74 48 73 Q41 72 35 65Z",[50,68,3.8]],
+  [[[46.7,33,6.1,6.0,-4],[63.2,33,5.6,5.8,4]],"M43 53Q50 55 58 52 L61 55 Q50 61 40 55Z",[50,56,3.2]],
+  [[[44.4,25.3,6.3,4.3,-5],[62.6,25.3,5.8,4.2,4]],"M42 51Q51 54 61 51 L64 54 Q51 60 39 54Z",[51,56,3.5]]],
+ real:[
+  [[[47.9,41.4,4.6,3.1,-7],[58.1,40.3,3.8,3.0,-4]],"M42 56Q50 60 59 55 L61 58 Q51 64 39 59Z",[50,60,2.9]],
+  [[[47.2,17.3,3.6,2.4,-4],[55.5,16.6,3.1,2.3,-4]],"M44 31Q50 33 55 30 L57 33 Q50 37 42 33Z",[50,34,2.3]],
+  [[[46.8,10.7,2.5,1.7,0],[53.2,10.8,2.5,1.7,0]],"M44 21Q50 24 56 21 L58 23 Q50 27 42 23Z",[50,25,1.8]]],
+ dragon:[
+  [[[50.3,46.1,5.6,6.4,-13],[68.2,43.1,3.0,4.9,-9]],"M45 59Q56 65 65 58 L65 63 Q56 69 44 63Z",[56,63,3.2]],
+  [[[67.4,40.8,5.9,5.5,-13],[82.3,38,2.7,4.2,-8]],"M57 53Q66 59 73 52 L76 55 Q69 63 56 58Z",[68,58,3.0]],
+  [[[67,22.6,4.5,3.0,-9]],"M61 36Q66 40 75 34 L78 37 Q73 44 63 40Z",[72,39,2.8]]],
+ cat:[
+  [[[57.1,63.2,5.3,3.6,-10],[69.6,61.0,3.7,3.3,-10]],"M42 77Q56 83 70 76 L69 81 Q55 86 43 81Z",[52,82,3.1]],
+  [[[62.3,42.6,5.4,5.1,-10],[75.5,39.5,3.2,4.2,-9]],"M49 55Q64 61 73 57 L71 62 Q62 65 50 60Z",[55,62,3.5]],
+  [[[62.4,25.0,5.2,5.1,-6],[74.6,23.0,3.5,4.5,-7]],"M46 42Q61 47 78 43 L77 48 Q61 51 46 46Z",[52,49,3.8]]],
+ dog:[
+  [[[52.6,76.1,5.0,3.0,-8],[67.5,73.7,4.0,3.0,-8]],"M46 86Q53 89 62 87 L62 90 Q53 93 45 90Z",[57,90,2.5]],
+  [[[56.9,39.8,5.0,4.4,-8],[67.9,35.8,3.7,3.4,-8]],"M49 57Q59 62 68 59 L69 63 Q59 67 49 61Z",[63,63,3.0]],
+  [[[55.1,19.0,5.3,4.5,-5],[65.6,17.2,3.9,3.6,-3]],"M48 41Q60 47 74 43 L74 47 Q59 51 49 46Z",[66,47,3.1]]],
+ shisa:[
+  [[[47.3,62,5.1,5.2,-5],[60.7,60.3,4.5,5.1,-3]],"M44 69Q51 74 61 69 L63 72 Q53 78 42 73Z",[53,73,2.8]],
+  [[[56.7,35.3,5.2,4.4,-6],[70.5,35.3,4.0,4.4,4]],"M53 48Q65 54 75 46 L77 50 Q65 58 51 52Z",[65,53,3.1]],
+  [[[62.1,25.1,5.2,4.5,-4],[74.8,23.8,4.2,4.3,0]],"M54 41Q66 47 78 41 L80 45 Q67 51 54 45Z",[68,47,3.5]]],
+ robot:[
+  [[[51.5,78.3,5.4,5.9,-5],[61.7,77.0,4.8,5.5,-4]],"M43 87Q54 91 66 85 L67 89 Q54 94 43 90Z",[55,91,2.5]],
+  [[[47.2,53.2,5.2,5.6,-16],[58.8,49.5,4.5,5.3,-12]],"M44 65Q55 68 65 62 L67 65 Q55 72 44 68Z",[56,69,2.6]],
+  [[[48,28.9,5.5,6.6,9],[62.6,31.7,5.0,6.0,9]],"M42 47Q54 51 64 47 L66 50 Q54 55 42 50Z",[54,54,3.0]]]
+};
+function BuddyAccessories({id,age,parts,layer}){
+ const [lenses,collar,pendant]=(BUDDY_FACE_RIGS[id]||BUDDY_FACE_RIGS.deforme)[age];
+ const [px,py,sz]=pendant;
+ const uid=React.useId().replace(/[^a-zA-Z0-9_-]/g,"_");
+ if(layer==="neck"){
+  if(!parts.accessory)return null;
+  const neckColor=uid+"n",metalColor=uid+"m";
+  return <g strokeLinejoin="round" strokeLinecap="round">
+    <defs><linearGradient id={neckColor} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#eba594"/><stop offset=".55" stopColor="#b96150"/><stop offset="1" stopColor="#773c36"/></linearGradient><radialGradient id={metalColor} cx=".35" cy=".25" r=".85"><stop stopColor="#fff1bd"/><stop offset=".45" stopColor="#dbb46c"/><stop offset="1" stopColor="#98692f"/></radialGradient></defs>
+    {parts.accessory==="medal"?<><path d={collar} fill="none" stroke="#8e612b" strokeWidth=".65" opacity=".85"/><path d={`M${px} ${py-sz*.75}v${sz*.5}`} stroke="#a67a3c" strokeWidth=".7"/><circle cx={px} cy={py+sz*.25} r={sz*.62} fill={"url(#"+metalColor+")"} stroke="#8c642c" strokeWidth=".5"/><circle cx={px} cy={py+sz*.25} r={sz*.42} fill="none" stroke="#f9e1a4" strokeWidth=".35"/></>:<>
+     <path d={collar} fill={"url(#"+neckColor+")"} stroke="#82483c" strokeWidth=".45"/>
+     <path d={`M${px} ${py}q${sz*.95} ${-sz*.7} ${sz*.8} ${sz*.15}l${-sz*.38} ${sz*.44}L${px} ${py+sz*.3}q${-sz*.85} ${sz*.5} ${-sz*.85} ${-sz*.1}q0 ${-sz*.55} ${sz*.85} ${-.2*sz}Z`} fill={"url(#"+neckColor+")"} stroke="#82483c" strokeWidth=".35"/>
+    </>}
+  </g>;
+ }
+ if(!parts.glasses)return null;
+ const dark=parts.glasses==="sun",rim=dark?"#65452b":"#47534d",lens=uid+"l";
+ const [a,b]=lenses;
+ const width=Math.max(.46,Math.min(.95,a[2]*.14));
+ const angle=(q)=>q[4]||0;
+ const left=[a[0]-a[2],a[1]],right=b?[b[0]+b[2],b[1]]:[a[0]+a[2],a[1]];
+ return <g fill="none" stroke={rim} strokeWidth={width} strokeLinecap="round" strokeLinejoin="round">
+  <defs><linearGradient id={lens} x1="0" y1="0" x2="1" y2="1"><stop stopColor={dark?"#a68a65":"#e7f9ec"}/><stop offset="1" stopColor={dark?"#56433a":"#91c4c6"}/></linearGradient></defs>
+  {b?<path d={`M${a[0]+a[2]} ${a[1]} Q${(a[0]+b[0])/2} ${(a[1]+b[1])/2-1} ${b[0]-b[2]} ${b[1]}`}/>:<path d={`M${left[0]} ${left[1]}Q${left[0]-3} ${left[1]+1} ${left[0]-7} ${left[1]+.5}`}/>}
+  {lenses.map(([x,y,rx,ry,tilt],i)=><g key={i} transform={`rotate(${tilt||0} ${x} ${y})`}>
+    <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={"url(#"+lens+")"} fillOpacity={dark?".76":".18"}/>
+    <path d={`M${x-rx*.56} ${y-ry*.4} l${rx*.51} ${-ry*.3}`} stroke="#fff6df" strokeWidth=".42" strokeOpacity=".85"/>
+  </g>)}
+  {b&&<path d={`M${left[0]} ${left[1]}l${-Math.min(3,a[2]*.5)} -1.1 M${right[0]} ${right[1]}l${Math.min(2,b[2]*.4)} -1`}/>}
+ </g>;
+}
 function BuddyParts({id,age,parts}){
- const [top,pants,eyes,neck]=(BUDDY_RIGS[id]||BUDDY_RIGS.deforme)[age];
+ const [top,pants]=(BUDDY_RIGS[id]||BUDDY_RIGS.deforme)[age];
  const uid=React.useId().replace(/[^a-zA-Z0-9_-]/g,"_");
  const alpha=uid+"_alpha";
  const isPerson=["deforme","real"].includes(id);
- const [ex1,ey1,ex2,ey2,ew,eh]=eyes,[nx,ny,nw]=neck;
  const textile=(slot,path,colors)=>{
   if(!colors)return null;
   const key=uid+"_"+slot;
@@ -108,25 +171,15 @@ function BuddyParts({id,age,parts}){
    <path d={path} fill="none" stroke={colors[0]} strokeOpacity=".64" strokeWidth=".38" strokeDasharray="1.3 .9" strokeLinejoin="round"/>
   </g>;
  };
- const isDark=parts.glasses==="sun";
  const slots=["glasses","top","pants","accessory"];
  return <svg className="buddy-part-layers" viewBox="0 0 100 100" aria-hidden="true" data-parts={slots.filter(k=>parts[k]).join(" ")}>
   <defs><mask id={alpha} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style={{maskType:"alpha"}}><image href={"pet-assets/"+id+".webp?v=20261222-closet1"} width="300" height="600" x={-age*100} y="0"/></mask></defs>
   <g mask={"url(#"+alpha+")"}>
   {textile("pants",pants,BUDDY_TEXTILES[parts.pants])}
   {textile("top",top,BUDDY_TEXTILES[parts.top])}
-  {parts.accessory&&<g strokeLinejoin="round" strokeLinecap="round">
-   {parts.accessory==="medal"?<><path d={`M${nx-nw/2} ${ny-1}Q${nx} ${ny+nw*.6} ${nx+nw/2} ${ny-1}`} fill="none" stroke="#9a682b" strokeWidth=".9"/><circle cx={nx} cy={ny+nw*.35} r={nw*.18} fill="#d8ad5d" stroke="#795529" strokeWidth=".7"/><circle cx={nx-.4} cy={ny+nw*.34} r={nw*.10} fill="none" stroke="#f5dc9d" strokeWidth=".5"/></>:<>
-    <path d={`M${nx-nw/2} ${ny-1}Q${nx} ${ny+nw*.24} ${nx+nw/2} ${ny-1}L${nx+nw*.36} ${ny+nw*.19}Q${nx} ${ny+nw*.4} ${nx-nw*.36} ${ny+nw*.16}Z`} fill="#b76e60" stroke="#82453d" strokeWidth=".6"/>
-    <path d={`M${nx+nw*.08} ${ny+nw*.18}l${nw*.16} ${nw*.20} ${-nw*.12} ${nw*.09} ${-nw*.12} ${-nw*.22}Z`} fill="#cd8b76" stroke="#82453d" strokeWidth=".45"/>
-   </>}
-  </g>}
+  <BuddyAccessories id={id} age={age} parts={parts} layer="neck"/>
   </g>
-  {parts.glasses&&<g fill="none" stroke={isDark?"#63452c":"#555952"} strokeWidth={Math.max(.65,ew*.16)} strokeLinecap="round">
-   <path d={`M${ex1+ew} ${ey1}Q${(ex1+ex2)/2} ${Math.min(ey1,ey2)-1.4} ${ex2-ew} ${ey2}`}/>
-   {[[ex1,ey1],[ex2,ey2]].map(([x,y],i)=><g key={i}><ellipse cx={x} cy={y} rx={ew} ry={eh} fill={isDark?"#735340":"#c6e5dc"} fillOpacity={isDark?".61":".12"}/><path d={`M${x-ew*.55} ${y-eh*.48}l${ew*.58} ${-eh*.28}`} stroke="#fff2df" strokeWidth=".5" strokeOpacity=".85"/></g>)}
-   <path d={`M${ex1-ew} ${ey1}l-1.5 -1 M${ex2+ew} ${ey2}l1.5 -1`}/>
-  </g>}
+  <BuddyAccessories id={id} age={age} parts={parts} layer="glasses"/>
  </svg>;
 }
 function BuddyWardrobeParts({s,id,age,balance}){
@@ -222,11 +275,23 @@ const BUDDY_BEACH_LINES={
 function BuddyBeachBook(){
  return <svg viewBox="0 0 80 48" aria-hidden="true"><ellipse cx="39" cy="37" rx="35" ry="6" fill="#927551" opacity=".24"/><path d="M5 10Q22 4 40 13Q59 4 75 10L72 35Q55 31 40 39Q23 30 8 35Z" fill="#709f98" stroke="#49675f" strokeWidth="2"/><path d="M8 9Q23 4 40 12Q57 4 72 9L69 31Q54 28 40 35Q24 28 11 31Z" fill="#fff2d5" stroke="#8b7c5e" strokeWidth="1.6"/><path d="M40 12V35M15 14q12-1 19 3m-18 2q12-1 18 3m-17 2q10-1 17 3m12-9q10-4 19-3m-19 8q10-4 18-3m-18 8q9-4 17-3" fill="none" stroke="#a79b81" strokeWidth="1.4"/></svg>;
 }
-function BuddyBeachActor({id,outfit,parts=null,age,lane=0,task,onArrive,onPat,reaction=0,excited=false}){
+function BuddyActionArt({action,nonce}){
+  if(!action)return null;
+  const x=action==="pat"?<><path d="M49 9c-1-6-7-7-9-1l-2 12-5-3c-4-2-7 2-4 6l8 11c10 8 20-1 20-9l1-10c0-5-6-5-7 0l-1 4Z" fill="#f7cda4" stroke="#845849" strokeWidth="2"/><path d="M20 16q-6 3-8 9m13 0q-6 3-8 9" fill="none" stroke="#a8786e" strokeWidth="2" strokeLinecap="round"/></>:action==="praise"?<>{[[23,16],[50,8],[77,18]].map(([cx,cy],i)=><path key={i} className="buddy-award-star" style={{animationDelay:(i*90)+"ms"}} d={`M${cx} ${cy-7}l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z`} fill="#ffdf83" stroke="#9c672f" strokeWidth="1.2"/>)}</>:action==="cushion"?<text x="39" y="25" fill="#345e65" fontWeight="bold" fontSize="16">Z z</text>:null;
+  return x&&<svg className={"buddy-action-art action-"+action} key={nonce} viewBox="0 0 100 45" aria-hidden="true">{x}</svg>;
+}
+function BuddyStudyTools(){
+ return <div className="buddy-study-props" aria-hidden="true"><BuddyBeachBook/><svg className="buddy-study-writing" viewBox="0 0 100 62">
+ <path className="buddy-study-marks" d="M37 23h14m-13 5h11m4 5h12" fill="none" stroke="#397c73" strokeWidth="2" strokeLinecap="round"/>
+ <path className="buddy-study-page" d="M53 15 72 21 67 40 53 34Z" fill="#fff0c7" stroke="#b69765"/>
+ <g className="buddy-study-pencil"><path d="M62 20 77 3" stroke="#b67b37" strokeWidth="5" strokeLinecap="round"/><path d="M62 20 59 23" stroke="#514037" strokeWidth="2" strokeLinecap="round"/></g>
+ </svg></div>;
+}
+function BuddyBeachActor({id,outfit,parts=null,age,lane=0,task,onArrive,onPat,reaction=0,action=null}){
  const ref=React.useRef(null),lift=React.useRef(null),shadow=React.useRef(null);
  const input=React.useRef({}),pauseUntil=React.useRef(0);
  input.current={task,onArrive};
- React.useEffect(()=>{if(reaction)pauseUntil.current=performance.now()+1350;},[reaction]);
+ React.useEffect(()=>{if(reaction)pauseUntil.current=performance.now()+2000;},[reaction]);
  React.useEffect(()=>{
   const actor=ref.current, scene=actor.parentElement, route=BUDDY_BEACH_ROUTES[lane];
   const media=matchMedia("(prefers-reduced-motion: reduce)");
@@ -247,14 +312,14 @@ function BuddyBeachActor({id,outfit,parts=null,age,lane=0,task,onArrive,onPat,re
    if(current?.seq && current.seq!==seenTask){seenTask=current.seq;pending=current;hold=0;waiting=0;}
    if(media.matches){
     if(pending){const spot=BUDDY_BEACH_SPOTS[pending.kind];if(spot)[x,y]=spot;input.current.onArrive?.(pending);pending=null;}
-    move=null;draw();start();return;
+    move=null;actor.dataset.travel="planted";draw();start();return;
    }
    if(!move && (pending||now>=pauseUntil.current)){
     if(pending||((hold=Math.max(0,hold-dt))===0&&(waiting=Math.max(0,waiting-dt))===0)){
       const target=pending, [tx,ty]=target?BUDDY_BEACH_SPOTS[target.kind]:route[next++%route.length];
       const dist=Math.hypot((tx-x)*w,(ty-y)*h);
       const hops=Math.max(1,Math.ceil(dist/(lane?16:18)));
-      move={x,y,tx,ty,target,ms:0,duration:hops*(lane?380:415),hops};pending=null;
+      move={x,y,tx,ty,target,ms:0,duration:hops*(lane?380:415),hops};actor.dataset.travel="moving";pending=null;
     }
    }
    if(move){
@@ -263,23 +328,24 @@ function BuddyBeachActor({id,outfit,parts=null,age,lane=0,task,onArrive,onPat,re
     const smooth=air*air*(3-2*air), pos=Math.min(1,(completed+smooth)/move.hops);
     x=move.x+(move.tx-move.x)*pos;y=move.y+(move.ty-move.y)*pos;
     const hop=Math.sin(Math.PI*air);draw(hop*(lane?5:8),Math.sign(move.tx-move.x)*hop*2.4);
+    if(!move.target&&now<pauseUntil.current&&(air===1||p===1)){move=null;actor.dataset.travel="planted";waiting=980;draw();start();return;}
     if(p===1){
      if(move.target&&!pending){input.current.onArrive?.(move.target);hold=move.target.kind==="study"?6800:4700;}
-     move=null;waiting=lane?1050:980;
+     move=null;actor.dataset.travel="planted";waiting=lane?1050:980;
     }
    }else draw();
    start();
   }
-  actor.style.opacity="1";draw();resize.observe(scene);observer.observe(scene);
+  actor.style.opacity="1";actor.dataset.travel="planted";draw();resize.observe(scene);observer.observe(scene);
   document.addEventListener("visibilitychange",start);start();
   return()=>{stop();resize.disconnect();observer.disconnect();document.removeEventListener("visibilitychange",start);};
  },[id,lane]);
  return <div className={"buddy-beach-actor lane-"+lane} ref={ref} data-roam-actor={id}>
    <span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
-    {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat}>
-      <BuddyPortrait key={age+":"+reaction} id={id} outfit={outfit} parts={parts} age={age} animate={reaction>0}/>
-      {excited&&<span key={reaction} className="buddy-room-heart" aria-hidden="true">♥</span>}
+    {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat} data-action={action||"idle"}>
+      <BuddyPortrait key={age+":"+reaction} id={id} outfit={outfit} parts={parts} age={age}/>
+      <BuddyActionArt action={action} nonce={reaction}/>
     </button>:<BuddyPortrait id={id} outfit={outfit} parts={parts} age={age}/>}
    </div>
  </div>;
@@ -292,28 +358,34 @@ function ScienceBuddyRoom({onDaily}){
   const [wardrobeMode,setWardrobeMode]=useState("parts");
   const [fitting,setFitting]=useState(null),[status,setStatus]=useState({n:0,line:"来てくれてうれしい！"});
   const [beachTask,setBeachTask]=useState(null),[behavior,setBehavior]=useState(null),[hasStudy,setHasStudy]=useState(false);
-  const requestNo=React.useRef(0), behaviorTimer=React.useRef(null), beachScene=React.useRef(null);
-  React.useEffect(()=>()=>clearTimeout(behaviorTimer.current),[]);
+  const requestNo=React.useRef(0), behaviorTimer=React.useRef(null), careTimer=React.useRef(null), beachScene=React.useRef(null);
+  React.useEffect(()=>()=>{clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current)},[]);
   const [starterLine]=useBuddySpeech(id||"none","buddy-room","room");
-  const react=(line)=>setStatus(v=>({n:v.n+1,line,happy:true}));
-  const changeTab=t=>{setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);setTab(t);};
+  const react=(line,action=null)=>{
+ clearTimeout(careTimer.current);clearTimeout(behaviorTimer.current);
+ if(action){requestNo.current++;setBeachTask(null);}
+ setBehavior(null);
+ setStatus(v=>({n:v.n+1,line,action}));
+ if(action)careTimer.current=setTimeout(()=>setStatus(v=>({...v,action:null})),2100);
+ };
+  const changeTab=t=>{setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setStatus(v=>({...v,action:null}));setTab(t);};
   const beachAction=kind=>{
     if(kind==="study")setHasStudy(true);
     if(kind===behavior)return;
-    clearTimeout(behaviorTimer.current);setBehavior(null);
+    clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setBehavior(null);
     setBeachTask({kind,seq:++requestNo.current});
     const scene=beachScene.current;
     if(scene&&scene.getBoundingClientRect().bottom<innerHeight*.38)
       scene.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-    setStatus(v=>({...v,happy:false,line:kind==="study"?"勉強する場所に行くね。":"あっちに行ってみるね。"}));
+    setStatus(v=>({...v,action:null,line:kind==="study"?"勉強する場所に行くね。":"あっちに行ってみるね。"}));
   };
   const arrived=task=>{
     if(task.seq!==requestNo.current)return;
     setBehavior(task.kind);
-    setStatus(v=>({...v,line:BUDDY_BEACH_LINES[task.kind]}));
+    setStatus(v=>({...v,action:task.kind,line:BUDDY_BEACH_LINES[task.kind]}));
     behaviorTimer.current=setTimeout(()=>{
       setBehavior(null);
-      setStatus(v=>({...v,line:"もう少し、すみかを散歩しようかな。"}));
+      setStatus(v=>({...v,action:null,line:"もう少し、すみかを散歩しようかな。"}));
     },task.kind==="study"?6500:4350);
   };
   const announce=()=>id&&react(buddySay(id,"tap","room-tap"));
@@ -330,7 +402,7 @@ function ScienceBuddyRoom({onDaily}){
   </section>;
   return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">{pet.name}・{BUDDY_AGES[age]}</span><h1>相棒のすみか</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
-    <div className="buddy-ticketbar"><b>満点チケット {balance}枚</b><span>一問一答の練習・テストで満点を取るたび＋1枚</span></div>
+    <div className="buddy-ticketbar"><b>所持チケット {balance}枚</b><span>{BUDDY_TEST_MODE?"テスト用100枚付き・満点でも＋1枚":"一問一答で満点を取るたび＋1枚"}</span>{BUDDY_TEST_MODE&&<button type="button" onClick={()=>buddyDispatch({type:"test-tickets"})}>テスト用に100枚追加</button>}</div>
     <div className="buddy-room-tabs" role="group" aria-label="相棒のメニュー">
       {["すみか","着せ替え","家具","仲間","日記"].map(t=><button key={t} aria-pressed={tab===t} type="button" onClick={()=>changeTab(t)}>{t}</button>)}
     </div>
@@ -338,15 +410,15 @@ function ScienceBuddyRoom({onDaily}){
       <div className="buddy-room-scene" ref={beachScene}>
         <img className="buddy-room-bg" src="pet-habitat.jpg?v=20261222-guide" alt="" width="650" height="433" />
         {s.prop&&<button type="button" className={"buddy-beach-prop prop-"+s.prop+(behavior===s.prop?" is-playing":"")} aria-label={BUDDY_PROPS.find(o=>o[0]===s.prop)[1]+"で遊ぶ"} onClick={()=>beachAction(s.prop)}><BuddyFurnitureArt id={s.prop}/></button>}
-        {behavior==="study"&&<div className="buddy-beach-book"><BuddyBeachBook/></div>}
-        {behavior==="cushion"&&<span className="buddy-beach-rest" aria-hidden="true">Z z</span>}
+        {behavior==="study"&&<div className="buddy-beach-book"><BuddyStudyTools/></div>}
+        
         {s.friends.slice(0,2).map((f,i)=><BuddyBeachActor id={f} outfit="basic" age={0} lane={i+1} key={f}/>)}
-        <BuddyBeachActor id={id} outfit={s.outfit} parts={s.partsMode?(s.partWear||{}):null} age={age} task={beachTask} onArrive={arrived} onPat={()=>react("なでてくれてありがとう！")} reaction={status.n} excited={status.happy}/>
+        <BuddyBeachActor id={id} outfit={s.outfit} parts={s.partsMode?(s.partWear||{}):null} age={age} task={beachTask} onArrive={arrived} onPat={()=>react("なでてくれてありがとう！","pat")} reaction={status.n} action={status.action}/>
       </div>
       <p role="status" className="buddy-room-message"><b>{pet.name}</b>「{status.n||beachTask?status.line:starterLine||status.line}」</p>
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
-        <button type="button" onClick={()=>react("もう一回なでてくれる？")}>なでる</button>
-        <button type="button" onClick={()=>react(id==="deforme"||id==="real"?"照れるじゃないか。次の1問もいこう。":"えへへ。いっしょにがんばろうね！")}>ほめる</button>
+        <button type="button" onClick={()=>react("もう一回なでてくれる？","pat")}>なでる</button>
+        <button type="button" onClick={()=>react(id==="deforme"||id==="real"?"照れるじゃないか。次の1問もいこう。":"えへへ。いっしょにがんばろうね！","praise")}>ほめる</button>
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" onClick={()=>s.prop?beachAction(s.prop):changeTab("家具")}>{s.prop?"家具で遊ぶ":"家具を置く"}</button>

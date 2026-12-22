@@ -14,7 +14,10 @@ const BUDDY_PARTS={
 const BUDDY_PROPS=[["mat","砂浜マット",0],["cushion","窓辺のクッション",1],["ball","遊びボール",1]];
 const BUDDY_FRIEND_PRICE=3;
 const buddyFresh=()=>({starter:null,friends:[],clothes:["basic","hoodie"],outfit:"basic",props:["mat"],prop:null,earned:[],spent:0,diary:[]});
-const buddyBalance=s=>Math.max(0,s.earned.length-s.spent);
+const BUDDY_TEST_MODE=typeof SCIENCE_IS_PREVIEW==="undefined"?typeof module!=="undefined":SCIENCE_IS_PREVIEW;
+const BUDDY_TEST_ALLOWANCE=BUDDY_TEST_MODE?100:0;
+const buddyTestCredit=s=>BUDDY_TEST_ALLOWANCE+(BUDDY_TEST_MODE&&Number.isSafeInteger(s.testExtra)&&s.testExtra>=0?s.testExtra:0);
+const buddyBalance=s=>Math.max(0,buddyTestCredit(s)+s.earned.length-s.spent);
 const buddyAge=s=>s.earned.length>=8?2:s.earned.length>=3?1:0;
 const buddyShownAge=s=>Number.isInteger(s.testAge)&&s.testAge>=0&&s.testAge<=2?s.testAge:buddyAge(s);
 const BUDDY_AGES=["赤ちゃん","子ども","大人"];
@@ -32,6 +35,7 @@ function buddyReduce(s,a){
     return diary(n,buddyAge(n)!==buddyAge(s)?"相棒が「"+BUDDY_AGES[buddyAge(n)]+"」に成長！":"一問一答で満点チケットを1枚獲得");
   }
   if(!s.starter)return s;
+  if(a.type==="test-tickets"&&BUDDY_TEST_MODE)return {...s,testExtra:buddyTestCredit(s)};
   if(a.type==="test-grow"){
     const age=buddyShownAge(s);
     return age<2?{...s,testAge:age+1}:s;
