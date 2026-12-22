@@ -1,8 +1,9 @@
 "use strict";
 const KEY="rika-growth-lab:20261222:v3";
 const ANIMALS=[["deforme","オクポン"],["real","オクポン（リアル）"],["dragon","ドラゴン"],["cat","猫"],["dog","犬"],["shisa","シーサー"],["robot","ロボ"]];
-const LEVELS=[[0,"赤ちゃん",0],[1,"よちよち期",0],[2,"幼児期",0],[3,"ちびっこ",1],[4,"わんぱく期",1],[5,"少年・少女期",1],[6,"思春期",1],[7,"自分探し",1],[8,"大人",2],[9,"個性派",2],[10,"熟練",2],[12,"マスター",2]];
-const GATES=[2,4,6,8,12];
+const LEVELS=[[0,"赤ちゃん",0],[1,"幼児期",0],[2,"子ども",1],[4,"思春期",1],[6,"大人",2]];
+const GATES=[2,4,6];
+const ADULT_AT=6;
 const ROUTES={
  handsome:{name:"イケメン系",trait:"スマート・自信",desc:"清潔感と自信。落ち着いた応援をしてくれる。",bg:"#e1ecec",say:["一問ずつ、スマートにいこう。","君ならできる。焦る必要はないよ。","いいね。根拠まで説明できたら完璧だ。"],act:["お、ありがとう。","君の頑張りも素敵だね。","静かに集中しよう。"]},
  yankee:{name:"ヤンキー系",trait:"熱血・仲間思い",desc:"勢いがあり、実は面倒見がいい熱血タイプ。",bg:"#e2e0d8",say:["おら、苦手な問題から攻めっぞ！","間違えたっていい。次で勝てばいいだろ！","図を描け！　情報を整理せよ！"],act:["お、おう……照れるじゃねえか。","よっしゃ！ 次もいくぞ！","さあ、気合い入れて一問！"]},
@@ -17,7 +18,7 @@ const ROUTES={
 
 };
 const SPORTS=[["surf","サーフィン"],["track","陸上（短距離）"],["swim","水泳"],["soccer","サッカー"],["basket","バスケットボール"],["judo","柔道"]];
-const YOUTH_GATES=[1,2,3,5,6];
+const YOUTH_GATES=[1,2,3,4,5];
 const PROMPTS=[
  ["休日は何をして過ごす？",["身だしなみを整えてお出かけ","友達を誘って外で思いきり遊ぶ","好きな服を着てショッピング","家でゲームや本を楽しむ","気になることを調べて実験する","スポーツの練習をする","絵を描いたり作品を作る","知らない場所へ探検する","音楽を演奏する","友達を笑わせる"]],
  ["友達が困っていたら？",["落ち着いて話を聞く","真っ先に助けに行く","明るい言葉で元気づける","静かに隣に座ってあげる","原因を整理して一緒に考える","一緒に練習して励ます","気持ちを絵や作品にする","解決法を一緒に探しに行く","好きな曲で励ます","冗談で笑顔にする"]],
@@ -27,7 +28,7 @@ const PROMPTS=[
 ];
 const FRESH=()=>({starter:null,earned:0,totalEarned:0,spent:0,choices:{},collection:[],youthByStage:{},youthCollection:[],sports:[],activeSport:null,journey:[],quizRound:0,cycle:1});
 function lastStyle(s){
- const history=GATES.filter(g=>ROUTES[s.choices[g]]).map(g=>s.choices[g]);
+ const history=Object.keys(s.choices).map(Number).sort((a,b)=>a-b).filter(g=>ROUTES[s.choices[g]]).map(g=>s.choices[g]);
  if(!history.length)return null;
  const counts=Object.fromEntries(Object.keys(ROUTES).map(id=>[id,history.filter(x=>x===id).length]));
  return [...history].reverse().sort((a,b)=>counts[b]-counts[a])[0];
@@ -44,6 +45,8 @@ function youthDraw(s,random=Math.random()){
 }
 const pending=s=>GATES.find(g=>g<=s.earned&&!ROUTES[s.choices[g]])||null;
 const level=s=>Math.max(0,LEVELS.findLastIndex(v=>v[0]<=s.earned));
+const revealed=s=>s.earned>=ADULT_AT&&!pending(s)&&!!lastStyle(s);
+function choiceOrder(gate,cycle){let ids=Object.keys(ROUTES),seed=(gate*2437+cycle*8123)|0;for(let i=ids.length-1;i>0;i--){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const j=seed%(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}return ids}
 function catchUpYouth(s,random=Math.random()){
  const count=s.earned; let next=s;
  for(const gate of YOUTH_GATES.filter(n=>n<=count)){next=youthDraw({...next,earned:gate},random)}
@@ -58,7 +61,7 @@ function migrateLegacy(old){
 }
 function collect(s){
  const route=lastStyle(s);
- if(s.earned<8||!route||pending(s))return s;
+ if(s.earned<ADULT_AT||!route||pending(s))return s;
  const key=s.starter+":"+route, prior=s.collection.find(x=>x.key===key), master=s.earned>=12;
  if(prior&&(!master||prior.master))return s;
  const entry={key,species:s.starter,route,master,at:s.earned};
@@ -67,7 +70,7 @@ function collect(s){
 function change(s,a){
  if(a.type==="start"&&s.starter===null&&ANIMALS.some(([id])=>id===a.id))return catchUpYouth({...s,starter:a.id,journey:["新しい相棒を迎えた。",...s.journey].slice(0,20)},a.random);
  if(!s.starter)return s;
- if(a.type==="new-pet"&&s.earned>=8&&!pending(s)&&s.collection.some(x=>x.species===s.starter&&x.route===lastStyle(s))){
+ if(a.type==="new-pet"&&s.earned>=ADULT_AT&&!pending(s)&&s.collection.some(x=>x.species===s.starter&&x.route===lastStyle(s))){
   return {...FRESH(),totalEarned:s.totalEarned,spent:s.spent,collection:s.collection,youthCollection:s.youthCollection,sports:s.sports,quizRound:s.quizRound,cycle:s.cycle+1,migrated:s.migrated,legacy:s.legacy,journey:["次の相棒を迎える準備。",...s.journey].slice(0,20)};
  }
  if(a.type==="earn"){
@@ -83,15 +86,15 @@ function change(s,a){
  }
  if(a.type==="clear-sport")return {...s,activeSport:null};
  if(a.type==="choose"&&pending(s)===a.gate&&ROUTES[a.id]){
-  return collect({...s,choices:{...s.choices,[a.gate]:a.id},journey:[a.gate+"回満点の成長イベント： "+ROUTES[a.id].name,...s.journey].slice(0,20)});
+  return collect({...s,choices:{...s.choices,[a.gate]:a.id},journey:[a.gate+"回満点の成長イベント： 選択を記録した",...s.journey].slice(0,20)});
  }
  return s;
 }
-if(typeof module==="object")module.exports={FRESH,LEVELS,GATES,ROUTES,change,pending,lastStyle,level,migrateLegacy,tickets};
+if(typeof module==="object")module.exports={FRESH,LEVELS,GATES,ROUTES,change,pending,lastStyle,level,migrateLegacy,tickets,revealed,choiceOrder};
 if(typeof window!=="undefined"){
 const $=id=>document.getElementById(id);
 let s=FRESH();try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&(saved.starter===null||ANIMALS.some(a=>a[0]===saved.starter))&&Number.isSafeInteger(saved.earned)&&saved.earned>=0&&Number.isSafeInteger(saved.totalEarned)&&saved.choices&&Array.isArray(saved.collection)&&Array.isArray(saved.youthCollection)&&Array.isArray(saved.sports)&&saved.youthByStage&&Array.isArray(saved.journey))s={...FRESH(),...saved};}catch{}
-let selected=null,speechIndex=0,quizPos=0,quizCorrect=0,quizAnswered=false,quizDone=false;
+let selected=null,gallerySpecies=null,speechIndex=0,quizPos=0,quizCorrect=0,quizAnswered=false,quizDone=false;
 const quizPool=[
  ["光が水から空気へ進むとき、境界面で向きが変わる現象は？",["反射","屈折","分解"],1,"異なる物質の境目で光の進む向きが変わる現象が屈折。"],
  ["血液中で酸素を運ぶ主な成分は？",["赤血球","白血球","血小板"],0,"赤血球のヘモグロビンが酸素を運ぶ。"],
@@ -107,34 +110,75 @@ const spriteUrl=id=>"../../pet-assets/"+id+".webp?v=20261222-closet1";
 const personalityArt=id=>Object.hasOwn(ROUTES,id)?"style-"+id+".webp":null;
 const human=()=>humanSpecies(s.starter);
 function portraitCSS(id,age){return "background-image:url("+spriteUrl(id)+");background-size:300% 600%;background-position:"+(age*50)+"% 0;";}
+const silhouetteCache=new Map();
+function silhouette(src,sprite){
+ const key=src+":"+sprite;
+ if(silhouetteCache.has(key))return silhouetteCache.get(key);
+ const job=new Promise((resolve,reject)=>{
+  const img=new Image();img.onload=()=>{
+   const cn=document.createElement("canvas");cn.width=160;cn.height=160;const ctx=cn.getContext("2d",{willReadFrequently:true});
+   if(sprite){const w=img.naturalWidth/3,h=img.naturalHeight/6;ctx.drawImage(img,2*w,0,w,h,0,0,160,160)}
+   else{const k=Math.min(160/img.naturalWidth,160/img.naturalHeight),w=img.naturalWidth*k,h=img.naturalHeight*k;ctx.drawImage(img,(160-w)/2,(160-h)/2,w,h)}
+   const pixels=ctx.getImageData(0,0,160,160),data=pixels.data,w=160,h=160;
+   if(sprite){for(let i=0;i<data.length;i+=4){data[i]=data[i+1]=data[i+2]=0;data[i+3]=data[i+3]>32?255:0}}
+   else{
+    const visited=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
+    function add(x,y){if(x<0||x>=w||y<0||y>=h)return;const j=y*w+x;if(visited[j])return;const q=j*4,r=data[q],g=data[q+1],b=data[q+2];const bg=data[q+3]<25||(r>205&&g>190&&b>165&&Math.max(r,g,b)-Math.min(r,g,b)<70);if(!bg)return;visited[j]=1;queue[tail++]=j}
+    for(let x=0;x<w;x++){add(x,0);add(x,h-1)}for(let y=0;y<h;y++){add(0,y);add(w-1,y)}
+    while(head<tail){const j=queue[head++],x=j%w,y=Math.floor(j/w);add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1)}
+    for(let j=0;j<w*h;j++){const q=j*4;data[q]=data[q+1]=data[q+2]=0;data[q+3]=visited[j]?0:255}
+   }
+   ctx.putImageData(pixels,0,0);resolve(cn.toDataURL("image/png"));
+  };img.onerror=reject;img.src=src;
+ });silhouetteCache.set(key,job);return job;
+}
+function renderAdultGallery(){
+ if(!gallerySpecies)gallerySpecies=s.starter;
+ const picker=$("gallerySpecies");
+ picker.innerHTML=ANIMALS.map(([id,name])=>'<option value="'+id+'" '+(id===gallerySpecies?"selected":"")+ '>'+name+'</option>').join("");
+ picker.onchange=()=>{gallerySpecies=picker.value;$("collectionDetail").hidden=true;renderAdultGallery()};
+ const name=ANIMALS.find(a=>a[0]===gallerySpecies)[1];
+ const entries=Object.keys(ROUTES);
+ $("collectionGallery").innerHTML=entries.map((route,i)=>{
+  const id=gallerySpecies,key=id+":"+route,f=s.collection.findIndex(x=>x.key===key),art=humanSpecies(id)&&personalityArt(route);
+  if(f>=0)return '<button class="adult-card owned" data-collection="'+f+'"><div class="adult-portrait" style="'+(art?'background-image:url('+art+');background-size:contain;background-position:center':portraitCSS(id,2))+'"></div><b>'+ROUTES[route].name+'</b><small>No.'+String(i+1).padStart(2,"0")+' ・発見済み</small></button>';
+  return '<div class="adult-card unknown"><div class="adult-portrait silhouette" data-sil-src="'+(art||spriteUrl(id))+'" data-sil-sprite="'+(!art)+'" aria-label="未発見のシルエット"></div><b>？？？</b><small>No.'+String(i+1).padStart(2,"0")+' ・未発見</small></div>';
+ }).join("");
+ $("collectionGallery").querySelectorAll("[data-sil-src]").forEach(d=>{silhouette(d.dataset.silSrc,d.dataset.silSprite==="true").then(url=>{if(d.isConnected)d.style.backgroundImage="url("+url+")"}).catch(()=>{if(d.isConnected)d.textContent="？"})});
+ $("collectionGallery").querySelectorAll("[data-collection]").forEach(b=>b.onclick=()=>{const f=s.collection[Number(b.dataset.collection)];$("collectionDetail").hidden=false;$("collectionDetail").textContent=ROUTES[f.route].name+"："+ROUTES[f.route].say[0]});
+}
 function renderStart(){
  $("start").innerHTML='<p class="eyebrow">最初の相棒</p><h2>どの子と成長する？</h2><p>育成 '+s.cycle+' 周目｜図鑑 '+s.collection.length+'体｜所持 '+tickets(s)+'枚｜育成 '+s.earned+'回</p><p>育て始めた相棒は大人になるまで固定。大人になると図鑑に残して、次の相棒を迎えられます。</p><div class="starter-grid">'+ANIMALS.map(([id,name])=>'<button class="starter" data-id="'+id+'" data-selected="'+(id===selected)+'"><div class="portrait" style="'+portraitCSS(id,0)+'"></div><strong>'+name+'</strong></button>').join("")+'</div><button class="primary" id="adopt" style="width:100%;margin-top:12px" '+(!selected?"disabled":"")+'>この相棒を迎える</button>';
  $("start").querySelectorAll(".starter").forEach(b=>b.onclick=()=>{selected=b.dataset.id;renderStart()});
  $("adopt").onclick=()=>{dispatch({type:"start",id:selected});say("これから一緒に育っていこう！");};
 }
 function say(t){$("speech").textContent=t;}
-function baseSay(){const st=lastStyle(s);const msgs=st?ROUTES[st].say:["こんにちは！ 一緒に勉強しよう。","今日も一問ずつ、ゆっくりいこう。","成長するのが楽しみ！"];return msgs[speechIndex%msgs.length];}
+function baseSay(){const st=revealed(s)?lastStyle(s):null;const msgs=st?ROUTES[st].say:["こんにちは！ 一緒に勉強しよう。","今日も一問ずつ、ゆっくりいこう。","成長するのが楽しみ！"];return msgs[speechIndex%msgs.length];}
 function animate(text){const a=$("actor"),r=$("reaction");a.classList.remove("reacting");r.classList.remove("pop");void a.offsetWidth;a.classList.add("reacting");r.textContent=text;r.classList.add("pop");}
 function render(){
+ if(s.starter&&revealed(s)) {const n=collect(s);if(n!==s){s=n;save();}}
  if(s.migrated&&s.legacy){$("migrationSummary").hidden=false;$("migrationSummary").textContent="引き継ぎ確認：満点 "+s.totalEarned+" 回／所持 "+tickets(s)+" 枚／育成 "+s.earned+" 回。旧購入品の記録 "+(s.legacy.clothes.length+s.legacy.props.length+s.legacy.partOwned.length)+"点、仲間 "+s.legacy.friends.length+"体をコピーしました。";}
  $("start").hidden=!!s.starter;$("game").hidden=!s.starter;
  if(!s.starter){renderStart();return}
- const i=level(s),lv=LEVELS[i],st=lastStyle(s),gate=pending(s),next=LEVELS[i+1];
- $("species").textContent=ANIMALS.find(a=>a[0]===s.starter)[1];$("age").textContent=lv[1];$("routeLabel").textContent=st?ROUTES[st].name:"性格はまだ発展途上";
+ const i=level(s),lv=LEVELS[i],unlocked=revealed(s),st=unlocked?lastStyle(s):null,gate=pending(s),next=LEVELS[i+1];
+ $("species").textContent=ANIMALS.find(a=>a[0]===s.starter)[1];$("age").textContent=(i===4&&!unlocked)?"成長の瞬間":lv[1];$("routeLabel").textContent=st?ROUTES[st].name:"大人になるまでのお楽しみ";
  $("tickets").textContent=tickets(s);$("scenePill").textContent=st?ROUTES[st].trait:"これから何になる？";
- $("room").dataset.style=st||"neutral";const actor=$("actor");const youthRow=YOUTH_GATES.findLastIndex(x=>x<=s.earned), youthId=s.youthByStage[youthRow];const art=human()?(s.activeSport?"sport-"+s.activeSport+".webp":lv[2]===2&&st?personalityArt(st):youthId!==undefined?"youth-"+String(youthId+1).padStart(2,"0")+".webp":null):null;
- actor.className="actor "+(art?"personality":"sprite");actor.style.backgroundImage="url("+(art||spriteUrl(s.starter))+")";actor.style.backgroundSize=art?"contain":"300% 600%";actor.style.backgroundPosition=art?"center":(lv[2]*50)+"% 0";actor.style.setProperty("--grow",art?String(.84+Math.min(i-6,5)*.032):String(.72+Math.min(i,11)*.025));actor.setAttribute("aria-label",lv[1]+"の"+$("species").textContent+(st?"・"+ROUTES[st].name:""));
- $("level").textContent="Lv."+(i+1)+" / "+LEVELS.length;$("next").textContent=next?"次まで満点あと "+(next[0]-s.earned)+" 回":"マスター到達！ まだチケットは増やせます";
+ $("room").dataset.style=st||"neutral";const actor=$("actor");const youthRow=YOUTH_GATES.findLastIndex(x=>x<=s.earned), youthId=s.youthByStage[youthRow];const art=human()?(s.activeSport?"sport-"+s.activeSport+".webp":unlocked&&st?personalityArt(st):youthId!==undefined?"youth-"+String(youthId+1).padStart(2,"0")+".webp":null):null;
+ actor.className="actor "+(art?"personality":"sprite");actor.style.backgroundImage="url("+(art||spriteUrl(s.starter))+")";actor.style.backgroundSize=art?"contain":"300% 600%";actor.style.backgroundPosition=art?"center":((i===4&&!unlocked?1:lv[2])*50)+"% 0";actor.style.setProperty("--grow",String(.92+i*.025));actor.setAttribute("aria-label",lv[1]+"の"+$("species").textContent+(st?"・"+ROUTES[st].name:""));
+ $("level").textContent="Lv."+(i+1)+" / "+LEVELS.length;$("next").textContent=next?"次まで満点あと "+(next[0]-s.earned)+" 回":(unlocked?"大人になった！ チケットはまだ増やせます":"成長イベントで姿が決まるよ");
  const pct=next?Math.min(100,Math.max(0,(s.earned-lv[0])/(next[0]-lv[0])*100)):100;$("bar").style.width=pct+"%";$("bar").parentElement.setAttribute("aria-valuenow",Math.round(pct));$("fast").disabled=!!gate||!next;
- $("plus").disabled=!!gate;$("event").innerHTML=gate?'<div class="event">成長イベント発生！ 下から性格を選んで進もう。</div>':"";
+ $("plus").disabled=!!gate;$("event").innerHTML=gate?'<div class="event">成長イベント発生！ 下から行動を選んで進もう。</div>':"";
  $("choicesCard").hidden=!gate;
  if(gate){
   $("choiceTitle").textContent=PROMPTS[GATES.indexOf(gate)][0];$("choiceIntro").textContent=gate+"回満点達成！ 相棒にどんな行動をしてほしい？";
-  $("choices").innerHTML=Object.entries(ROUTES).map(([id,r],idx)=>{const img=gate>=8&&human()&&personalityArt(id);return '<button class="route choice-option" data-route="'+id+'" data-selected="'+(id===st)+'">'+(img?'<div class="portrait" style="background-color:'+r.bg+';background-image:url('+img+')"></div>':'')+'<strong>'+PROMPTS[GATES.indexOf(gate)][1][idx]+'</strong><span>'+r.trait+' が伸びる</span></button>'}).join("");
-  $("choices").querySelectorAll(".route").forEach(b=>b.onclick=()=>{const id=b.dataset.route;dispatch({type:"choose",id,gate});say(ROUTES[lastStyle(s)].say[0]);animate("進化！")});
+  const options=Object.keys(ROUTES);
+  $("choices").innerHTML=choiceOrder(gate,s.cycle).map(id=>'<button class="route choice-option" data-route="'+id+'"><strong>'+PROMPTS[GATES.indexOf(gate)][1][options.indexOf(id)]+'</strong></button>').join("");
+  $("choices").querySelectorAll(".route").forEach(b=>b.onclick=()=>{const id=b.dataset.route;dispatch({type:"choose",id,gate});if(revealed(s)){say(ROUTES[lastStyle(s)].say[0]);animate("進化！")}else{say("どんな大人になるか楽しみだね！");animate("選択！")}});
+
  }
  $("timeline").innerHTML=LEVELS.map(([n,title],idx)=>'<div class="milestone '+(idx===i?"current":idx<i?"done":"locked")+'"><span class="leveltag">Lv.'+(idx+1)+'</span><div><b>'+title+'</b><span>満点 '+n+'回'+(GATES.includes(n)?" · 分岐":"")+'</span></div></div>').join("");
- $("traits").innerHTML=Object.entries(ROUTES).map(([id,r])=>{const n=Object.values(s.choices).filter(v=>v===id).length;return '<div class="trait"><b>'+r.trait+'</b><meter min="0" max="5" value="'+n+'"></meter>'+n+' / 5 選択</div>'}).join("");
+ $("traits").innerHTML=unlocked?Object.entries(ROUTES).filter(([id])=>Object.values(s.choices).includes(id)).map(([id,r])=>{const n=Object.values(s.choices).filter(v=>v===id).length;return '<div class="trait"><b>'+r.trait+'</b><meter min="0" max="'+Object.keys(s.choices).length+'" value="'+n+'"></meter>'+n+' 回選択</div>'}).join(""):'<p class="mystery-copy">大人になるまで性格はひみつ。選んだ行動はちゃんと記録されています。</p>';
+
  $("collectionCount").textContent=s.collection.length+" / "+ANIMALS.length*Object.keys(ROUTES).length;
  const allTotal=ANIMALS.length*Object.keys(ROUTES).length+20+SPORTS.length, allOwned=s.collection.length+s.youthCollection.length+s.sports.length;
  $("allComplete").textContent=allOwned+" / "+allTotal+" 種類コレクション　あと "+(allTotal-allOwned)+" 種類";
@@ -145,14 +189,13 @@ function render(){
  $("sportsGallery").querySelectorAll("[data-sport]").forEach(b=>b.onclick=()=>{dispatch({type:"sport",id:b.dataset.sport});animate("★");say("スポーツの姿もコレクション！");});
  $("clearSport").hidden=!s.activeSport;
 
- $("collectionGallery").innerHTML=s.collection.length?s.collection.map((f,i)=>{const name=ANIMALS.find(a=>a[0]===f.species)[1],r=ROUTES[f.route],art=(f.species==="deforme"||f.species==="real")&&personalityArt(f.route);return '<button class="route" data-collection="'+i+'"><div class="portrait" style="background-color:'+r.bg+";"+(art?'background-image:url('+art+')':portraitCSS(f.species,2))+'"></div><strong>'+name+'</strong><span>'+r.name+(f.master?" · ★マスター":" · 大人")+'</span></button>'}).join(""):'<p class="note">図鑑はまだ空です。満点8回で最初の成長後キャラクターを登録できます。</p>';
- $("missingForms").innerHTML=ANIMALS.map(([id,name])=>'<div class="missing-row"><b>'+name+'</b><div>'+Object.entries(ROUTES).map(([route,r])=>'<span class="'+(s.collection.some(f=>f.species===id&&f.route===route)?"owned":"unknown")+'">'+r.name+'</span>').join("")+'</div></div>').join("");
- $("collectionGallery").querySelectorAll("[data-collection]").forEach(b=>b.onclick=()=>{const f=s.collection[Number(b.dataset.collection)];$("collectionDetail").hidden=false;$("collectionDetail").textContent=ROUTES[f.route].name+"："+ROUTES[f.route].say[0]});
- $("nextPet").disabled=s.earned<8||!!gate||!s.collection.some(f=>f.species===s.starter&&f.route===st);
- $("journal").innerHTML=s.journey.slice(0,5).map(x=>'<div>• '+esc(x)+'</div>').join("");say(baseSay());
+ renderAdultGallery();
+ $("nextPet").disabled=s.earned<ADULT_AT||!!gate||!s.collection.some(f=>f.species===s.starter&&f.route===st);
+
+ $("journal").innerHTML=s.journey.filter(x=>unlocked||!Object.values(ROUTES).some(r=>x.includes(r.name))).slice(0,5).map(x=>'<div>• '+esc(x)+'</div>').join("");say(baseSay());
 }
 function importForTest(old){
- try{const next=migrateLegacy(old);if(s.starter&&!confirm("このテスト版の育成だけを引き継ぎ例に置き換えますか？ 本番には影響しません。"))return;s=next;selected=null;save();render();window.scrollTo({top:0,behavior:"smooth"})}
+ try{const next=migrateLegacy(old);if(s.starter&&!confirm("このテスト版の育成だけを引き継ぎ例に置き換えますか？ 本番には影響しません。"))return;s=next;selected=null;gallerySpecies=null;save();render();window.scrollTo({top:0,behavior:"smooth"})}
  catch(e){$("migrationSummary").hidden=false;$("migrationSummary").textContent=e.message;}
 }
 $("migrationFive").onclick=()=>importForTest({starter:"deforme",earned:["quiz:1","quiz:2","quiz:3","quiz:4","quiz:5"],spent:0,clothes:["basic","hoodie"],props:["mat"],friends:[]});
@@ -160,11 +203,11 @@ $("migrationActual").onclick=()=>{try{const raw=localStorage.getItem("buddyHome:
 function earn(){const old=level(s);dispatch({type:"earn"});say(level(s)>old?"やった！ "+LEVELS[level(s)][1]+" に成長したよ！":baseSay());animate("+1枚");if(pending(s))$("choicesCard").scrollIntoView({behavior:"smooth",block:"nearest"});}
 $("plus").onclick=earn;
 $("fast").onclick=()=>{const target=LEVELS[level(s)+1]?.[0];if(target===undefined)return;while(s.earned<target&&!pending(s))s=change(s,{type:"earn"});save();render();animate("成長！");if(pending(s))$("choicesCard").scrollIntoView({behavior:"smooth",block:"nearest"});};
-document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{const k=["pat","praise","study"].indexOf(b.dataset.act),st=lastStyle(s);speechIndex++;say(st?ROUTES[st].act[k]:["うれしい！ ありがとう。","やったー！","一緒に一問やろう！"][k]);animate(["♥","★","♪"][k]);});
+document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{const k=["pat","praise","study"].indexOf(b.dataset.act),st=revealed(s)?lastStyle(s):null;speechIndex++;say(st?ROUTES[st].act[k]:["うれしい！ ありがとう。","やったー！","一緒に一問やろう！"][k]);animate(["♥","★","♪"][k]);});
 $("clearSport").onclick=()=>dispatch({type:"clear-sport"});
-$("nextPet").onclick=()=>{if(confirm("今の相棒を図鑑に残して、次の相棒を迎えますか？ 累計チケットと図鑑は残ります。")){selected=null;dispatch({type:"new-pet"});window.scrollTo({top:0,behavior:"smooth"});}};
+$("nextPet").onclick=()=>{if(confirm("今の相棒を図鑑に残して、次の相棒を迎えますか？ 累計チケットと図鑑は残ります。")){selected=null;gallerySpecies=null;dispatch({type:"new-pet"});window.scrollTo({top:0,behavior:"smooth"});}};
 $("actor").onclick=()=>{speechIndex++;say(baseSay());animate("♪");};
-$("reset").onclick=()=>{if(confirm("テスト版の育成データだけを初期化しますか？ 本番には影響しません。")){s=FRESH();selected=null;$("migrationSummary").hidden=true;quizPos=quizCorrect=0;quizAnswered=quizDone=false;save();render();renderQuiz();window.scrollTo({top:0,behavior:"smooth"})}};
+$("reset").onclick=()=>{if(confirm("テスト版の育成データだけを初期化しますか？ 本番には影響しません。")){s=FRESH();selected=null;gallerySpecies=null;$("migrationSummary").hidden=true;quizPos=quizCorrect=0;quizAnswered=quizDone=false;save();render();renderQuiz();window.scrollTo({top:0,behavior:"smooth"})}};
 function renderQuiz(){
  if(quizDone){$("quiz").innerHTML='<div class="qfeedback">'+quizCorrect+' / 3 正解'+(quizCorrect===3?"　満点チケット＋1枚！":"　もう一度挑戦しよう")+'</div><button class="primary" id="again">次の3問に挑戦</button>';$("again").onclick=()=>{quizPos=quizCorrect=0;quizAnswered=quizDone=false;renderQuiz()};return}
  const q=quizPool[(s.quizRound*3+quizPos)%quizPool.length];$("quiz").innerHTML='<p>第'+(quizPos+1)+'問 / 3問</p><strong>'+q[0]+'</strong><div class="quiz-opts">'+q[1].map((x,i)=>'<button data-option="'+i+'">'+x+'</button>').join("")+'</div><div class="qfeedback" id="feedback"></div>';

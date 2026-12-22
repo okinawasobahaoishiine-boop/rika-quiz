@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f6f1e6"><title>相棒の成長研究室｜テスト版</title>
-<link rel="stylesheet" href="growth.css?v=20261222-migration1"></head>
+<link rel="stylesheet" href="growth.css?v=20261222-secret-growth1"></head>
 <body><main class="app"><header><div><p class="eyebrow">理科一問一答 · 育成ラボ</p><h1>相棒の成長研究室</h1></div><span class="test">テスト版</span></header>
 <div class="notice">本番の学習履歴・相棒・通知には影響しません。ここでは成長を早送りできます。</div>
 <section id="start" class="card"></section><section id="migration" class="card"><p class="eyebrow">データ引き継ぎ試験</p><h2>今の生徒の回数を引き継ぐ</h2><p>本番のデータは読むだけで、テスト用のコピーに保存します。満点回数・所持チケット・育成回数を保ったまま、相棒だけ選び直せます。</p><div class="test-controls"><button id="migrationActual">本番データをコピーして試す</button><button id="migrationFive">満点5回の例を試す</button></div><div id="migrationSummary" class="speech" aria-live="polite" hidden></div></section><section id="game" hidden>
@@ -9,12 +9,12 @@
 <div class="speech" id="speech" aria-live="polite"></div><div class="actions"><button data-act="pat">なでる</button><button data-act="praise">ほめる</button><button data-act="study">一緒に勉強</button></div>
 <div class="progress-top"><strong id="level"></strong><span id="next"></span></div><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div>
 <div class="test-controls"><button class="primary" id="plus">満点を1回取る（テスト）</button><button id="fast">次の成長まで進む</button></div><div id="event"></div></section>
-<section class="card" id="choicesCard" hidden><p class="eyebrow">成長イベント</p><h2 id="choiceTitle">どんな相棒に育てる？</h2><p id="choiceIntro"></p><div class="route-grid" id="choices"></div><p class="note">選んだ行動の傾向が積み重なり、性格が決まります。正解や間違いはありません。</p></section>
-<section class="card collection"><p class="eyebrow">コレクション</p><h2>進化図鑑 <span id="collectionCount"></span></h2><p class="event" id="allComplete"></p><p>大人（満点8回）になった姿を自動で図鑑に登録。図鑑の相棒はいつでも見返せます。</p><div id="collectionGallery" class="route-grid"></div><details class="missing"><summary>未入手の進化姿を見る</summary><div id="missingForms"></div></details><p id="collectionDetail" class="speech" hidden></p><button id="nextPet" class="primary" style="width:100%;margin-top:12px" disabled>図鑑に残して次の相棒を迎える</button></section>
+<section class="card" id="choicesCard" hidden><p class="eyebrow">成長イベント</p><h2 id="choiceTitle">どんな相棒に育てる？</h2><p id="choiceIntro"></p><div class="route-grid" id="choices"></div><p class="note">何になるかは大人になるまでひみつ。自分の好きな行動を選んでください。正解や間違いはありません。</p></section>
+<section class="card collection"><p class="eyebrow">コレクション</p><h2>進化図鑑 <span id="collectionCount"></span></h2><p class="event" id="allComplete"></p><p>大人（満点6回）になった姿を自動で図鑑に登録。図鑑の相棒はいつでも見返せます。</p><label class="gallery-label" for="gallerySpecies">相棒の種類</label><select id="gallerySpecies" class="gallery-select"></select><div id="collectionGallery" class="adult-grid"></div><p id="collectionDetail" class="speech" hidden></p><button id="nextPet" class="primary" style="width:100%;margin-top:12px" disabled>図鑑に残して次の相棒を迎える</button></section>
 <section class="card"><p class="eyebrow">ランダム成長コレクション</p><h2>途中の姿 <span id="youthCount"></span></h2><p>オクポンの成長中の姿は全20種類。未入手を優先して抽選されます。</p><div id="youthGallery" class="compact-grid"></div></section>
 <section class="card"><p class="eyebrow">アクティビティコレクション</p><h2>スポーツ図鑑 <span id="sportsCount"></span></h2><p>満点チケット1枚で、好きな競技を解放。何種類でも集められます。</p><div id="sportsGallery" class="route-grid"></div><button id="clearSport" style="margin-top:10px;width:100%" hidden>いつもの姿に戻る</button></section>
-<section class="card"><p class="eyebrow">成長図鑑</p><h2>12段階の成長</h2><div id="timeline" class="timeline"></div></section>
+<section class="card"><p class="eyebrow">成長図鑑</p><h2>5段階の成長</h2><div id="timeline" class="timeline"></div></section>
 <section class="card"><p class="eyebrow">性格の育成履歴</p><h2>相棒の個性</h2><div id="traits" class="traits"></div><div id="journal" class="journal"></div></section>
 <section class="card"><p class="eyebrow">学習ミニテスト</p><h2>一問一答で育てる</h2><p>3問すべて正解すると、テスト版のチケットを1枚獲得します。</p><div id="quiz"></div></section>
 <button id="reset" class="reset">テスト版だけ最初からやり直す</button>
-</section><footer>成長研究室 / 本番とは別の端末内データ保存</footer></main><script src="growth.js?v=20261222-migration1"></script></body></html>
+</section><footer>成長研究室 / 本番とは別の端末内データ保存</footer></main><script src="growth.js?v=20261222-secret-growth1"></script></body></html>
