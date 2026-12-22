@@ -152,3 +152,17 @@
 .study-buddy{grid-template-columns:50px minmax(0,1fr) 44px}
 .study-buddy-pet{width:50px;height:50px}
 .study-buddy-pet img,.study-buddy .buddy-dressed-art{width:48px;height:48px}
+.buddy-learning-card{background:#fbfcf7;border:1px solid #ccdfce;border-radius:16px;padding:12px;color:#244f42;display:grid;gap:8px;text-align:left;margin-top:12px}
+.buddy-advice-head{display:flex;align-items:center;gap:9px}
+.buddy-advice-portrait{width:56px;height:56px;background:#f4eddb;border-radius:12px;display:grid;place-items:center;flex:none}
+.buddy-advice-portrait .buddy-dressed-art,.buddy-advice-portrait .buddy-mini-art{width:54px;height:54px}
+.buddy-advice-head h3{font-size:18px;font-weight:850;line-height:1.25;margin:2px 0}
+.buddy-learning-card p{font-size:13px;line-height:1.6;margin:0}
+.buddy-advice-evidence{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 7px;background:#ecf5eb;border-radius:9px;padding:7px 8px;border-left:3px solid #54845e}
+.buddy-advice-evidence.weak,.buddy-advice-evidence.next{background:#fff5dd;border-color:#ba913e;color:#684c23}
+.buddy-advice-evidence span{grid-column:1/-1;font-size:11px;font-weight:800}
+.buddy-advice-evidence b{font-size:13px;line-height:1.4;overflow-wrap:anywhere;grid-column:1/-1}
+.buddy-advice-evidence strong{font-size:13px;grid-column:1/-1}
+.buddy-learning-card .buddy-advice-growth{background:#eef6f2;padding:7px;border-radius:9px}
+.buddy-advice-btn{border:1px solid #275c50;border-radius:10px;background:#245e50;color:white;padding:8px;min-height:44px;font-size:14px;font-weight:bold;cursor:pointer}
+.buddy-learning-card>small{font-size:11px;line-height:1.5;color:#536b60}

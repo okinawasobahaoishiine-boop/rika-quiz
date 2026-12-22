@@ -489,3 +489,36 @@ function ScienceBuddyRoom({onDaily}){
     </>}
   </section>;
 }
+
+function BuddyAdvicePortrait({state}){
+ return <div className="buddy-advice-portrait"><BuddyPortrait id={state.starter} outfit={state.outfit} parts={state.partsMode?(state.partWear||{}):null} age={buddyShownAge(state)}/></div>;
+}
+function buddyAdviceName(v){return v.topic?buddyUnitLabel(v.unit)+"｜"+v.topic:buddyUnitLabel(v.unit);}
+function BuddyAdviceEvidence({item,label,tone}){
+ return <div className={"buddy-advice-evidence "+tone}><span>{label}</span><b>{buddyAdviceName(item)}</b><strong>{item.score}/{item.total}問正解（{Math.round(item.score/item.total*100)}%）</strong></div>;
+}
+function ScienceBuddyLearningCard({advice,onReview}){
+ const s=useBuddyState(),teacher=BUDDY_IS_OKU(s.starter),{strong,weak,review,gain,checked}=advice;
+ return <section className="buddy-learning-card" aria-label="相棒の学習アドバイス">
+  <div className="buddy-advice-head"><BuddyAdvicePortrait state={s}/><div><span className="buddy-eyebrow">{s.starter?buddyInfo(s.starter).name:"相棒"}の学習アドバイス</span><h3>{checked?(teacher?"次にやるべきこと":"いっしょに作戦を考えよう"):"まずは1単元から"}</h3></div></div>
+  {!checked?<p>{teacher?"まだ成績がないぞ。まず1単元を解いて、できることと苦手を見つけよう。":"答えた記録がたまると、得意なところと次の復習を教えるね。"}</p>:<>
+    {strong&&<><p>{teacher?`よくやった！ ${strong.topic||buddyUnitLabel(strong.unit)}は${strong.score}問正解だ。この調子で、理由も説明できるようにしろ！`:`すごい！ ${strong.topic||buddyUnitLabel(strong.unit)}が${strong.score}問も正解だったよ。この調子でいこう！`}</p><BuddyAdviceEvidence item={strong} label="得意候補" tone="strong"/></>}
+    {weak&&<><p>{teacher?"情報を整理せよ！ 次はここだ。答えだけでなく、なぜ間違えたかを確認しろ。":"次はここを復習しよう。間違えた理由も見つけられると、もっと得意になるよ。"}</p><BuddyAdviceEvidence item={weak} label="優先して復習" tone="weak"/></>}
+    {!weak&&review&&<><p>{teacher?"あと少しで得意になるぞ。ここをもう一度、何も見ずに解け。":"あと少しで得意になりそう。ここをもう一度やってみよう。"}</p><BuddyAdviceEvidence item={review} label="もうひと押し" tone="next"/></>}
+    {!review&&<p>{teacher?"今の記録に大きな苦手はないぞ。未学習の単元にも挑戦せよ。":"今の記録では大きな苦手は見つからないよ。まだ解いていない単元にも挑戦しよう。"}</p>}
+    {gain&&<p className="buddy-advice-growth">📈 {buddyUnitLabel(gain.unit)}：{gain.prior}/{gain.total}問 → {gain.score}/{gain.total}問！ {teacher?"成長しているぞ！":"前よりできるようになったね！"}</p>}
+    {review&&<button type="button" className="buddy-advice-btn" onClick={()=>onReview(review)}>この{review.unit.slice(-1)}問題を練習する →</button>}
+    <small>完了した一問一答の各A・B最新記録から判定（練習・テスト、やり直しは除外）。小単元は3問以上。未学習は苦手と判定しません。</small>
+  </>}
+ </section>;
+}
+function ScienceBuddyResultCard({summary,onReview}){
+ const s=useBuddyState(),teacher=BUDDY_IS_OKU(s.starter),{weak,strong,correct,total}=summary;
+ return <section className="buddy-learning-card buddy-result-advice" aria-label="相棒から今回の結果">
+  <div className="buddy-advice-head"><BuddyAdvicePortrait state={s}/><div><span className="buddy-eyebrow">{s.starter?buddyInfo(s.starter).name:"相棒"}から今回の結果</span><h3>{correct===total?"満点！ よくできた！":teacher?"ここから伸ばすぞ！":"今日もよく頑張ったね！"}</h3></div></div>
+  {strong&&<><p>{teacher?"よくやった！ 今回はここがよくできているぞ。": "ここがよくできていたね！"}</p><BuddyAdviceEvidence item={strong} label="今回よくできた" tone="strong"/></>}
+  {correct<total&&<><p>{teacher?`間違いは${total-correct}問。解説を閉じてもう一度、根拠を考えて解け！`:`${total-correct}問を復習して、次は自力で解けるようにしよう！`}</p>{weak&&<BuddyAdviceEvidence item={weak} label="今回の復習ポイント" tone="weak"/>}</>}
+  {correct===total&&<p>{teacher?"完璧だ！ 時間をおいても自力で解けるか確認しろ。":"満点だね！ また別の日に思い出してみよう。"}</p>}
+  {onReview&&correct<total&&<button type="button" className="buddy-advice-btn" onClick={onReview}>今回の間違いを復習する →</button>}
+ </section>
+}

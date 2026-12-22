@@ -1438,6 +1438,7 @@ function ScienceApp() {
         accuracy: Math.round((score / qs.length) * 100),
         timeSeconds: time,
         unitScores: us(h),
+        ...(SCIENCE_IS_PREVIEW && !dailyMode && !reviewMode && quizType==="一問一答" ? {topicScores:buddyTopicScores(h)} : {}),
         activityType: dailyMode ? "daily" : quizType,
         quizMode: solveMode,
         grade: dailyMode ? "" : grade,
@@ -1518,6 +1519,11 @@ function ScienceApp() {
     setReviewMode(false);
     setDailyMode(false);
     setScr("ready");
+  };
+  const openBuddyReview=entry=>{
+    const match=BUDDY_UNIT.exec(entry?.unit||"");
+    if(!match)return;
+    setQuizType("一問一答");setSolveMode("練習モード");setGrade(match[1]);setField(match[2]);setLevel(match[3]);setDescLevels([]);setReviewMode(false);setDailyMode(false);setScr("questions");
   };
   const startDaily = () => {
     const daily = dailyFive(records, userGrade);
@@ -1823,6 +1829,7 @@ function ScienceApp() {
               {userGrade}・{name}さん
             </p>
             <ScienceBuddyWelcome onDaily={startDaily} onRoom={()=>setScr("buddy-room")} />
+            <ScienceBuddyLearningCard advice={buddyLearningAdvice(records,name,userGrade)} onReview={openBuddyReview} />
             <div className="home-entry-grid">
               <button className="home-entry" onClick={() => setScr("questions")}>
                 <span className="home-entry-icon" aria-hidden="true">✏️</span>
@@ -2133,6 +2140,7 @@ function ScienceApp() {
               </div>
             )}
           </Box>
+          {quizType==="一問一答"&&hist.length>0&&<ScienceBuddyResultCard summary={buddyResultAdvice(hist)} onReview={!result?.saveFailed&&wrongs.length?review:null}/>}
           <Box>
             <b>{dailyMode ? "今回出た単元の記録" : `${u}の過去5回`}</b>
             <div className="text-xs text-slate-500">
