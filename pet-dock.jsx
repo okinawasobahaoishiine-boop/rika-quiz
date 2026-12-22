@@ -428,7 +428,7 @@ function ScienceBuddyRoom({onDaily}){
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">{pet.name}・{BUDDY_AGES[age]}</span><h1>相棒のすみか</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
     <div className="buddy-ticketbar"><b>所持チケット {balance}枚</b><span>{BUDDY_TEST_MODE?"テスト用100枚付き・満点でも＋1枚":"一問一答で満点を取るたび＋1枚"}</span>{BUDDY_TEST_MODE&&<button type="button" onClick={()=>buddyDispatch({type:"test-tickets"})}>テスト用に100枚追加</button>}</div>
     <div className="buddy-room-tabs" role="group" aria-label="相棒のメニュー">
-      {["すみか","着せ替え","家具","仲間","日記"].map(t=><button key={t} aria-pressed={tab===t} type="button" onClick={()=>changeTab(t)}>{t}</button>)}
+      {["すみか","着せ替え","家具","仲間","日記","通知"].map(t=><button key={t} aria-pressed={tab===t} type="button" onClick={()=>changeTab(t)}>{t}</button>)}
     </div>
     {tab==="すみか"&&<>
       <div className="buddy-room-scene" ref={beachScene}>
@@ -458,6 +458,7 @@ function ScienceBuddyRoom({onDaily}){
       </div>}
       <p className="text-xs text-slate-600">満点3回で子ども、8回で大人に成長。相棒とチケットはこの端末のブラウザに保存されます。</p>
     </>}
+    {tab==="通知"&&<ScienceBuddyReminder starter={id}/> }
     {tab==="着せ替え"&&<>
     <div className="buddy-part-tabs" role="group" aria-label="衣装の選び方"><button type="button" aria-pressed={wardrobeMode==="parts"} onClick={()=>setWardrobeMode("parts")}>部位ごとに選ぶ</button><button type="button" aria-pressed={wardrobeMode==="set"} onClick={()=>setWardrobeMode("set")}>全身コーデ</button></div>
     {wardrobeMode==="parts"?<BuddyWardrobeParts s={s} id={id} age={age} balance={balance}/>:<>
