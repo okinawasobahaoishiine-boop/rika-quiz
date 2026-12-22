@@ -1259,6 +1259,9 @@ function ScienceApp() {
   useEffect(() => {
     if (!["density-explanation","organic-explanation","gases-explanation","states-explanation","dissolving-explanation","solubility-explanation"].includes(scr)) window.scrollTo({ top: 0, behavior: "instant" });
   }, [scr]);
+  React.useLayoutEffect(() => {
+    if (scr === "quiz" && window.scrollY > 0) window.scrollTo({top:0,behavior:"instant"});
+  }, [scr, i]);
   const syncProfile = async (user, displayName, schoolGrade) => {
     if (!sb || !user || !displayName || !schoolGrade) return;
     const { error } = await sb
@@ -2053,9 +2056,11 @@ function ScienceApp() {
                 max={qs.length}
               />
               <Box className="quiz-question">
+                <span className="question-number" aria-hidden="true">Q{String(i + 1).padStart(2,"0")}</span>
                 <p className="text-xl font-bold leading-relaxed"><ScienceText>{cur.question}</ScienceText></p>
               </Box>
-              <div className={`quiz-choice-grid grid grid-cols-1 sm:grid-cols-2 gap-3 ${cur.choices.every((c) => c.length <= 18) ? "short-choices" : ""}`}>
+              <p id="choice-instructions" className="choice-instructions" aria-live="polite">{selected ? "同じ答えをもう一度タップで確定" : "答えを選んで、もう一度タップで確定"}</p>
+              <div className={`quiz-choice-grid grid grid-cols-1 sm:grid-cols-2 gap-3 ${cur.choices.every((c) => c.length <= 10) ? "short-choices" : ""}`}>
                 {cur.choices.map((c) => (
                   <Btn
                     key={c}
@@ -2073,7 +2078,6 @@ function ScienceApp() {
                   </Btn>
                 ))}
               </div>
-              <p id="choice-instructions" className="choice-instructions" aria-live="polite">{selected ? "選択中です。同じ答えをもう一度タップすると回答します。別の答えで選び直せます。" : "1回目は選択、同じ答えをもう一度タップして回答。素早く押す必要はありません。"}</p>
               {solveMode === "練習モード" && picked && (
                 picked === cur.answer ? (
                   <div className="test-correct" role="status" aria-label="正解。1秒後に次へ。表示中は時間を計測しません。"><span className="correct-symbol" aria-hidden="true">〇</span><span className="correct-caption">1秒後に次へ・表示中は計測停止</span></div>

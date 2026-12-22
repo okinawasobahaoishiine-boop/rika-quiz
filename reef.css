@@ -73,3 +73,38 @@
 @media(max-width:420px){.log-field>div:has(span:nth-child(6)){grid-template-columns:repeat(3,1fr);grid-auto-flow:row;gap:9px}.log-field>div:has(span:nth-child(6)) span{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.log-field span>i{width:100%}.log-field>div:has(span:nth-child(6)) span>i{margin:0}}
 @media(max-width:360px){.log-hero,.log-box,.logbook .learning-history{padding:12px}.log-next> :first-child{display:none}.log-score{gap:9px}.log-graph{gap:3px}.logbook header span{font-size:11px}.logbook h1{font-size:21px}}
 .log-overview{display:grid;gap:14px}.log-score time{white-space:nowrap}.log-field>div:has(span:nth-child(6)){grid-auto-flow:column}.logbook .log-field>div:has(span:nth-child(6)){grid-template-rows:repeat(2,auto);grid-template-columns:repeat(3,1fr)}.log-field>div:has(span:nth-child(6)) span{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}.log-field span>i{width:100%}.log-field>div:has(span:nth-child(6)) span>i{margin:0}.log-field>div:has(span:nth-child(6)){gap:7px 12px}.log-field>div:not(:has(span:nth-child(6))) strong{font-size:16px}.science-page-content:has(.logbook) .science-preview-banner{padding:5px 8px;justify-content:center;border:none;font-size:12px}.science-page-content:has(.logbook) .science-preview-banner strong{font-size:13px}@media(max-width:360px){.log-change strong{font-size:13px}.log-score time{display:block}.log-graph i{width:14px}.log-field>div:has(span:nth-child(6)) span{display:block}.log-field>div:has(span:nth-child(6)){gap:6px}}@media(min-width:760px){.logbook{grid-template-columns:1fr 1fr;align-items:start}.logbook>*{grid-column:1/-1}.logbook .log-overview{grid-column:1}.log-overview+.log-box{grid-column:2;grid-row:3}.log-score{margin-bottom:24px}.log-graph i{width:25px}.log-next{min-height:100px}.log-field{padding:15px 0}.log-hero{padding:26px}.log-next{align-self:stretch}.log-field>div{gap:4px}}
+/* Keep answers in normal flow. Only the question takes up spare height. */
+.quiz-screen .science-page-content,.quiz-screen .app-panel{display:flex;flex-direction:column}
+.quiz-screen .science-page-content{max-width:780px;min-height:calc(100vh - 8px - var(--study-buddy-dock-space,174px));min-height:calc(min(100dvh,960px) - 8px - var(--study-buddy-dock-space,174px))}
+.quiz-screen .app-panel{flex:1 0 auto;min-width:0}
+.quiz-screen .science-preview-banner{padding:4px 6px;justify-content:center;background:#fff2cf;border:none;margin-bottom:8px}
+.quiz-screen .science-preview-banner strong,.quiz-screen .science-preview-banner span{font-size:12px}
+.quiz-screen .quiz-title{line-height:44px;font-size:20px!important}
+.quiz-screen .quiz-home{min-height:44px;padding:8px 12px!important}
+.quiz-screen .quiz-progress{flex:none;height:7px}
+.quiz-screen .quiz-badge:first-child{background:#e2f5f1;color:#075d54;font-weight:700}
+.quiz-screen .quiz-question{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(16px,4vw,32px)!important;border:0;background:linear-gradient(145deg,#eaf8f7,#eef5ff);border-radius:18px;color:#113351}
+.quiz-screen .question-number{font-size:15px;letter-spacing:.08em;font-weight:900;color:#007367}
+.quiz-screen .quiz-question p{font-size:clamp(19px,5.2vw,24px)!important;line-height:1.65!important}
+.quiz-screen .choice-instructions{min-height:22px;font-size:13px;color:#435e71;text-align:center;font-weight:600}
+.quiz-screen .quiz-choice-grid{gap:10px;grid-auto-rows:1fr}
+.quiz-screen .quiz-choice{min-width:0;min-height:64px;padding:5px 12px!important;gap:9px;line-height:1.5!important;font-size:17px!important;border:1px solid #bad2dd;border-radius:15px;box-shadow:0 3px 0 #dce8ee;touch-action:manipulation;color:#12364b;background:white}
+.quiz-screen .quiz-choice>span:last-child{min-width:0;overflow-wrap:anywhere}
+.quiz-screen .choice-marker{background:#e2f6f2;color:#096a61;border:none;flex-basis:30px;height:30px}
+.quiz-screen .quiz-choice[aria-pressed=true]{background:#08675f;color:white;box-shadow:0 3px 0 #054943;border-color:#08675f}
+.quiz-screen .quiz-choice[aria-pressed=true] .choice-marker{background:#ffdf7c;color:#14334c}
+.quiz-screen .quiz-choice:active{transform:translateY(2px)}
+.quiz-screen .quiz-choice-grid:not(.short-choices){grid-auto-rows:auto}
+.quiz-screen + .science-bottom-nav{padding-top:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+.quiz-screen + .science-bottom-nav .study-buddy{margin-bottom:4px}
+.quiz-screen + .science-bottom-nav .science-preview-nav-label{display:none}
+.quiz-screen + .science-bottom-nav .science-bottom-nav-inner{max-width:780px}
+.quiz-screen + .science-bottom-nav .app-btn{min-height:44px;font-size:15px;padding:6px}
+@media(max-width:360px),(max-height:700px){
+.quiz-screen .quiz-choice{min-height:56px;font-size:16px!important;padding:8px!important;gap:6px}
+.quiz-screen .quiz-question{padding:12px!important;gap:5px}
+.quiz-screen .quiz-question p{font-size:18px!important;line-height:1.5!important}
+.quiz-screen .app-panel{padding:10px!important}
+.quiz-screen .choice-instructions{font-size:12px}
+.quiz-screen .choice-marker{flex-basis:25px;height:25px}
+}
