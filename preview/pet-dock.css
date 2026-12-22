@@ -13,3 +13,37 @@
 .study-buddy-menu button[aria-pressed="true"]{background:#d5efe3;border-color:#6a9c89}
 @media(max-height:450px){.science-bottom-nav .app-btn{min-height:44px;font-size:14px}}
 .test-feedback-overlay,.test-correct{padding-bottom:var(--study-buddy-dock-space,174px)!important}
+
+/* 相棒が案内するホーム */
+.buddy-welcome{display:grid;grid-template-columns:87px minmax(0,1fr);gap:9px 13px;align-items:center;margin-top:9px}
+.buddy-welcome-portrait{width:87px;height:87px;background:#fcf6e9;border:1px solid #e9dfcb;border-radius:22px;display:grid;place-items:center;cursor:pointer}
+.buddy-welcome-portrait img{width:86px;height:86px;object-fit:contain}
+.buddy-welcome-bubble{position:relative;border:1px solid #d8e6dc;background:#fff;border-radius:16px;padding:10px 12px;color:#173d38}
+.buddy-welcome-bubble::before{content:"";position:absolute;top:calc(50% - 6px);left:-6px;width:11px;height:11px;background:#fff;border-left:1px solid #d8e6dc;border-bottom:1px solid #d8e6dc;transform:rotate(45deg)}
+.buddy-eyebrow{color:#41615a;font-size:12px;font-weight:750;line-height:1.35}
+.welcome-panel .buddy-welcome-bubble h2{font-size:clamp(21px,5vw,31px);line-height:1.1;margin:4px 0 6px;white-space:normal}
+.buddy-welcome-bubble p{font-size:13px;line-height:1.45;margin:0;color:#395753}
+.buddy-welcome-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.12fr;gap:8px;margin-top:2px}
+.buddy-welcome-actions button,.buddy-room button:not(.buddy-room-pet){font:inherit;cursor:pointer;border-radius:11px;min-height:44px;padding:7px 9px;border:1px solid #a4c1b7;font-weight:800;color:#214d44;background:#fff}
+.buddy-welcome-actions button:first-child{color:white;background:#1b5a4d;border-color:#1b5a4d}
+.buddy-welcome-actions button:nth-child(2){background:#fff5dc;color:#563d25;border-color:#d9bc7e}
+.buddy-welcome button:focus-visible,.buddy-room button:focus-visible{outline:2px solid #17685f;outline-offset:2px}
+.buddy-room{border:1px solid #d4e5dd;border-radius:21px;background:#fbfdfb;padding:clamp(10px,3vw,20px);display:grid;gap:10px;max-width:680px;margin:auto;color:#163f35}
+.buddy-room-header{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.buddy-room-header h1{font-size:clamp(23px,5vw,34px);font-weight:900;margin:2px 0}
+.buddy-room-scene{position:relative;overflow:hidden;background:#f5e9d3;border:1px solid #e0d1ad;border-radius:16px;aspect-ratio:3/2}
+.buddy-room-bg{width:100%;height:100%;object-fit:cover}
+.buddy-room-pet{position:absolute;left:47%;top:62%;width:clamp(70px,23vw,112px);height:clamp(70px,23vw,112px);display:grid;place-items:center;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer}
+.buddy-room-pet img{width:100%;height:100%;object-fit:contain;border-radius:16px;filter:drop-shadow(0 3px 2px #372e3344)}
+.buddy-room-react{animation:buddy-room-bob .42s ease-out}
+.buddy-room-heart{position:absolute;top:-9px;right:0;color:#a73951;text-shadow:0 1px #fff;font-size:24px;animation:buddy-room-bob .5s ease-out}
+@keyframes buddy-room-bob{0%,100%{transform:translateY(0)}42%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.buddy-room-react,.buddy-room-heart{animation:none}}
+.buddy-room-message{border-radius:12px;background:#f1f7ef;padding:12px;font-size:14px;line-height:1.5;margin:0}
+.buddy-room-care{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.buddy-room-picker{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.buddy-room-picker h2{width:100%;font-size:14px;font-weight:800;margin:1px 0}
+.buddy-room .buddy-room-picker button{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 7px}
+.buddy-room-picker button img{object-fit:contain;width:34px;height:34px}
+.buddy-room .buddy-room-picker button[aria-pressed=true]{background:#d6efe3;border-color:#639382}
+.welcome-panel .buddy-welcome-bubble h2{font-size:clamp(17px,5vw,29px)}

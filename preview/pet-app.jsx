@@ -1037,7 +1037,7 @@ const SCIENCE_LESSON_TOPICS = {
 };
 const SCIENCE_ATTEMPT_SCREENS = new Set(["ready","quiz","result"]);
 const SCIENCE_SCREEN_SET = new Set([
-  "home","questions","profile","soon","records","explanations","explanation-updates",
+  "home","questions","profile","soon","records","explanations","explanation-updates","buddy-room",
   ...Object.keys(SCIENCE_LESSON_TOPICS),
 ]);
 const validScienceScreen = screen => SCIENCE_SCREEN_SET.has(screen) || SCIENCE_ATTEMPT_SCREENS.has(screen);
@@ -1802,6 +1802,7 @@ function ScienceApp() {
         </C>
       </Main>
     );
+  if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom /></C></Main>;
   if (scr === "home" || scr === "questions")
     return (
       <Main>
@@ -1818,8 +1819,7 @@ function ScienceApp() {
             <p className="eyebrow">
               {userGrade}・{name}さん
             </p>
-            <h2>今日は、何から始める？</h2>
-            <p>解いて確かめる。読んで理解する。</p>
+            <ScienceBuddyWelcome onDaily={startDaily} onRoom={()=>setScr("buddy-room")} />
             <div className="home-entry-grid">
               <button className="home-entry" onClick={() => setScr("questions")}>
                 <span className="home-entry-icon" aria-hidden="true">✏️</span>
@@ -1837,9 +1837,6 @@ function ScienceApp() {
                 <span aria-hidden="true">→</span>
               </button>
             </div>
-            <button className="daily-home-entry" onClick={startDaily}>
-              <strong>今日の5問</strong><span>まずは短く、練習モードで →</span>
-            </button>
             <div className="welcome-stats">
               <span>
                 連続学習 <b>{streak.current}日</b>
