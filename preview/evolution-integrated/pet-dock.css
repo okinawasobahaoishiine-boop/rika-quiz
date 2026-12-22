@@ -1,0 +1,198 @@
+.science-main{padding-bottom:var(--study-buddy-dock-space,174px)!important}
+.study-buddy{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:5px;align-items:center;min-height:44px;max-width:1000px;margin:0 auto 6px;text-align:left}
+.study-buddy button{font:inherit;cursor:pointer}
+.study-buddy-pet,.study-buddy-icon{width:44px;height:44px;padding:0;border:0;border-radius:11px}
+.study-buddy-pet{background:#f5f1e7;display:grid;place-items:center}
+.study-buddy-pet img{width:43px;height:43px;object-fit:contain}
+.study-buddy-icon{background:#edf5f4;color:#244f4e;font-weight:700!important}
+.study-buddy button:focus-visible{outline:2px solid #11666a;outline-offset:2px}
+.study-buddy-line{margin:0;padding:5px 8px;border:1px solid #e0e6df;border-radius:10px;background:#f8faf4;color:#213d39;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.study-buddy-menu{position:absolute;right:0;bottom:calc(100% + 8px);max-width:min(100%,300px);padding:8px;background:#fff;border:1px solid #ccdeda;border-radius:12px;box-shadow:0 4px 18px #17304335;display:flex;flex-wrap:wrap;gap:5px}
+.study-buddy-menu p{width:100%;margin:0 0 3px;font-size:12px;color:#254d49}
+.study-buddy-menu button{min-height:44px;padding:0 8px;border:1px solid #d2e1d9;border-radius:7px;background:#fff;color:#264844;font-size:13px}
+.study-buddy-menu button[aria-pressed="true"]{background:#d5efe3;border-color:#6a9c89}
+@media(max-height:450px){.science-bottom-nav .app-btn{min-height:44px;font-size:14px}}
+.test-feedback-overlay,.test-correct{padding-bottom:var(--study-buddy-dock-space,174px)!important}
+
+/* 相棒が案内するホーム */
+.buddy-welcome{display:grid;grid-template-columns:87px minmax(0,1fr);gap:9px 13px;align-items:center;margin-top:9px}
+.buddy-welcome-portrait{width:87px;height:87px;background:#fcf6e9;border:1px solid #e9dfcb;border-radius:22px;display:grid;place-items:center;cursor:pointer}
+.buddy-welcome-portrait img{width:86px;height:86px;object-fit:contain}
+.buddy-welcome-bubble{position:relative;border:1px solid #d8e6dc;background:#fff;border-radius:16px;padding:10px 12px;color:#173d38}
+.buddy-welcome-bubble::before{content:"";position:absolute;top:calc(50% - 6px);left:-6px;width:11px;height:11px;background:#fff;border-left:1px solid #d8e6dc;border-bottom:1px solid #d8e6dc;transform:rotate(45deg)}
+.buddy-eyebrow{color:#41615a;font-size:12px;font-weight:750;line-height:1.35}
+.welcome-panel .buddy-welcome-bubble h2{font-size:clamp(21px,5vw,31px);line-height:1.1;margin:4px 0 6px;white-space:normal}
+.buddy-welcome-bubble p{font-size:13px;line-height:1.45;margin:0;color:#395753}
+.buddy-welcome-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.12fr;gap:8px;margin-top:2px}
+.buddy-welcome-actions button,.buddy-room button:not(.buddy-room-pet){font:inherit;cursor:pointer;border-radius:11px;min-height:44px;padding:7px 9px;border:1px solid #a4c1b7;font-weight:800;color:#214d44;background:#fff}
+.buddy-welcome-actions button:first-child{color:white;background:#1b5a4d;border-color:#1b5a4d}
+.buddy-welcome-actions button:nth-child(2){background:#fff5dc;color:#563d25;border-color:#d9bc7e}
+.buddy-welcome button:focus-visible,.buddy-room button:focus-visible{outline:2px solid #17685f;outline-offset:2px}
+.buddy-room{border:1px solid #d4e5dd;border-radius:21px;background:#fbfdfb;padding:clamp(10px,3vw,20px);display:grid;gap:10px;max-width:680px;margin:auto;color:#163f35}
+.buddy-room-header{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.buddy-room-header h1{font-size:clamp(23px,5vw,34px);font-weight:900;margin:2px 0}
+.buddy-room-scene{position:relative;overflow:hidden;background:#f5e9d3;border:1px solid #e0d1ad;border-radius:16px;aspect-ratio:3/2}
+.buddy-room-bg{width:100%;height:100%;object-fit:cover}
+.buddy-room-pet{position:absolute;left:47%;top:62%;width:clamp(70px,23vw,112px);height:clamp(70px,23vw,112px);display:grid;place-items:center;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer}
+.buddy-room-pet img{width:100%;height:100%;object-fit:contain;border-radius:16px;filter:drop-shadow(0 3px 2px #372e3344)}
+.buddy-room-react{animation:buddy-room-bob .42s ease-out}
+.buddy-room-heart{position:absolute;top:-9px;right:0;color:#a73951;text-shadow:0 1px #fff;font-size:24px;animation:buddy-room-bob .5s ease-out}
+@keyframes buddy-room-bob{0%,100%{transform:translateY(0)}42%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.buddy-room-react,.buddy-room-heart{animation:none}}
+.buddy-room-message{border-radius:12px;background:#f1f7ef;padding:12px;font-size:14px;line-height:1.5;margin:0}
+.buddy-room-care{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.buddy-room-picker{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.buddy-room-picker h2{width:100%;font-size:14px;font-weight:800;margin:1px 0}
+.buddy-room .buddy-room-picker button{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 7px}
+.buddy-room-picker button img{object-fit:contain;width:34px;height:34px}
+.buddy-room .buddy-room-picker button[aria-pressed=true]{background:#d6efe3;border-color:#639382}
+.welcome-panel .buddy-welcome-bubble h2{font-size:clamp(17px,5vw,29px)}
+.study-buddy{grid-template-columns:44px minmax(0,1fr) 44px}
+.buddy-mini-art,.buddy-dressed-art{display:block;width:100%;height:100%;object-fit:contain}
+.buddy-dressed-art{background-repeat:no-repeat;background-size:300% 600%;aspect-ratio:1}
+.buddy-egg{font-size:clamp(26px,7vw,48px)}
+.study-buddy .buddy-dressed-art{width:42px;height:42px}
+.study-buddy .buddy-egg{font-size:26px}
+.buddy-welcome-portrait .buddy-dressed-art{width:83px;height:83px}
+.buddy-room-pet .buddy-dressed-art,.buddy-friend-in-room .buddy-dressed-art{filter:drop-shadow(0 3px 2px #372e3344)}
+.buddy-ticketbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 11px;padding:8px;background:#fff5dd;border:1px solid #e6d4ac;border-radius:11px;font-size:13px}
+.buddy-ticketbar span{font-size:12px}
+.buddy-room-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.buddy-room .buddy-room-tabs button{flex:1 1 auto;padding:5px 7px;font-size:13px}
+.buddy-room .buddy-room-tabs button[aria-pressed=true]{background:#245b4f;color:white}
+.buddy-room .buddy-wardrobe-grid button[aria-pressed=true],.buddy-room .buddy-pet-grid button[aria-pressed=true]{background:#dbefe5;border-color:#5d8d7d}
+.buddy-room button:disabled{cursor:default;opacity:.68}
+.buddy-pet-grid,.buddy-wardrobe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.buddy-room .buddy-pet-grid button,.buddy-room .buddy-wardrobe-grid button{display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;font-size:12px;padding:5px 4px}
+.buddy-pet-grid .buddy-mini-art,.buddy-wardrobe-grid .buddy-dressed-art{width:clamp(44px,17vw,80px);height:clamp(44px,17vw,80px)}
+.buddy-room small{font-size:11px;color:#445f58}
+.buddy-wardrobe-portrait{display:grid;place-items:center;background:#f5f4e8;border-radius:15px;padding:8px;gap:4px}
+.buddy-wardrobe-portrait .buddy-dressed-art{width:126px;height:126px}
+.buddy-wardrobe-portrait p{font-size:13px;text-align:center}
+.buddy-confirm{border:1px solid #d7ddbc;background:#fcfaed;border-radius:12px;padding:9px;font-size:14px}
+.buddy-confirm button{margin:4px 4px 0 0}
+.buddy-room-scene .buddy-prop{position:absolute;left:47%;top:71%;width:43%;transform:translate(-50%,-50%);pointer-events:none}
+.buddy-room-scene .buddy-prop-ball{left:78%;width:15%}
+.buddy-friend-in-room{position:absolute;width:24%;aspect-ratio:1;left:68%;top:57%}
+.buddy-friend-in-room.friend-1{left:11%;top:59%}
+.buddy-items{display:grid;gap:6px}
+.buddy-items>div{display:grid;grid-template-columns:45px 1fr auto;align-items:center;gap:6px;padding:5px;border:1px solid #dae7df;border-radius:10px;font-size:13px}
+.buddy-items .buddy-prop{width:45px;height:30px}
+.buddy-room .buddy-items button{font-size:12px}
+.buddy-diary-list li{font-size:13px;border-bottom:1px solid #dae7df;padding:8px}
+.buddy-diary-list time{font-size:11px;color:#48645a}
+.buddy-room-scene{isolation:isolate}
+.buddy-beach-actor{position:absolute;left:0;top:0;pointer-events:none;opacity:0;z-index:3}
+.buddy-beach-actor:not(.lane-0){z-index:1}
+.buddy-beach-lift{position:absolute;bottom:0;left:0;width:0;height:0}
+.buddy-beach-actor .buddy-room-pet,.buddy-beach-actor:not(.lane-0) .buddy-dressed-art{position:absolute;left:0;top:auto;bottom:-4px;transform:translateX(-50%);pointer-events:auto}
+.buddy-beach-actor:not(.lane-0) .buddy-dressed-art{width:clamp(44px,14vw,77px);height:clamp(44px,14vw,77px);pointer-events:none}
+.buddy-beach-shadow{position:absolute;width:36px;height:8px;left:0;top:-3px;transform:translateX(-50%);border-radius:50%;background:#765735;filter:blur(2px)}
+.buddy-beach-actor:not(.lane-0) .buddy-beach-shadow{width:24px;height:5px}
+.buddy-room .buddy-room-scene .buddy-beach-prop{position:absolute;z-index:2;left:47%;top:71%;width:27%;height:23%;transform:translate(-50%,-50%);background:transparent;border:0;padding:0}
+.buddy-room .buddy-room-scene .buddy-beach-prop.prop-ball{left:83%;top:73%;width:14%}
+.buddy-room-scene .buddy-beach-prop .buddy-prop{position:static;width:100%;transform:none}
+.buddy-room-scene .buddy-beach-prop.is-playing.prop-ball .buddy-prop{animation:buddy-ball-roll .95s ease-in-out alternate 4}
+.buddy-beach-book{position:absolute;z-index:4;left:40%;top:71%;width:18%;transform:translate(-40%,0);pointer-events:none}
+.buddy-beach-rest{position:absolute;z-index:4;left:53%;top:45%;color:#254d44;font-size:clamp(12px,4vw,20px);font-weight:bold;pointer-events:none}
+@keyframes buddy-ball-roll{from{transform:translateX(0) rotate(0)}to{transform:translateX(-47%) rotate(-135deg)}}
+@media(prefers-reduced-motion:reduce){.buddy-room-scene .buddy-beach-prop.is-playing.prop-ball .buddy-prop{animation:none}}
+/* Slot layers share the native portrait box, including scaled dock and beach instances. */
+.buddy-dressed-art:has(.buddy-part-layers){position:relative;isolation:isolate}
+.buddy-dressed-art>.buddy-part-layers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.buddy-part-tabs,.buddy-part-options{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));margin:10px 0}
+.buddy-part-tabs button,.buddy-part-options button{font:inherit;min-height:44px;color:#254948;border:1px solid #adcac2;border-radius:11px;background:#f8f4e7;padding:8px 5px}
+.buddy-part-tabs button[aria-pressed=true],.buddy-part-options button[aria-pressed=true]{border:2px solid #36766c;background:#dcf0e6}
+.buddy-part-options b,.buddy-part-options small{display:block}.buddy-part-options small{font-size:.76em;margin-top:4px}
+.buddy-part-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.buddy-part-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.buddy-room .buddy-part-options button{font-size:13px;overflow-wrap:anywhere}
+.buddy-part-shop .buddy-wardrobe-portrait .buddy-dressed-art{width:144px;height:144px}
+
+/* Short, distinct planted poses preserve the watercolor outline and clothes. */
+.buddy-room-pet[data-action]>.buddy-dressed-art{transform-origin:50% 96%}
+.buddy-action-art{position:absolute;inset:0 auto auto 5%;width:90%;height:auto;pointer-events:none;overflow:visible}
+.buddy-beach-actor[data-travel="moving"] .buddy-action-art{visibility:hidden}
+.buddy-beach-actor[data-travel="planted"] [data-action="pat"]>.buddy-dressed-art{animation:buddy-pat-pose .9s ease-in-out both}
+.buddy-beach-actor[data-travel="planted"] [data-action="pat"]>.buddy-action-art{animation:buddy-pat-hand .9s ease-in-out both}
+.buddy-beach-actor[data-travel="planted"] [data-action="praise"]>.buddy-dressed-art{animation:buddy-bow-pose 1.25s ease-in-out both}
+.buddy-beach-actor[data-travel="planted"] .buddy-award-star{animation:buddy-award-pop 1.25s ease-out both;transform-box:fill-box;transform-origin:center}
+.buddy-beach-actor[data-travel="planted"] [data-action="study"]>.buddy-dressed-art{animation:buddy-study-lean 3s ease-in-out infinite}
+.buddy-beach-actor[data-travel="planted"] [data-action="ball"]>.buddy-dressed-art{animation:buddy-play-push .95s ease-in-out 4}
+.buddy-beach-actor[data-travel="planted"] [data-action="cushion"]>.buddy-dressed-art{animation:buddy-rest-lean 2.1s ease-in-out infinite}
+.buddy-beach-actor[data-travel="planted"] [data-action="mat"]>.buddy-dressed-art{animation:buddy-settle 1.25s ease-out both}
+.buddy-study-props{position:relative}.buddy-study-props>svg:first-child{width:100%}
+.buddy-study-writing{position:absolute;width:100%;left:0;top:-22%;height:auto;overflow:visible}
+.buddy-study-pencil{animation:buddy-write 1.6s ease-in-out infinite}
+.buddy-study-page{transform-origin:53px 24px;animation:buddy-page 3.2s ease-in-out infinite}
+.buddy-study-marks{stroke-dasharray:40;animation:buddy-ink 1.6s linear infinite}
+@keyframes buddy-pat-pose{0%,100%{rotate:0deg}28%,70%{rotate:-6deg}}
+@keyframes buddy-pat-hand{0%,100%{opacity:0;translate:-10px -8px}20%,76%{opacity:1;translate:4px 3px}40%,64%{translate:4px 7px}}
+@keyframes buddy-bow-pose{0%,20%,55%,100%{rotate:0deg;translate:0 0}34%{rotate:-4deg;translate:0 -8px}72%{rotate:5deg;translate:0 -5px}90%{rotate:0deg;translate:0 0}}
+@keyframes buddy-award-pop{0%{opacity:0;scale:.3;translate:0 8px}25%,74%{opacity:1;scale:1;translate:0 -2px}100%{opacity:0;translate:0 -8px}}
+@keyframes buddy-study-lean{0%,100%{rotate:0deg}22%,72%{rotate:9deg}}
+@keyframes buddy-play-push{0%,100%{translate:0 0;rotate:0deg}30%,51%{translate:3px 0;rotate:10deg}}
+@keyframes buddy-rest-lean{0%,100%{rotate:-8deg}50%{rotate:-11deg}}
+@keyframes buddy-settle{0%{rotate:2deg}65%,100%{rotate:-5deg}}
+@keyframes buddy-write{0%,100%{translate:-11px 0}40%{translate:5px 0}68%{translate:-8px 7px}82%{translate:1px 7px}}
+@keyframes buddy-page{0%,72%,100%{transform:scaleX(1);opacity:0}80%{opacity:1}90%{transform:scaleX(-1);opacity:1}}
+@keyframes buddy-ink{0%{stroke-dashoffset:40}90%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.buddy-room-pet[data-action]>.buddy-dressed-art,.buddy-room-pet .buddy-action-art,.buddy-room-pet .buddy-award-star,.buddy-study-writing *{animation:none!important}.buddy-study-page{visibility:hidden}}
+
+/* Larger portraits, with the same ground contact and aspect ratio. */
+.buddy-welcome{grid-template-columns:101px minmax(0,1fr);gap:9px 11px}
+.buddy-welcome-portrait{width:101px;height:101px}
+.buddy-welcome-portrait img,.buddy-welcome-portrait .buddy-dressed-art{width:97px;height:97px}
+.buddy-room-pet{width:clamp(86px,28vw,136px);height:clamp(86px,28vw,136px)}
+.buddy-beach-actor:not(.lane-0) .buddy-dressed-art{width:clamp(54px,17vw,92px);height:clamp(54px,17vw,92px)}
+.buddy-beach-shadow{width:43px;height:9px}
+.buddy-beach-actor:not(.lane-0) .buddy-beach-shadow{width:29px;height:6px}
+.buddy-wardrobe-portrait .buddy-dressed-art{width:146px;height:146px}
+.buddy-part-shop .buddy-wardrobe-portrait .buddy-dressed-art{width:168px;height:168px}
+.study-buddy{grid-template-columns:50px minmax(0,1fr) 44px}
+.study-buddy-pet{width:50px;height:50px}
+.study-buddy-pet img,.study-buddy .buddy-dressed-art{width:48px;height:48px}
+.buddy-learning-card{background:#fbfcf7;border:1px solid #ccdfce;border-radius:16px;padding:12px;color:#244f42;display:grid;gap:8px;text-align:left;margin-top:12px}
+.buddy-advice-head{display:flex;align-items:center;gap:9px}
+.buddy-advice-portrait{width:56px;height:56px;background:#f4eddb;border-radius:12px;display:grid;place-items:center;flex:none}
+.buddy-advice-portrait .buddy-dressed-art,.buddy-advice-portrait .buddy-mini-art{width:54px;height:54px}
+.buddy-advice-head h3{font-size:18px;font-weight:850;line-height:1.25;margin:2px 0}
+.buddy-learning-card p{font-size:13px;line-height:1.6;margin:0}
+.buddy-advice-evidence{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 7px;background:#ecf5eb;border-radius:9px;padding:7px 8px;border-left:3px solid #54845e}
+.buddy-advice-evidence.weak,.buddy-advice-evidence.next{background:#fff5dd;border-color:#ba913e;color:#684c23}
+.buddy-advice-evidence span{grid-column:1/-1;font-size:11px;font-weight:800}
+.buddy-advice-evidence b{font-size:13px;line-height:1.4;overflow-wrap:anywhere;grid-column:1/-1}
+.buddy-advice-evidence strong{font-size:13px;grid-column:1/-1}
+.buddy-learning-card .buddy-advice-growth{background:#eef6f2;padding:7px;border-radius:9px}
+.buddy-advice-btn{border:1px solid #275c50;border-radius:10px;background:#245e50;color:white;padding:8px;min-height:44px;font-size:14px;font-weight:bold;cursor:pointer}
+.buddy-learning-card>small{font-size:11px;line-height:1.5;color:#536b60}
+
+/* Evolution artwork is layered into the existing room without changing its motion or wardrobe rig. */
+.buddy-evo-art{background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;mix-blend-mode:multiply;filter:none!important}
+.buddy-room-pet{width:clamp(108px,34vw,177px);height:clamp(108px,34vw,177px)}
+.buddy-room-scene{aspect-ratio:3/2.15}
+.buddy-evo-progress{border:1px solid #c7ddcb;border-radius:13px;padding:10px;background:#f7fbf4;display:grid;gap:8px}
+.buddy-evo-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.buddy-evo-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.buddy-evo-stages>div{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8a9a90;text-align:center}
+.buddy-evo-stages>div span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e6eae4;font-size:12px;font-weight:bold}
+.buddy-evo-stages>div.done{color:#356b43}.buddy-evo-stages>div.done span{color:white;background:#4b8a66}
+.buddy-evo-stages small{font-size:10px;white-space:normal}.buddy-evo-progress p,.buddy-evo-book p{font-size:13px;line-height:1.55;margin:0}
+.buddy-evo-event{padding:10px;background:#fff1d2;border:1px solid #e6cea1;border-radius:11px;display:grid;gap:8px}
+.buddy-evo-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.buddy-room .buddy-evo-choice button{font-size:13px;min-height:52px;white-space:normal}
+.buddy-evo-book{display:grid;gap:10px}
+.buddy-evo-book h2{font-size:21px;font-weight:900}
+.buddy-evo-book h3{font-size:16px;font-weight:800;border-bottom:1px solid #dce5d8;padding-bottom:5px;margin-top:8px}
+.buddy-evo-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;border:1px solid #ead5ad;padding:10px;background:#fff0d0;border-radius:12px;font-size:13px}
+.buddy-evo-gallery,.buddy-evo-youth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.buddy-evo-youth{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.buddy-evo-card{display:flex;flex-direction:column;align-items:center;justify-content:start;text-align:center;gap:4px;background:#fffdf4;border:1px solid #d9e1d6;border-radius:11px;overflow:hidden;padding:7px;min-width:0}
+.buddy-evo-card.unknown{background:#f1f0e7}
+.buddy-evo-image{display:grid;place-items:center;width:100%;aspect-ratio:1;overflow:hidden}
+.buddy-evo-image>span,.buddy-evo-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.buddy-evo-image .buddy-dressed-art{width:100%;height:100%}
+.buddy-evo-animal-sil{filter:brightness(0)}
+.buddy-evo-card b{font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.buddy-evo-card small{font-size:10px;color:#63776a;line-height:1.25}
+.buddy-evo-youth .buddy-evo-card{padding:4px}.buddy-evo-youth .buddy-evo-image>b{color:#91a59a;font-size:24px}.buddy-room .buddy-evo-primary{background:#23604e!important;color:#fff!important}
