@@ -499,6 +499,7 @@ function BuddyAdviceEvidence({item,label,tone}){
 }
 function ScienceBuddyLearningCard({advice,onReview}){
  const s=useBuddyState(),teacher=BUDDY_IS_OKU(s.starter),{strong,weak,review,gain,checked}=advice;
+ const plan=review?buddyReviewPlan(review,data):null;
  return <section className="buddy-learning-card" aria-label="相棒の学習アドバイス">
   <div className="buddy-advice-head"><BuddyAdvicePortrait state={s}/><div><span className="buddy-eyebrow">{s.starter?buddyInfo(s.starter).name:"相棒"}の学習アドバイス</span><h3>{checked?(teacher?"次にやるべきこと":"いっしょに作戦を考えよう"):"まずは1単元から"}</h3></div></div>
   {!checked?<p>{teacher?"まだ成績がないぞ。まず1単元を解いて、できることと苦手を見つけよう。":"答えた記録がたまると、得意なところと次の復習を教えるね。"}</p>:<>
@@ -506,8 +507,9 @@ function ScienceBuddyLearningCard({advice,onReview}){
     {weak&&<><p>{teacher?"情報を整理せよ！ 次はここだ。答えだけでなく、なぜ間違えたかを確認しろ。":"次はここを復習しよう。間違えた理由も見つけられると、もっと得意になるよ。"}</p><BuddyAdviceEvidence item={weak} label="優先して復習" tone="weak"/></>}
     {!weak&&review&&<><p>{teacher?"あと少しで得意になるぞ。ここをもう一度、何も見ずに解け。":"あと少しで得意になりそう。ここをもう一度やってみよう。"}</p><BuddyAdviceEvidence item={review} label="もうひと押し" tone="next"/></>}
     {!review&&<p>{teacher?"今の記録に大きな苦手はないぞ。未学習の単元にも挑戦せよ。":"今の記録では大きな苦手は見つからないよ。まだ解いていない単元にも挑戦しよう。"}</p>}
-    {gain&&<p className="buddy-advice-growth">📈 {buddyUnitLabel(gain.unit)}：{gain.prior}/{gain.total}問 → {gain.score}/{gain.total}問！ {teacher?"成長しているぞ！":"前よりできるようになったね！"}</p>}
-    {review&&<button type="button" className="buddy-advice-btn" onClick={()=>onReview(review)}>この{review.unit.slice(-1)}問題を練習する →</button>}
+    {gain&&<p className="buddy-advice-growth">📈 同じ問題・同じモード：{buddyUnitLabel(gain.unit)}：{gain.prior}/{gain.total}問 → {gain.score}/{gain.total}問！ {teacher?"成長しているぞ！":"前よりできるようになったね！"}</p>}
+    {review&&<p className="buddy-advice-step"><b>今日の一手：</b>{buddyNextStep(review,teacher)}</p>}
+    {review&&plan?.kind!=="none"&&<><button type="button" className="buddy-advice-btn" onClick={()=>onReview(review)}>{plan.kind==="topic"?review.topic+"を集中復習（"+plan.questions.length+"問）":review.unit.slice(-1)+"問題全体を練習（"+plan.questions.length+"問）"} →</button>{plan.kind==="unit"&&review.topic&&<small>この小単元だけの問題セットは未分離のため、A・B問題全体の練習に進みます。</small>}</>}
     <small>完了した一問一答の各A・B最新記録から判定（練習・テスト、やり直しは除外）。小単元は3問以上。未学習は苦手と判定しません。</small>
   </>}
  </section>;

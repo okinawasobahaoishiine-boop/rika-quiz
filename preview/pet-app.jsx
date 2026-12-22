@@ -1184,6 +1184,7 @@ function ScienceApp() {
     [streak, setStreak] = useState({ lastDate: "", current: 0, best: 0 }),
     [result, setResult] = useState(restored?.result || null),
     [reviewMode, setReviewMode] = useState(restored?.reviewMode || false),
+    [buddyFocus, setBuddyFocus] = useState(restored?.buddyFocus || ""),
     [dailyMode, setDailyMode] = useState(restored?.dailyMode || false),
     [cloudUser, setCloudUser] = useState(null),
     [cloud, setCloud] = useState({
@@ -1392,7 +1393,7 @@ function ScienceApp() {
       const remaining = correctDeadline.current === null ? correctRemaining.current : Math.max(0, correctDeadline.current - performance.now());
       save(QUIZ_SESSION_KEY, { version: 1, owner: savedName(), screen: scr, sessionId: sessionId.current,
         quizType, solveMode, descLevels, grade, field, level, qs, i, ans, selected, testAttemptId:testAttemptId.current, firstAnswers: firstAnswers.current,
-        hist, wrongs, order, elapsedMs: clockRead(), finalSec, reviewMode, dailyMode, result,
+        hist, wrongs, order, elapsedMs: clockRead(), finalSec, reviewMode, buddyFocus, dailyMode, result,
         correctRemainingMs: remaining });
     } catch {
       setStorageWarning("途中経過を保存できません。リロードすると再開できない可能性があります。履歴は変更していません。");
@@ -1445,6 +1446,7 @@ function ScienceApp() {
         field: dailyMode ? "" : field,
         unit: dailyMode ? "今日の5問" : unit,
         isRetry: reviewMode,
+        ...(buddyFocus ? {focusTopic:buddyFocus} : {}),
         completed: true,
         assessmentVersion: ASSESSMENT_POLICY,
         questionKeys: h.map(k),
@@ -1516,14 +1518,19 @@ function ScienceApp() {
     setSec(0);
     setFinalSec(0);
     setStart(null);
-    setReviewMode(false);
+    setBuddyFocus("");setReviewMode(false);
     setDailyMode(false);
     setScr("ready");
   };
   const openBuddyReview=entry=>{
     const match=BUDDY_UNIT.exec(entry?.unit||"");
     if(!match)return;
-    setQuizType("一問一答");setSolveMode("練習モード");setGrade(match[1]);setField(match[2]);setLevel(match[3]);setDescLevels([]);setReviewMode(false);setDailyMode(false);setScr("questions");
+    const plan=buddyReviewPlan(entry,data);
+    setQuizType("一問一答");setSolveMode("練習モード");setGrade(match[1]);setField(match[2]);setLevel(match[3]);setDescLevels([]);setDailyMode(false);
+    if(plan.kind==="topic"){
+      resetAttempt();setQs([...plan.questions].sort((a,b)=>a.no-b.no).map(mq));setI(0);setAns({});firstAnswers.current={};setHist([]);setWrongs([]);setResult(null);setBack(false);setSec(0);setFinalSec(0);setStart(null);
+      setBuddyFocus(plan.topic);setReviewMode(true);setScr("ready");
+    }else{setBuddyFocus("");setReviewMode(false);setScr("questions");}
   };
   const startDaily = () => {
     const daily = dailyFive(records, userGrade);
@@ -1549,7 +1556,7 @@ function ScienceApp() {
     setSec(0);
     setFinalSec(0);
     setStart(null);
-    setReviewMode(false);
+    setBuddyFocus("");setReviewMode(false);
     setDailyMode(true);
     setScr("ready");
   };
@@ -1930,6 +1937,7 @@ function ScienceApp() {
           <div className="text-center space-y-4">
             <h1 className="text-3xl font-bold">準備画面</h1>
             <p className="text-sm text-slate-500">内容を確認して、スタートを押してください。</p>
+            {buddyFocus&&<div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><b>小単元集中復習：{buddyFocus}（{qs.length}問）</b><p className="text-xs">復習専用です。満点チケット・正式な評価には加算されません。</p></div>}
             <ReadyInfo
               qs={qs}
               quizType={quizType}
@@ -1939,7 +1947,7 @@ function ScienceApp() {
               level={level}
               descLevels={descLevels}
               target={target}
-              bestPerfect={bestPerfect}
+              bestPerfect={buddyFocus?0:bestPerfect}
               dailyMode={dailyMode}
             />
             {solveMode==="テストモード" && !reviewMode && !dailyMode && <TestQuotaNotice quota={testQuota} />}
@@ -2083,6 +2091,7 @@ function ScienceApp() {
         <C>
           <div className="space-y-3">
             <h1 className="text-2xl font-black">{dailyMode ? "今日の5問 結果" : "結果"}</h1>
+            {buddyFocus&&<p className="rounded-xl bg-emerald-50 p-2 text-sm">小単元集中復習：{buddyFocus}（正式評価・チケット対象外）</p>}
             {!result?.saveFailed && <HomeLinks home={home} />}
           </div>
           {storageWarning && (
