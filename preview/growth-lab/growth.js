@@ -8,16 +8,22 @@ const ROUTES={
  yankee:{name:"ヤンキー系",trait:"熱血・仲間思い",desc:"勢いがあり、実は面倒見がいい熱血タイプ。",bg:"#e2e0d8",say:["おら、苦手な問題から攻めっぞ！","間違えたっていい。次で勝てばいいだろ！","図を描け！　情報を整理せよ！"],act:["お、おう……照れるじゃねえか。","よっしゃ！ 次もいくぞ！","さあ、気合い入れて一問！"]},
  gyaru:{name:"ギャル系",trait:"明るい・おしゃれ",desc:"ポジティブで華やか。学習の小さな成功も盛り上げる。",bg:"#f8e0e7",say:["え、できてるじゃん！ マジ最高！","一問できたら優勝！ 今日もいこ！","その理由まで言えたら天才じゃん！"],act:["え、うれしすぎ！","やったー！ 自分も褒めちゃお！","テンポよく一問いこ〜！"]},
  home:{name:"おうち派（引きこもり系）",trait:"マイペース・集中",desc:"本やゲームが好き。静かな空間でじっくり考える。",bg:"#e8edd9",say:["ふふ、今日は静かに一問やろう。","無理しないで。考える時間も大事。","答えを隠してもう一回、試してみない？"],act:["……ありがとう。ちょっと嬉しい。","えへへ、また一緒にやろう。","ノート開いた？ じゃあ一問だけ。"]},
- scholar:{name:"研究者系",trait:"知的・探究心",desc:"実験や理由を考えることが大好き。",bg:"#e1efe6",say:["なぜそうなる？ 仮説を立てよう。","原因、変化、結果。この順で整理せよ。","覚えるだけではない。仕組みを理解しよう。"],act:["ありがとう。好奇心が増したぞ。","素晴らしい。次は検証しよう。","まずは条件を整理しよう。"]}
+ scholar:{name:"研究者系",trait:"知的・探究心",desc:"実験や理由を考えることが大好き。",bg:"#e1efe6",say:["なぜそうなる？ 仮説を立てよう。","原因、変化、結果。この順で整理せよ。","覚えるだけではない。仕組みを理解しよう。"],act:["ありがとう。好奇心が増したぞ。","素晴らしい。次は検証しよう。","まずは条件を整理しよう。"]},
+ sportsman:{name:"スポーツマン系",trait:"運動・挑戦",desc:"努力と挑戦が大好き。",bg:"#d8e6e8",say:["練習は裏切らない！ 一問ずつ積み重ねよう。","よし、次の自己ベストへ！","焦らずフォームを確認して進もう。"],act:["励みになるよ！","ナイスファイト！","準備運動に一問！"]},
+ artist:{name:"アーティスト系",trait:"創造・観察",desc:"絵や表現が好きで、物事を細かく観察する。",bg:"#f1e2cb",say:["図にしてみると、新しい発見があるよ。","色を塗るみたいに知識を重ねよう。","細かい違いを見つけよう！"],act:["ありがとう、いい色が浮かんだ！","やった！ 次の作品も頑張ろう。","図を描いてみよう！"]},
+ explorer:{name:"冒険家系",trait:"冒険・行動力",desc:"新しい知識を探す冒険家。",bg:"#e1e8ce",say:["未知の単元へ冒険だ！","ヒントを一つ見つけたぞ。","次の問題は新しい発見への道だ！"],act:["旅の仲間だね。","新しい地図を広げよう！","今日のミッションを始めよう！"]},
+ musician:{name:"音楽家系",trait:"表現・リズム",desc:"音とリズムが大好き。",bg:"#e9dce8",say:["自分のテンポでいこう。","大切なことはリズムよく声に出してみよう。","小さな積み重ねが名曲になる！"],act:["ありがとう、いいメロディーだ。","アンコールだね！","声に出して答えてみよう。"]},
+ comedian:{name:"お笑い系",trait:"ユーモア・社交",desc:"周りを笑顔にするムードメーカー。",bg:"#ffe8d5",say:["間違い？ それは次の正解へのフリだ！","正解したら拍手！ 自分にも拍手！","まじめに一問、楽しく一問！"],act:["なんでそんな褒め上手なの！","拍手喝采！ 次いくよ〜！","本日のネタは理科！"]}
+
 };
 const SPORTS=[["surf","サーフィン"],["track","陸上（短距離）"],["swim","水泳"],["soccer","サッカー"],["basket","バスケットボール"],["judo","柔道"]];
 const YOUTH_GATES=[1,2,3,5,6];
 const PROMPTS=[
- ["休日は何をして過ごす？",["身だしなみを整えてお出かけ","友達を誘って外で思いきり遊ぶ","好きな服を着てショッピング","家でゲームや本を楽しむ","気になることを調べて実験する"]],
- ["友達が困っていたら？",["落ち着いて話を聞く","真っ先に助けに行く","明るい言葉で元気づける","静かに隣に座ってあげる","原因を整理して一緒に考える"]],
- ["自分の部屋はどんな感じ？",["シンプルでかっこよく","仲間と遊べる元気な部屋","明るくておしゃれな部屋","居心地のいい読書・ゲーム部屋","本や観察道具のある研究室"]],
- ["難しい問題に出会った！",["冷静に解ける手順を考える","負けずに何度も挑戦する","気持ちを切り替えて楽しく解く","自分のペースでじっくり考える","なぜそうなるかを探究する"]],
- ["大切にしたい自分らしさは？",["自信とスマートさ","熱血と仲間思い","明るさとファッション","マイペースで落ち着いた生活","好奇心と論理的な考え"]]
+ ["休日は何をして過ごす？",["身だしなみを整えてお出かけ","友達を誘って外で思いきり遊ぶ","好きな服を着てショッピング","家でゲームや本を楽しむ","気になることを調べて実験する","スポーツの練習をする","絵を描いたり作品を作る","知らない場所へ探検する","音楽を演奏する","友達を笑わせる"]],
+ ["友達が困っていたら？",["落ち着いて話を聞く","真っ先に助けに行く","明るい言葉で元気づける","静かに隣に座ってあげる","原因を整理して一緒に考える","一緒に練習して励ます","気持ちを絵や作品にする","解決法を一緒に探しに行く","好きな曲で励ます","冗談で笑顔にする"]],
+ ["自分の部屋はどんな感じ？",["シンプルでかっこよく","仲間と遊べる元気な部屋","明るくておしゃれな部屋","居心地のいい読書・ゲーム部屋","本や観察道具のある研究室","運動道具やメダルのある部屋","画材がたくさんあるアトリエ","地図や旅の道具がある部屋","楽器やレコードのある部屋","みんなが集まれる面白い部屋"]],
+ ["難しい問題に出会った！",["冷静に解ける手順を考える","負けずに何度も挑戦する","気持ちを切り替えて楽しく解く","自分のペースでじっくり考える","なぜそうなるかを探究する","反復練習して記録を伸ばす","図やイラストにして考える","未知の問題にワクワクして挑む","声に出してリズムで覚える","友達とクイズにして楽しむ"]],
+ ["大切にしたい自分らしさは？",["自信とスマートさ","熱血と仲間思い","明るさとファッション","マイペースで落ち着いた生活","好奇心と論理的な考え","努力とスポーツ精神","創造力と表現","冒険心と行動力","音楽と感性","ユーモアと笑顔"]]
 ];
 const FRESH=()=>({starter:null,earned:0,totalEarned:0,spent:0,choices:{},collection:[],youthByStage:{},youthCollection:[],sports:[],activeSport:null,journey:[],quizRound:0,cycle:1});
 function lastStyle(s){
@@ -86,7 +92,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const dispatch=a=>{s=change(s,a);save();render();};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 const spriteUrl=id=>"../../pet-assets/"+id+".webp?v=20261222-closet1";
-const personalityArt=id=>["handsome","yankee","gyaru","home"].includes(id)?"style-"+id+".webp":null;
+const personalityArt=id=>Object.hasOwn(ROUTES,id)?"style-"+id+".webp":null;
 const human=()=>humanSpecies(s.starter);
 function portraitCSS(id,age){return "background-image:url("+spriteUrl(id)+");background-size:300% 600%;background-position:"+(age*50)+"% 0;";}
 function renderStart(){
@@ -111,7 +117,7 @@ function render(){
  $("choicesCard").hidden=!gate;
  if(gate){
   $("choiceTitle").textContent=PROMPTS[GATES.indexOf(gate)][0];$("choiceIntro").textContent=gate+"回満点達成！ 相棒にどんな行動をしてほしい？";
-  $("choices").innerHTML=Object.entries(ROUTES).map(([id,r],idx)=>{const img=gate>=8&&human()&&personalityArt(id);return '<button class="route" data-route="'+id+'" data-selected="'+(id===st)+'"><div class="portrait" style="background-color:'+r.bg+";"+(img?'background-image:url('+img+')':portraitCSS(s.starter,lv[2]))+'"></div><strong>'+PROMPTS[GATES.indexOf(gate)][1][idx]+'</strong><span>'+r.trait+' が伸びる</span></button>'}).join("");
+  $("choices").innerHTML=Object.entries(ROUTES).map(([id,r],idx)=>{const img=gate>=8&&human()&&personalityArt(id);return '<button class="route choice-option" data-route="'+id+'" data-selected="'+(id===st)+'">'+(img?'<div class="portrait" style="background-color:'+r.bg+';background-image:url('+img+')"></div>':'')+'<strong>'+PROMPTS[GATES.indexOf(gate)][1][idx]+'</strong><span>'+r.trait+' が伸びる</span></button>'}).join("");
   $("choices").querySelectorAll(".route").forEach(b=>b.onclick=()=>{const id=b.dataset.route;dispatch({type:"choose",id,gate});say(ROUTES[lastStyle(s)].say[0]);animate("進化！")});
  }
  $("timeline").innerHTML=LEVELS.map(([n,title],idx)=>'<div class="milestone '+(idx===i?"current":idx<i?"done":"locked")+'"><span class="leveltag">Lv.'+(idx+1)+'</span><div><b>'+title+'</b><span>満点 '+n+'回'+(GATES.includes(n)?" · 分岐":"")+'</span></div></div>').join("");
