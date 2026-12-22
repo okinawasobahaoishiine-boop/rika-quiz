@@ -97,3 +97,14 @@
 .buddy-beach-rest{position:absolute;z-index:4;left:53%;top:45%;color:#254d44;font-size:clamp(12px,4vw,20px);font-weight:bold;pointer-events:none}
 @keyframes buddy-ball-roll{from{transform:translateX(0) rotate(0)}to{transform:translateX(-47%) rotate(-135deg)}}
 @media(prefers-reduced-motion:reduce){.buddy-room-scene .buddy-beach-prop.is-playing.prop-ball .buddy-prop{animation:none}}
+/* Slot layers share the native portrait box, including scaled dock and beach instances. */
+.buddy-dressed-art:has(.buddy-part-layers){position:relative;isolation:isolate}
+.buddy-dressed-art>.buddy-part-layers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.buddy-part-tabs,.buddy-part-options{display:grid;gap:7px;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));margin:10px 0}
+.buddy-part-tabs button,.buddy-part-options button{font:inherit;min-height:44px;color:#254948;border:1px solid #adcac2;border-radius:11px;background:#f8f4e7;padding:8px 5px}
+.buddy-part-tabs button[aria-pressed=true],.buddy-part-options button[aria-pressed=true]{border:2px solid #36766c;background:#dcf0e6}
+.buddy-part-options b,.buddy-part-options small{display:block}.buddy-part-options small{font-size:.76em;margin-top:4px}
+.buddy-part-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.buddy-part-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+.buddy-room .buddy-part-options button{font-size:13px;overflow-wrap:anywhere}
+.buddy-part-shop .buddy-wardrobe-portrait .buddy-dressed-art{width:144px;height:144px}

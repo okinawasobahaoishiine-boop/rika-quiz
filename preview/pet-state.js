@@ -5,6 +5,12 @@ const BUDDY_CLOTHES=[
   ["basic","いつもの姿",0],["hoodie","星のパーカー",0],["suit","おめかしスーツ",1],
   ["gyaru","黒ギャルコーデ",1],["science","理科コーデ",1],["shisa","シーサーコーデ",1]
 ];
+const BUDDY_PARTS={
+ top:{name:"服",items:[["sea","海色のベスト",0],["rose","夕焼けのジャケット",1]]},
+ pants:{name:"ズボン",items:[["sand","砂色のショートパンツ",0],["denim","青のデニム",1]]},
+ glasses:{name:"メガネ",items:[["round","まるめがね",0],["sun","べっこうサングラス",1]]},
+ accessory:{name:"アクセサリー",items:[["scarf","珊瑚色のスカーフ",0],["medal","真ちゅうのペンダント",1]]}
+};
 const BUDDY_PROPS=[["mat","砂浜マット",0],["cushion","窓辺のクッション",1],["ball","遊びボール",1]];
 const BUDDY_FRIEND_PRICE=3;
 const buddyFresh=()=>({starter:null,friends:[],clothes:["basic","hoodie"],outfit:"basic",props:["mat"],prop:null,earned:[],spent:0,diary:[]});
@@ -39,12 +45,25 @@ function buddyReduce(s,a){
     if(!BUDDY_IDS.includes(a.id)||buddyLineup(s).includes(a.id)||buddyBalance(s)<BUDDY_FRIEND_PRICE)return s;
     return diary({...s,friends:[...s.friends,a.id],spent:s.spent+BUDDY_FRIEND_PRICE},a.label+"を仲間に迎えた");
   }
+  if(a.type==="wear-part"){
+    if(!Object.hasOwn(BUDDY_PARTS,a.slot))return s;
+    const item=BUDDY_PARTS[a.slot].items.find(([k])=>k===a.id);
+    if(a.id!==null&&!item)return s;
+    const worn=s.partWear||{},owned=s.partOwned||[],key=a.slot+":"+a.id;
+    const cost=item&&!owned.includes(key)?item[2]:0;
+    if(cost>buddyBalance(s))return s;
+    if(s.partsMode&&(worn[a.slot]||null)===a.id)return s;
+    const partWear={...worn};
+    if(item)partWear[a.slot]=a.id;else delete partWear[a.slot];
+    const ns={...s,partWear,partsMode:true,partOwned:item&&!owned.includes(key)?[...owned,key]:owned,spent:s.spent+cost};
+    return cost?diary(ns,item[1]+"を手に入れた"):ns;
+  }
   if(a.type==="wear"){
     const cloth=BUDDY_CLOTHES.find(o=>o[0]===a.id);
-    if(!cloth||a.id===s.outfit)return s;
+    if(!cloth||(!s.partsMode&&a.id===s.outfit))return s;
     const cost=s.clothes.includes(a.id)?0:cloth[2];
     if(cost>buddyBalance(s))return s;
-    const ns={...s,clothes:s.clothes.includes(a.id)?s.clothes:[...s.clothes,a.id],outfit:a.id,spent:s.spent+cost};
+    const ns={...s,clothes:s.clothes.includes(a.id)?s.clothes:[...s.clothes,a.id],outfit:a.id,partsMode:false,spent:s.spent+cost};
     return cost?diary(ns,cloth[1]+"を手に入れた"):ns;
   }
   if(a.type==="place"){
