@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#176c76"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>理科の相棒・通知テスト</title>
+<style> [hidden]{display:none!important} *{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui,sans-serif;background:linear-gradient(150deg,#e3f4f3,#f8f5e9);color:#173f47;min-height:100vh}main{max-width:440px;margin:0 auto;padding:25px 16px 24px}header{display:flex;gap:12px;align-items:center;margin:0 0 16px}header img{width:68px;height:68px;border-radius:18px;background:#fff}h1{font-size:24px;line-height:1.22;margin:0}small{color:#45656a}.card{background:#fff;border:1px solid #c8e0dc;border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 5px 18px #1e4d5510}.tag{font-size:12px;font-weight:700;letter-spacing:.1em;color:#146f74}h2{font-size:18px;margin:5px 0 10px}label{display:block;font-weight:700}select{width:100%;padding:11px;border:1px solid #90b4ad;border-radius:9px;margin:6px 0 12px;font:inherit;background:white;color:inherit}.sample{display:flex;align-items:center;gap:12px;background:#edf1f3;border:1px solid #d4e2e3;border-radius:16px;padding:13px;margin:8px 0 15px;box-shadow:0 4px 6px #0000000a}.sample img{width:45px;height:45px;border-radius:10px}.sample strong{display:block;font-size:13px}.sample p{font-size:15px;line-height:1.4;margin:3px 0 0}button{display:block;width:100%;min-height:48px;border:0;border-radius:10px;background:#176c76;color:white;font:700 15px system-ui;margin:8px 0;cursor:pointer}button.secondary{background:#eff6f6;color:#1b6569;border:1px solid #8ab9b7}button:disabled{opacity:.5;cursor:default}.status{border-left:4px solid #176c76;padding:8px 10px;background:#f0f8f6;min-height:47px;overflow-wrap:anywhere;font-size:14px}.note{font-size:13px;color:#455960}a{color:#126266}</style></head>
+<body><main><header><img src="icon-192.png" alt=""><div><span class="tag">CHECK / 01</span><h1>相棒からの通知</h1><small>理科アプリ・通知テスト</small></div></header>
+<section class="card"><span class="tag">通知の見本</span><h2>相棒の声で勉強を始めよう</h2><label for="pet">キャラクター</label><select id="pet"><option value="okupon">オクポン</option><option value="cat">猫</option><option value="dog">犬</option><option value="dragon">ドラゴン</option></select>
+<div class="sample"><img src="icon-192.png" alt=""><div><strong id="preview-title"></strong><p id="preview-body"></p></div></div>
+<button id="send" disabled>今すぐ試しに通知する</button><button class="secondary" id="later" disabled>10秒後に1回だけ通知する</button><button class="secondary" id="cancel" hidden>10秒テストを中止</button><div class="status" id="status" role="status" aria-live="polite">準備中…</div></section>
+<section class="card"><h2>テスト版の使い方</h2><ol><li>上のボタンを押します。</li><li>ブラウザの通知許可を選びます。</li><li>スマホの通知欄を確認します。</li></ol><p class="note">10秒テストはこのページを開いたままでお試しください。このテストは1回限り。アプリを閉じたあと毎日自動で通知する機能はサーバー設定が必要で、まだ動作しません。通知許可はいつでも端末の設定から解除できます。</p><p class="note">iPhone / iPadは、このテストページをホーム画面に追加し、そこから開いてお試しください。ホーム画面に追加すると保存データは通常のブラウザと別になる場合があります。テストは生徒名や学習履歴を送信しません。</p><a href="../../">理科サイトへ戻る</a></section>
+</main><script>
+const samples={okupon:["オクポンの理科学習","情報を整理せよ！ 今日も満点を取りにいくぞ！"],cat:["ねこの相棒","今日も一緒に勉強しようにゃ！ チケットを集めよう。"],dog:["犬の相棒","待ってたよ！ まずは今日の5問から始めよう。"],dragon:["ドラゴンの相棒","さあ、知識の力をためよう！ 今日も一歩進もう。"]};
+const $=id=>document.getElementById(id);let reg=null,timer=null,selected=null,waiting=false;
+function showExample(){const [t,b]=samples[$("pet").value];$("preview-title").textContent=t;$("preview-body").textContent=b;}
+function setStatus(s){$("status").textContent=s;}
+function enable(v){$("send").disabled=!v;$("later").disabled=!v;}
+$("pet").onchange=showExample;showExample();
+async function sendSample(delay){if(!reg||waiting)return; waiting=true;enable(false);
+try{
+ const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+ if(permission!=="granted"){setStatus(permission==="denied"?"通知が許可されていません。ブラウザまたは端末の通知設定で許可してください。":"通知許可が選ばれませんでした。");return;}
+ selected=samples[$("pet").value];if(delay){$("cancel").hidden=false;setStatus("10秒後に通知します。画面を閉じずにお待ちください。");await new Promise(resolve=>{timer=setTimeout(()=>{timer=null;resolve(true)},delay);$("cancel").onclick=()=>{clearTimeout(timer);timer=null;selected=null;resolve(false)};});$("cancel").hidden=true;if(!selected){setStatus("テストを中止しました。");return;}}
+ const [title,body]=selected;await reg.showNotification(title,{body:body+"（通知テスト）",icon:new URL("icon-192.png",location.href).href,tag:"rika-notification-test",data:{test:true}});
+ setStatus("通知の表示を端末に依頼しました。通知欄を確認してください。届かない場合は端末・ブラウザの通知設定を確認してください。");
+}catch(e){setStatus("通知を表示できませんでした。この端末の通知設定をご確認ください。 "+e.name);}
+finally{waiting=false;selected=null;enable(true);$("cancel").hidden=true;}
+}
+$("send").onclick=()=>sendSample(0);$("later").onclick=()=>sendSample(10000);
+(async()=>{if(!window.isSecureContext||!("serviceWorker"in navigator)||!("Notification"in window)){setStatus("このブラウザでは通知に対応していません。iPhone/iPadの場合はホーム画面に追加したテストページからお試しください。");return;}try{reg=await navigator.serviceWorker.register("sw.js",{scope:"./"});await navigator.serviceWorker.ready;setStatus("準備できました。ボタンから通知を試せます。");enable(true);}catch(e){setStatus("通知の準備ができませんでした。別のブラウザで開いてお試しください。");}})();
+</script></body></html>
