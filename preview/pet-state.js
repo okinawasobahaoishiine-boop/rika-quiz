@@ -10,6 +10,7 @@ const BUDDY_FRIEND_PRICE=3;
 const buddyFresh=()=>({starter:null,friends:[],clothes:["basic","hoodie"],outfit:"basic",props:["mat"],prop:null,earned:[],spent:0,diary:[]});
 const buddyBalance=s=>Math.max(0,s.earned.length-s.spent);
 const buddyAge=s=>s.earned.length>=8?2:s.earned.length>=3?1:0;
+const buddyShownAge=s=>Number.isInteger(s.testAge)&&s.testAge>=0&&s.testAge<=2?s.testAge:buddyAge(s);
 const BUDDY_AGES=["赤ちゃん","子ども","大人"];
 const buddyLineup=s=>s.starter?[s.starter,...s.friends]:[];
 function buddyReduce(s,a){
@@ -25,6 +26,15 @@ function buddyReduce(s,a){
     return diary(n,buddyAge(n)!==buddyAge(s)?"相棒が「"+BUDDY_AGES[buddyAge(n)]+"」に成長！":"一問一答で満点チケットを1枚獲得");
   }
   if(!s.starter)return s;
+  if(a.type==="test-grow"){
+    const age=buddyShownAge(s);
+    return age<2?{...s,testAge:age+1}:s;
+  }
+  if(a.type==="test-grow-reset"){
+    if(!Object.hasOwn(s,"testAge"))return s;
+    const {testAge,...rest}=s;
+    return rest;
+  }
   if(a.type==="friend"){
     if(!BUDDY_IDS.includes(a.id)||buddyLineup(s).includes(a.id)||buddyBalance(s)<BUDDY_FRIEND_PRICE)return s;
     return diary({...s,friends:[...s.friends,a.id],spent:s.spent+BUDDY_FRIEND_PRICE},a.label+"を仲間に迎えた");
@@ -65,4 +75,4 @@ function buddyDispatch(a){
  }
  return next;
 }
-if(typeof module!=="undefined")module.exports={buddyFresh,buddyReduce,buddyAge,buddyBalance,BUDDY_FRIEND_PRICE};
+if(typeof module!=="undefined")module.exports={buddyFresh,buddyReduce,buddyAge,buddyShownAge,buddyBalance,BUDDY_FRIEND_PRICE};

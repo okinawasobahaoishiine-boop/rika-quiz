@@ -89,7 +89,7 @@ function ScienceBuddy({screen}) {
   };
   return <div className="study-buddy" aria-label="理科の相棒">
     <button type="button" className="study-buddy-pet" aria-label={(id?buddyInfo(id).name:"たまご")+"に話しかける"} onClick={tap}>
-      <BuddyPortrait id={id} outfit={state.outfit} age={buddyAge(state)} />
+      <BuddyPortrait id={id} outfit={state.outfit} age={buddyShownAge(state)} />
     </button>
     <p className="study-buddy-line" aria-live="polite">{noVoice?"この端末で使える日本語音声が見つかりません。":note}</p>
     <button className="study-buddy-icon" type="button" onClick={speak} aria-label="相棒の声を聞く" title="相棒の声を聞く">声</button>
@@ -100,7 +100,7 @@ function ScienceBuddyWelcome({onDaily,onRoom}){
   const [line]=useBuddySpeech(id||"none","home","guide");
   return <div className="buddy-welcome">
     <button type="button" className="buddy-welcome-portrait" onClick={onRoom} aria-label={id?buddyInfo(id).name+"のすみかへ":"たまごから最初の相棒を迎える"}>
-      <BuddyPortrait id={id} outfit={s.outfit} age={buddyAge(s)} />
+      <BuddyPortrait id={id} outfit={s.outfit} age={buddyShownAge(s)} />
     </button>
     <div className="buddy-welcome-bubble">
       <span className="buddy-eyebrow">{id?buddyInfo(id).name+"からのひとこと":"相棒と理科を始めよう"}</span>
@@ -121,7 +121,7 @@ function BuddyFurnitureArt({id}){
 function ScienceBuddyRoom(){
   const {goBack}=React.useContext(ScienceNavigation);
   React.useLayoutEffect(()=>{window.scrollTo(0,0);},[]);
-  const s=useBuddyState(),id=s.starter,pet=buddyInfo(id),age=buddyAge(s),balance=buddyBalance(s);
+  const s=useBuddyState(),id=s.starter,pet=buddyInfo(id),age=buddyShownAge(s),realAge=buddyAge(s),balance=buddyBalance(s);
   const [tab,setTab]=useState("すみか"),[pending,setPending]=useState(null);
   const [fitting,setFitting]=useState(null),[status,setStatus]=useState({n:0,line:"来てくれてうれしい！"});
   const [starterLine]=useBuddySpeech(id||"none","buddy-room","room");
@@ -151,7 +151,7 @@ function ScienceBuddyRoom(){
         {s.prop&&<BuddyFurnitureArt id={s.prop}/>}
         {s.friends.slice(0,2).map((f,i)=><span className={"buddy-friend-in-room friend-"+i} title={buddyInfo(f).name} key={f}><BuddyPortrait id={f} outfit="basic" /></span>)}
         <button type="button" className="buddy-room-pet" aria-label={pet.name+"をなでる"} onClick={()=>react("なでてくれてありがとう！")}>
-          <BuddyPortrait key={status.n} id={id} outfit={s.outfit} age={age} animate={status.n>0} />
+          <BuddyPortrait key={age+":"+status.n} id={id} outfit={s.outfit} age={age} animate={status.n>0} />
           {!!status.n&&<span key={"heart"+status.n} className="buddy-room-heart" aria-hidden="true">♥</span>}
         </button>
       </div>
@@ -159,6 +159,13 @@ function ScienceBuddyRoom(){
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react("もう一回なでてくれる？")}>なでる</button>
         <button type="button" onClick={()=>react(id==="deforme"||id==="real"?"照れるじゃないか。次の1問もいこう。":"えへへ。いっしょにがんばろうね！")}>ほめる</button>
+      </div>
+      <div className="buddy-confirm">
+        <b>成長を試す（テスト版）</b>
+        <p role="status">いまの姿：{BUDDY_AGES[age]}{s.testAge!=null?"（おためし）":""}</p>
+        <p>問題を解かずに、同じ相棒の成長を試せます。満点回数やチケットは変わりません。</p>
+        <button type="button" disabled={age===2} onClick={()=>{buddyDispatch({type:"test-grow"});react("見て、少し大きくなったよ！");}}>{age===2?"大人まで成長しました":BUDDY_AGES[age+1]+"に成長させる"}</button>
+        {s.testAge!=null&&<button type="button" onClick={()=>{buddyDispatch({type:"test-grow-reset"});react("いつもの姿に戻ったよ。");}}>実際の成長に戻す</button>}
       </div>
     </>}
     {tab==="着せ替え"&&<>
@@ -183,9 +190,9 @@ function ScienceBuddyRoom(){
       {pending&&<div className="buddy-confirm"><p>{buddyInfo(pending).name}を仲間にしますか？</p><button type="button" disabled={balance<BUDDY_FRIEND_PRICE} onClick={()=>{buddyDispatch({type:"friend",id:pending,label:buddyInfo(pending).name});setPending(null);}}>{balance<BUDDY_FRIEND_PRICE?"あと"+(BUDDY_FRIEND_PRICE-balance)+"枚必要":BUDDY_FRIEND_PRICE+"枚で仲間に迎える"}</button><button type="button" onClick={()=>setPending(null)}>やめる</button></div>}
     </>}
     {tab==="日記"&&<>
-      <h2>{BUDDY_AGES[age]}の{pet.name}</h2>
+      <h2>{BUDDY_AGES[realAge]}の{pet.name}</h2>
       <p>満点を取った回数：{s.earned.length}回。服や家具にチケットを使っても、成長はそのままです。</p>
-      <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit={s.outfit} age={age}/><p>{age===2?"大人になりました。":age===0?"満点を3回取ると子どもに成長します。":"満点を合計8回取ると大人に成長します。"}（テスト版）</p></div>
+      <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit={s.outfit} age={realAge}/><p>{realAge===2?"大人になりました。":realAge===0?"満点を3回取ると子どもに成長します。":"満点を合計8回取ると大人に成長します。"}（テスト版）</p></div>
       <ul className="buddy-diary-list">{s.diary.map((v,i)=><li key={v.at+":"+i}><time>{new Date(v.at).toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo"})}</time> {v.info}</li>)}</ul>
     </>}
   </section>;
