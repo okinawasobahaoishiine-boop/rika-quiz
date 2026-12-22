@@ -56,29 +56,78 @@ function useBuddySpeech(id,scene,channel){
 const buddyInfo=id=>BUDDY_IMAGES.find(o=>o.id===id)||BUDDY_IMAGES[0];
 // Each row measures three portrait cells, at the head, shoulder, hips and neck.
 // Entries [x,y,width,height] are in percent of the native square, not page pixels.
-const BUDDY_PART_FIT={
- dragon:[[[57,49,29,12],[51,65,38,23],[51,80,37,18],[56,57,24,13]],[[64,46,32,13],[59,66,35,27],[46,80,33,18],[67,57,25,16]],[[61,36,29,12],[62,64,36,34],[50,80,34,20],[62,50,24,17]]],
- deforme:[[[49,47,35,14],[50,72,34,23],[50,87,40,16],[50,65,27,11]],[[50,33,34,14],[49,65,26,24],[48,82,29,22],[49,54,22,11]],[[50,25,34,13],[50,60,36,25],[50,82,34,21],[50,49,21,11]]],
- real:[[[49,45,27,10],[49,70,29,24],[49,86,43,16],[49,62,21,11]],[[49,22,17,8],[49,48,24,25],[49,73,23,30],[49,36,17,9]],[[49,15,18,7],[49,45,32,27],[49,76,28,33],[49,29,18,10]]],
- cat:[[[60,64,26,11],[56,81,30,15],[51,89,27,12],[62,72,21,11]],[[59,45,28,12],[51,69,39,24],[46,83,42,16],[61,59,23,13]],[[65,34,26,13],[59,64,32,32],[53,81,43,18],[65,50,26,14]]],
- dog:[[[55,73,25,10],[42,83,31,13],[33,88,28,10],[57,81,19,9]],[[65,46,28,12],[50,68,40,23],[42,83,37,16],[57,59,23,13]],[[59,27,31,12],[56,58,36,29],[52,79,39,17],[59,41,27,14]]],
- shisa:[[[55,62,33,12],[53,76,33,16],[53,86,42,12],[55,70,22,11]],[[60,49,34,12],[55,70,43,20],[52,83,43,16],[58,61,26,12]],[[66,41,36,12],[57,66,41,25],[55,80,42,16],[63,52,27,13]]],
- robot:[[[51,80,34,11],[50,90,31,10],[49,94,36,8],[55,86,18,8]],[[49,54,30,11],[50,73,34,17],[48,86,38,16],[51,64,22,11]],[[46,46,31,12],[49,66,38,19],[50,85,37,19],[49,56,24,11]]]
+// Item geometry is expressed against the original 160px painted portrait.
+// Every rig describes its own torso and legs (or animal/egg covers), actual
+// eye centres, and neckline. No scaled generic shirt/trouser silhouette.
+const BUDDY_RIGS={
+deforme:[
+["M33 66Q49 62 62 66L69 75 63 79 58 74 58 83 42 83 41 74 34 77 30 74Z","M38 80Q48 84 61 80L64 87 57 90 49 86 43 90 36 87Z",[44,45,62,45,6,5],[49,66,15]],
+["M40 53Q50 57 59 53L63 60 60 70 64 73Q51 79 39 73L41 65 37 61Z","M40 75Q51 78 63 75L61 88 54 89 51 82 48 89 40 88Z",[46,33,62,33,6,5],[51,55,13]],
+["M39 53Q51 57 62 53Q69 57 72 67L67 70 64 64 65 73Q51 78 37 73L38 64 33 69 29 65Q32 57 39 53Z","M36 75Q51 79 65 75L64 90 55 91 51 81 47 90 36 90Z",[43,29,60,29,6,4],[50,54,16]]],
+real:[
+["M36 58Q49 61 61 57Q64 62 67 72L61 75 56 67 58 78 43 79 43 68 37 75 33 73Q32 65 36 58Z","M37 80Q48 82 63 79Q67 82 65 87L58 89 49 85 42 88 34 85Q32 83 37 80Z",[46,43,57,43,4,3],[50,58,13]],
+["M43 34Q50 36 56 34L61 40 59 55 39 55 39 40Z","M39 57Q50 61 59 57L58 89 53 89 50 66 47 89 40 89Z",[47,20,55,20,3,2.4],[50,34,10]],
+["M42 21Q50 23 57 21Q65 24 68 36L69 48 64 50 61 36 61 47 39 47 39 36 36 50 31 48 32 36Q35 24 42 21Z","M39 49Q50 53 61 49L62 88 54 88 50 60 47 88 38 88Z",[46,14,53,14,2.7,2],[50,22,9]]],
+dragon:[
+["M35 59Q48 65 67 57L68 68Q48 74 31 68Z","M30 74Q48 83 69 73L65 88Q47 96 34 87Z",[51,42,67,44,5,4],[58,58,19]],
+["M36 58Q47 49 59 56L66 63 62 73Q45 78 32 69Z","M32 76Q39 78 45 74L45 86Q41 89 37 87Z M58 77Q62 74 66 75L68 87Q65 91 61 89Z",[64,40,77,42,5,4],[66,57,17]],
+["M39 58Q52 47 66 53L69 64Q56 76 33 69Z","M31 73Q42 75 47 70L46 88 38 89Z M66 69L74 66 77 88 68 89Z",[66,24,72,24,4,3],[69,48,15]]],
+cat:[
+["M37 76Q51 73 62 77L64 86Q49 90 36 85Z","M38 88Q49 87 54 91L49 95 40 93Z M58 88L66 88 67 94 59 94Z",[53,62,65,63,4,3],[58,76,20]],
+["M24 63Q38 57 52 65L57 74Q46 80 28 75Z","M25 78Q29 77 34 79L32 90Q28 92 25 89Z M47 79Q51 78 55 80L58 90Q54 93 51 92Z",[66,40,78,41,4.5,3.5],[63,57,18]],
+["M38 57Q50 47 64 53L69 67Q59 77 35 73Z","M37 77Q45 73 52 78L53 90Q42 91 34 86Z M60 76L67 76 69 91 62 91Z",[63,21,74,22,4,3],[68,40,18]]],
+dog:[
+["M30 83Q44 80 53 84L57 90Q43 95 28 90Z","M35 90Q44 87 49 92L45 95 34 95Z M56 90L65 90 67 95 58 95Z",[52,75,65,74,4.3,3],[57,84,15]],
+["M25 65Q36 53 52 57L62 66 56 76Q40 79 28 73Z","M27 79Q31 77 35 79L32 90Q28 92 25 90Z M49 79Q53 77 57 78L58 90Q54 93 50 92Z",[57,39,69,38,4.4,3.5],[57,60,16]],
+["M42 53Q52 46 67 51L73 66Q65 76 41 70Z","M33 75Q41 67 51 79L51 93 39 93Z M58 74L65 74 65 91 58 92Z M71 73L77 71 78 91 72 92Z",[55,19,66,18,4.5,3.5],[62,44,18]]],
+shisa:[
+["M37 70Q50 65 63 69L66 77Q50 81 36 76Z","M34 76L44 76 45 81 35 81Z M57 76L67 76 67 81 57 81Z",[48,63,62,63,4,3],[54,70,15]],
+["M35 58Q47 50 56 56L65 65Q50 74 34 70Z","M35 72Q40 69 44 72L44 76Q40 79 36 76Z M61 71Q64 69 68 72L67 76Q63 78 61 76Z",[62,40,76,40,4.5,3.5],[63,56,17]],
+["M36 50Q50 45 64 50L70 60Q60 71 36 66Z","M34 67Q39 66 44 68L43 73Q38 76 34 73Z M57 67Q62 66 67 68L66 73Q61 75 57 73Z M74 67Q78 66 82 68L81 73Q77 75 74 73Z",[62,26,76,26,4.7,3.7],[65,48,19]]],
+robot:[
+["M34 86Q46 89 64 85L65 91Q48 95 33 91Z","M35 91L46 91 46 96 36 96Z M54 91L65 89 66 95 55 96Z",[51,80,60,80,4,4],[54,86,13]],
+["M44 70Q52 66 62 66Q66 74 64 80Q54 85 43 80Q42 76 44 70Z","M42 83L50 82 49 89 43 94 36 90Z M58 82L66 82 73 88 66 94 59 90Z",[47,52,62,48,4,4],[53,65,14]],
+["M39 48Q50 53 64 48L68 62 61 69 42 67 36 56Z","M41 72L48 72 49 86 44 89 38 85Z M59 72L65 71 70 86 62 90 58 85Z",[47,31,62,33,4.6,4],[52,48,14]]]
 };
-function BuddyPartShape({slot,value}){
- const alternate=["rose","denim","sun","medal"].includes(value);
- if(slot==="top")return <><path d="M25 13 39 8Q50 24 62 8L76 13 89 32 77 43 73 39 75 67Q50 76 25 67L27 40 22 43 10 32Z" fill={alternate?"#ba776b":"#47877c"}/><path d="M39 10Q48 33 62 10 M50 27v41 M31 51h11m17 0h11" fill="none" stroke="#e7d4a6"/></>;
- if(slot==="pants")return <><path d="M14 13Q50 18 86 13L91 58 59 63 50 42 41 63 9 58Z" fill={alternate?"#58708b":"#b49463"}/><path d="M14 22q36 6 72 0M18 32l13-6m51 6-13-6M50 22v19M13 53l22 4m30 0 22-4" fill="none" stroke="#eee0c2"/></>;
- if(slot==="glasses")return <><path d="M2 26 H98M41 37Q50 31 59 37" fill="none" strokeWidth="6"/>{[23,77].map(x=><ellipse key={x} cx={x} cy="40" rx="21" ry="26" fill={alternate?"#6e4934":"#c2e2dc"} fillOpacity={alternate?".8":".34"} strokeWidth="5"/>)}<path d="M15 28l11-7m43 7 11-7" stroke="#fcf1db"/></>;
- return alternate?<><path d="M16 12Q50 72 84 12" fill="none" stroke="#9d713b" strokeWidth="5"/><circle cx="50" cy="55" r="18" fill="#d7ad67"/><path d="M45 55h10m-5-6v13" stroke="#fff0b5"/></>:<><path d="M8 19Q49 33 89 14L83 37Q68 53 54 41L66 67 48 70 35 40Q20 38 10 34Z" fill="#bf7162"/><path d="M16 30Q48 43 81 25" stroke="#f4beaa" fill="none"/></>;
-}
+const BUDDY_TEXTILES={
+ sea:["#9bc5ad","#4b897e","#315b58"],rose:["#d8ac94","#ad655c","#753c36"],
+ sand:["#ddc79c","#b49669","#755838"],denim:["#92a9be","#4d6b8a","#293f58"]
+};
 function BuddyParts({id,age,parts}){
+ const [top,pants,eyes,neck]=(BUDDY_RIGS[id]||BUDDY_RIGS.deforme)[age];
+ const uid=React.useId().replace(/[^a-zA-Z0-9_-]/g,"_");
+ const alpha=uid+"_alpha";
+ const isPerson=["deforme","real"].includes(id);
+ const [ex1,ey1,ex2,ey2,ew,eh]=eyes,[nx,ny,nw]=neck;
+ const textile=(slot,path,colors)=>{
+  if(!colors)return null;
+  const key=uid+"_"+slot;
+  return <g>
+   <defs><linearGradient id={key} x1="0" x2=".7" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stopColor={colors[0]}/><stop offset=".42" stopColor={colors[1]}/><stop offset=".82" stopColor={colors[2]}/><stop offset="1" stopColor={colors[1]}/></linearGradient></defs>
+   <path d={path} fill={"url(#"+key+")"} fillOpacity={isPerson?".69":".60"} stroke={colors[2]} strokeWidth=".50" strokeLinejoin="round"/>
+   <path d={path} fill="none" stroke={colors[0]} strokeOpacity=".64" strokeWidth=".38" strokeDasharray="1.3 .9" strokeLinejoin="round"/>
+  </g>;
+ };
+ const isDark=parts.glasses==="sun";
  const slots=["glasses","top","pants","accessory"];
- return <svg className="buddy-part-layers" viewBox="0 0 100 100" aria-hidden="true" data-parts={slots.filter(k=>parts[k]).join(" ")}>{[2,1,0,3].map(i=>{
- const slot=slots[i],value=parts[slot];if(!value)return null;
- const [x,y,w,h]=(BUDDY_PART_FIT[id]||BUDDY_PART_FIT.dragon)[age][i];
- return <g key={slot} transform={`translate(${x-w/2} ${y-h/2}) scale(${w/100} ${h/80})`} stroke="#4d453a" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round"><BuddyPartShape slot={slot} value={value}/></g>;
- })}</svg>;
+ return <svg className="buddy-part-layers" viewBox="0 0 100 100" aria-hidden="true" data-parts={slots.filter(k=>parts[k]).join(" ")}>
+  <defs><mask id={alpha} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style={{maskType:"alpha"}}><image href={"pet-assets/"+id+".webp?v=20261222-closet1"} width="300" height="600" x={-age*100} y="0"/></mask></defs>
+  <g mask={"url(#"+alpha+")"}>
+  {textile("pants",pants,BUDDY_TEXTILES[parts.pants])}
+  {textile("top",top,BUDDY_TEXTILES[parts.top])}
+  {parts.accessory&&<g strokeLinejoin="round" strokeLinecap="round">
+   {parts.accessory==="medal"?<><path d={`M${nx-nw/2} ${ny-1}Q${nx} ${ny+nw*.6} ${nx+nw/2} ${ny-1}`} fill="none" stroke="#9a682b" strokeWidth=".9"/><circle cx={nx} cy={ny+nw*.35} r={nw*.18} fill="#d8ad5d" stroke="#795529" strokeWidth=".7"/><circle cx={nx-.4} cy={ny+nw*.34} r={nw*.10} fill="none" stroke="#f5dc9d" strokeWidth=".5"/></>:<>
+    <path d={`M${nx-nw/2} ${ny-1}Q${nx} ${ny+nw*.24} ${nx+nw/2} ${ny-1}L${nx+nw*.36} ${ny+nw*.19}Q${nx} ${ny+nw*.4} ${nx-nw*.36} ${ny+nw*.16}Z`} fill="#b76e60" stroke="#82453d" strokeWidth=".6"/>
+    <path d={`M${nx+nw*.08} ${ny+nw*.18}l${nw*.16} ${nw*.20} ${-nw*.12} ${nw*.09} ${-nw*.12} ${-nw*.22}Z`} fill="#cd8b76" stroke="#82453d" strokeWidth=".45"/>
+   </>}
+  </g>}
+  </g>
+  {parts.glasses&&<g fill="none" stroke={isDark?"#63452c":"#555952"} strokeWidth={Math.max(.65,ew*.16)} strokeLinecap="round">
+   <path d={`M${ex1+ew} ${ey1}Q${(ex1+ex2)/2} ${Math.min(ey1,ey2)-1.4} ${ex2-ew} ${ey2}`}/>
+   {[[ex1,ey1],[ex2,ey2]].map(([x,y],i)=><g key={i}><ellipse cx={x} cy={y} rx={ew} ry={eh} fill={isDark?"#735340":"#c6e5dc"} fillOpacity={isDark?".61":".12"}/><path d={`M${x-ew*.55} ${y-eh*.48}l${ew*.58} ${-eh*.28}`} stroke="#fff2df" strokeWidth=".5" strokeOpacity=".85"/></g>)}
+   <path d={`M${ex1-ew} ${ey1}l-1.5 -1 M${ex2+ew} ${ey2}l1.5 -1`}/>
+  </g>}
+ </svg>;
 }
 function BuddyWardrobeParts({s,id,age,balance}){
  const [slot,setSlot]=useState("top"),[preview,setPreview]=useState(undefined);
@@ -86,11 +135,12 @@ function BuddyWardrobeParts({s,id,age,balance}){
  const shown=preview===undefined?active:{...active,[slot]:preview};
  const current=active[slot]||null;
  const group=BUDDY_PARTS[slot];
+ const models=slot==="top"&&!["deforme","real"].includes(id)?group.items.map(([k,label,price])=>[k,k==="sea"?"海色のケープ":"夕焼けのケープ",price]):slot==="pants"&&!["deforme","real"].includes(id) ? group.items.map(([k,label,price])=>[k,id==="dragon"&&age===0?(k==="sand"?"砂色のたまごカバー":"青のたまごカバー"):(k==="sand"?"砂色の足カバー":"青の足カバー"),price]):group.items;
  const cost=preview&&!(s.partOwned||[]).includes(slot+":"+preview)?group.items.find(i=>i[0]===preview)?.[2]||0:0;
  return <section className="buddy-part-shop">
- <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit="basic" parts={shown} age={age}/><p role="status">{preview===undefined?"部位ごとに組み合わせられます。":"試着中。チケットはまだ使いません。"}</p></div>
+ <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit="basic" parts={shown} age={age}/><p role="status">{preview===undefined?"体型に合わせたアイテムを組み合わせられます。":"試着中。チケットはまだ使いません。"}</p></div>
  <div className="buddy-part-tabs" role="group" aria-label="着せ替える部位">{Object.keys(BUDDY_PARTS).map(k=><button type="button" key={k} aria-pressed={slot===k} onClick={()=>{setSlot(k);setPreview(undefined)}}>{BUDDY_PARTS[k].name}</button>)}</div>
- <div className="buddy-part-options" role="group" aria-label={group.name+"の試着"}>{[[null,"外す",0],...group.items].map(([k,label,price])=><button type="button" key={k||"off"} aria-pressed={(preview===undefined?current:preview)===k} onClick={()=>setPreview(k)}><b>{label}</b><small>{current===k?(k?"着用中":"つけていない"):!k||!price?"無料":(s.partOwned||[]).includes(slot+":"+k)?"持っている":"チケット"+price+"枚"}</small></button>)}</div>
+ <div className="buddy-part-options" role="group" aria-label={group.name+"の試着"}>{[[null,"外す",0],...models].map(([k,label,price])=><button type="button" key={k||"off"} aria-pressed={(preview===undefined?current:preview)===k} onClick={()=>setPreview(k)}><b>{label}</b><small>{current===k?(k?"着用中":"つけていない"):!k||!price?"無料":(s.partOwned||[]).includes(slot+":"+k)?"持っている":"チケット"+price+"枚"}</small></button>)}</div>
  {preview!==undefined&&<div className="buddy-confirm"><button type="button" disabled={cost>balance} onClick={()=>{buddyDispatch({type:"wear-part",slot,id:preview});setPreview(undefined)}}>{!preview?"外す":cost?"チケット1枚で手に入れて着る":"この部位を着替える"}</button><button type="button" onClick={()=>setPreview(undefined)}>試着をやめる</button></div>}
  </section>;
 }
