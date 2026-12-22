@@ -1452,6 +1452,9 @@ function ScienceApp() {
       st = streakNext();
     save(S, rs);
     setRecords(rs);
+    if (SCIENCE_IS_PREVIEW && r.activityType==="一問一答" && !r.isRetry && r.completed && r.total>0 && r.score===r.total) {
+      buddyDispatch({type:"perfect",id:"quiz:"+r.id,eligible:true});
+    }
     try {
       save(T, st);
       setStreak(st);
@@ -2098,6 +2101,7 @@ function ScienceApp() {
                 <div className="text-5xl">🎉🎆🎊</div>
                 <div className="text-3xl font-black text-orange-600">さすが！おめでとう！</div>
                 <div className="font-bold text-yellow-700">満点すごい！！完璧！！💮</div>
+                {buddyCurrent().earned.includes("quiz:"+sessionId.current) && <p className="buddy-ticket-reward">満点チケット ＋1枚</p>}
               </Box>
             </>
           )}

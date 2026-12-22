@@ -47,3 +47,37 @@
 .buddy-room-picker button img{object-fit:contain;width:34px;height:34px}
 .buddy-room .buddy-room-picker button[aria-pressed=true]{background:#d6efe3;border-color:#639382}
 .welcome-panel .buddy-welcome-bubble h2{font-size:clamp(17px,5vw,29px)}
+.study-buddy{grid-template-columns:44px minmax(0,1fr) 44px}
+.buddy-mini-art,.buddy-dressed-art{display:block;width:100%;height:100%;object-fit:contain}
+.buddy-dressed-art{background-repeat:no-repeat;background-size:300% 600%;aspect-ratio:1}
+.buddy-egg{font-size:clamp(26px,7vw,48px)}
+.study-buddy .buddy-dressed-art{width:42px;height:42px}
+.study-buddy .buddy-egg{font-size:26px}
+.buddy-welcome-portrait .buddy-dressed-art{width:83px;height:83px}
+.buddy-room-pet .buddy-dressed-art,.buddy-friend-in-room .buddy-dressed-art{filter:drop-shadow(0 3px 2px #372e3344)}
+.buddy-ticketbar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 11px;padding:8px;background:#fff5dd;border:1px solid #e6d4ac;border-radius:11px;font-size:13px}
+.buddy-ticketbar span{font-size:12px}
+.buddy-room-tabs{display:flex;flex-wrap:wrap;gap:4px}
+.buddy-room .buddy-room-tabs button{flex:1 1 auto;padding:5px 7px;font-size:13px}
+.buddy-room .buddy-room-tabs button[aria-pressed=true]{background:#245b4f;color:white}
+.buddy-room .buddy-wardrobe-grid button[aria-pressed=true],.buddy-room .buddy-pet-grid button[aria-pressed=true]{background:#dbefe5;border-color:#5d8d7d}
+.buddy-room button:disabled{cursor:default;opacity:.68}
+.buddy-pet-grid,.buddy-wardrobe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.buddy-room .buddy-pet-grid button,.buddy-room .buddy-wardrobe-grid button{display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;font-size:12px;padding:5px 4px}
+.buddy-pet-grid .buddy-mini-art,.buddy-wardrobe-grid .buddy-dressed-art{width:clamp(44px,17vw,80px);height:clamp(44px,17vw,80px)}
+.buddy-room small{font-size:11px;color:#445f58}
+.buddy-wardrobe-portrait{display:grid;place-items:center;background:#f5f4e8;border-radius:15px;padding:8px;gap:4px}
+.buddy-wardrobe-portrait .buddy-dressed-art{width:126px;height:126px}
+.buddy-wardrobe-portrait p{font-size:13px;text-align:center}
+.buddy-confirm{border:1px solid #d7ddbc;background:#fcfaed;border-radius:12px;padding:9px;font-size:14px}
+.buddy-confirm button{margin:4px 4px 0 0}
+.buddy-room-scene .buddy-prop{position:absolute;left:47%;top:71%;width:43%;transform:translate(-50%,-50%);pointer-events:none}
+.buddy-room-scene .buddy-prop-ball{left:78%;width:15%}
+.buddy-friend-in-room{position:absolute;width:24%;aspect-ratio:1;left:68%;top:57%}
+.buddy-friend-in-room.friend-1{left:11%;top:59%}
+.buddy-items{display:grid;gap:6px}
+.buddy-items>div{display:grid;grid-template-columns:45px 1fr auto;align-items:center;gap:6px;padding:5px;border:1px solid #dae7df;border-radius:10px;font-size:13px}
+.buddy-items .buddy-prop{width:45px;height:30px}
+.buddy-room .buddy-items button{font-size:12px}
+.buddy-diary-list li{font-size:13px;border-bottom:1px solid #dae7df;padding:8px}
+.buddy-diary-list time{font-size:11px;color:#48645a}
