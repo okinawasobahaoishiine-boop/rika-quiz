@@ -11,20 +11,44 @@ const BUDDY_DIALOGUE={
   other:["ひとつずつ確かめていこう。","気になったところから見ていこう。"],
   tap:["見に来てくれてうれしい！","うまくいかない日も、また一緒にやろう。","あわてなくて大丈夫だよ。"]
 };
+// オクポン先生の専用口調。通常ペットのセリフとは独立。
 const BUDDY_OKU={
-  home:["迷ったら5問。まず1問、解いてみよう。","昨日の理科、答えを閉じて説明できる？","なんでそうなる？ 今日はその『なんで』をひとつ持って帰ろう。","覚えたつもりか、答えを見ないで確かめてみよう。","理科は暗記だけじゃない。今日は理由まで見つけよう。"],
-  questions:["何ができて、どこで止まるか。今日はそこを見つけよう。","まず自力で1問。そのあと解説を見よう。","苦手が分かったら、それは次にやることが決まったってこと。"],
-  ready:["よし、最初の1問からいこう。","急がなくていい。まず条件を見よう。"],
-  quiz:["答えを選ぶ前に、『なぜ？』を一言で。","図を見て、変わったものと変わってないものを分けてみよう。","まず、自分の考えをひとつ持ってみよう。"],
-  result:["丸の数だけじゃなく、次に自力で解けるかが大事。","間違えた1問を選んで、解説を閉じてもう一回。","今日の『そういうことか』をひとつ思い出してみよう。"],
-  room:["ここでは一息。勉強は逃げないからな。","よく来たね。今日の理科で何が面白かった？","服を変える？ それとも、ちょっと休む？"],
-  explanations:["『何が起きたか』だけじゃなく『なぜ』まで見よう。","図の矢印は、何が動いているかを教えてくれるよ。"],
-  tap:["あとで1問、何も見ずに思い出そう。","今日は昨日より1つわかれば十分。"]
+ home:["図を描け。見えないものを見えるようにしろ！","情報を整理せよ！　知っていることと求めることを分けろ。","座標を制するものはグラフを制する","迷ったら5問。まず手を動かせ！","昨日の自分より、今日ひとつ賢くなれ。","数学は美しい。理科はその美しさを自然の中に見つける学問だ。","『わかった』と『解ける』は違うぞ。","答えを覚えるな。理由を理解せよ！","できない問題こそ、今日やるべき問題だ。","最初から完璧を目指すな。まず1問だ。","昨日の問題、何も見ずに説明できるか？","勉強は量だけではない。頭を使え。"],
+ questions:["苦手は放置するな。まずは見つけろ！","情報を整理せよ！ どの単元でつまずいている？","得意な問題だけ解いて満足するなよ。","自力で解ける問題を一つ増やせ。","迷ったら基礎に戻れ。基礎は応用の土台だ。","昨日の間違いから攻めてみろ。"],
+ ready:["最初に条件を読め。それから解き始めろ。","深呼吸。焦らず正確に！","知っていることを一つずつ引き出せ。","よし、勝負だ。根拠を大切に！","問題文を読むところからが勉強だ。"],
+ quiz:["図を描け！","情報を整理せよ！","座標を制するものはグラフを制する","グラフは縦軸と横軸から読め。","単位を見落とすな！","答えの前に、根拠を確認せよ。","何が変化し、何が一定なのか？","条件を一つずつ確認しろ。","計算は頭だけで済ませるな。途中式を書け。","選択肢を見て決めるな。まず自分で考えろ。","なぜそうなるのか。説明できるか？","間違えても構わん。考えることをやめるな。"],
+ result:["点数よりも、次に自力で解けるかだ。","間違えた問題は宝の山。解き直せ！","正解していても根拠がなければ、もう一度だ。","何を間違えた？　原因を特定せよ。","解説を閉じて、もう一度自力で解け。","よく頑張った。できるようになった問題を確認しよう。"],
+ room:["おう、来たか。休憩も勉強のうちだ。","よし、今日は何を理解した？","ここで一息ついたら、また挑戦だ！","衣装は好きにしろ。勉強は忘れるなよ！","間違いを恐れるな。恐れるべきは、間違いを放置することだ。"],
+ explanations:["『なぜ』を理解せよ。結果だけ覚えるな。","図を描け。矢印が何を表すか説明せよ！","座標を制するものはグラフを制する","現象を一つずつ分解して考えろ。","原因、変化、結果。この順で整理せよ。","分かったつもりになるな。自分の言葉で説明しろ。","実験は操作の順番にも理由があるぞ。"],
+ profile:["よし、ここから始めよう。自分の力で解けるようにしていくぞ。","今日から一緒に勉強だ。まず基礎を固めろ！"],
+ records:["記録は自分の成長を見るためにある。","前回より何ができるようになった？","点数だけでなく、間違いの傾向を見ろ。","覚えているか、もう一度確かめろ。"],
+ other:["分からないなら、まず情報を整理せよ！","一歩ずつで構わん。手を動かせ。","何を求めるのか、そこから考えろ。"],
+ tap:["図を描け！","情報を整理せよ！","座標を制するものはグラフを制する","考えろ。答えを出す手順が大事だ。","ヒントは問題文の中にある。","根拠を言え！　なぜそうなるんだ？","ちゃんと復習しているか？","数学は美しい。","単位と記号を雑にするな。","知識をつなげろ。別々に覚えるな。","一日にひとつ、できることを増やせ。"]
 };
-const BUDDY_DIAL_KEY="rikaQuizPreview:buddyDialogue:";
+const BUDDY_IS_OKU=id=>id==="deforme"||id==="real";
+const BUDDY_OKU_ACTION={
+ pat:["おいおい、そこまで甘やかすなよ。","ほら、次の1問に行こうか。","なかなかやるじゃないか。"],
+ praise:["よし！ 次は自力で説明できるようにしろ。","褒められたら伸びるタイプなんだよ。","ありがとう。次の目標を決めよう！"],
+ study:["図を描け！ 情報を整理せよ！ まずはノートを開け。","答えは思い出してから見ろ。よし、今日の5問だ。","手を動かせ。考えを紙の上に出せ！"],
+ ball:["ボールの動きも理科だぞ。力がどう働くか考えてみろ。","何が動きを変えた？ よく観察しろ。"],
+ cushion:["休むときはしっかり休め。次に集中するためだ。","休憩も戦略の一つだぞ。"],
+ mat:["一息つくか。頭の整理も大切だぞ。"],
+ walk:["少し歩いて、頭を切り替えよう。","さて、次は何を理解する？"],
+ going:["よし、準備するぞ！"],
+ grow:["成長したか。次は何ができるようになる？"],
+ reset:["よし、いつもの姿に戻ったぞ。"]
+};
+function buddyActionSay(id,kind,fallback){
+ const lines=BUDDY_IS_OKU(id)?BUDDY_OKU_ACTION[kind]:null;
+ if(!lines)return fallback;
+ const key="rikaQuizPreview:buddyTeacherAction:"+id+":"+kind;
+ let n=0;try{n=Number(localStorage.getItem(key)||0);if(!Number.isFinite(n))n=0;localStorage.setItem(key,String(n+1));}catch{}
+ return lines[((n%lines.length)+lines.length)%lines.length];
+}
+const BUDDY_DIAL_KEY="rikaQuizPreview:buddyDialogue:v2:";
 const buddySide=(raw)=>raw==="buddy-room"?"room":raw in BUDDY_DIALOGUE?raw:raw?.endsWith("-explanation")?"explanations":"other";
 function buddySay(id,scene,channel){
- const key=buddySide(scene), staff=id==="deforme"||id==="real", bank=(staff&&BUDDY_OKU[key])||BUDDY_DIALOGUE[key];
+ const key=buddySide(scene), staff=BUDDY_IS_OKU(id), bank=(staff&&BUDDY_OKU[key])||BUDDY_DIALOGUE[key];
  const tag=BUDDY_DIAL_KEY+channel+":"+id+":"+key;
  let prev=-1;try{prev=Number(localStorage.getItem(tag)??-1);}catch{}
  const i=Number.isInteger(prev)?(prev+1)%bank.length:0;
@@ -365,10 +389,10 @@ function ScienceBuddyRoom({onDaily}){
  clearTimeout(careTimer.current);clearTimeout(behaviorTimer.current);
  if(action){requestNo.current++;setBeachTask(null);}
  setBehavior(null);
- setStatus(v=>({n:v.n+1,line,action}));
- if(action)careTimer.current=setTimeout(()=>setStatus(v=>({...v,action:null})),2100);
+ setStatus(v=>({n:v.n+1,line,action,override:true}));
+ careTimer.current=setTimeout(()=>setStatus(v=>({...v,action:null,override:false})),2100);
  };
-  const changeTab=t=>{setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setStatus(v=>({...v,action:null}));setTab(t);};
+  const changeTab=t=>{setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setStatus(v=>({...v,action:null,override:false}));setTab(t);};
   const beachAction=kind=>{
     if(kind==="study")setHasStudy(true);
     if(kind===behavior)return;
@@ -377,15 +401,15 @@ function ScienceBuddyRoom({onDaily}){
     const scene=beachScene.current;
     if(scene&&scene.getBoundingClientRect().bottom<innerHeight*.38)
       scene.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-    setStatus(v=>({...v,action:null,line:kind==="study"?"勉強する場所に行くね。":"あっちに行ってみるね。"}));
+    setStatus(v=>({...v,action:null,override:true,line:buddyActionSay(id,"going",kind==="study"?"勉強する場所に行くね。":"あっちに行ってみるね。")}));
   };
   const arrived=task=>{
     if(task.seq!==requestNo.current)return;
     setBehavior(task.kind);
-    setStatus(v=>({...v,action:task.kind,line:BUDDY_BEACH_LINES[task.kind]}));
+    setStatus(v=>({...v,action:task.kind,override:true,line:buddyActionSay(id,task.kind,BUDDY_BEACH_LINES[task.kind])}));
     behaviorTimer.current=setTimeout(()=>{
-      setBehavior(null);
-      setStatus(v=>({...v,action:null,line:"もう少し、すみかを散歩しようかな。"}));
+      setBehavior(null);setBeachTask(null);
+      setStatus(v=>({...v,action:null,override:false,line:buddyActionSay(id,"walk","もう少し、すみかを散歩しようかな。")}));
     },task.kind==="study"?6500:4350);
   };
   const announce=()=>id&&react(buddySay(id,"tap","room-tap"));
@@ -413,12 +437,12 @@ function ScienceBuddyRoom({onDaily}){
         {behavior==="study"&&<div className="buddy-beach-book"><BuddyStudyTools/></div>}
         
         {s.friends.slice(0,2).map((f,i)=><BuddyBeachActor id={f} outfit="basic" age={0} lane={i+1} key={f}/>)}
-        <BuddyBeachActor id={id} outfit={s.outfit} parts={s.partsMode?(s.partWear||{}):null} age={age} task={beachTask} onArrive={arrived} onPat={()=>react("なでてくれてありがとう！","pat")} reaction={status.n} action={status.action}/>
+        <BuddyBeachActor id={id} outfit={s.outfit} parts={s.partsMode?(s.partWear||{}):null} age={age} task={beachTask} onArrive={arrived} onPat={()=>react(buddyActionSay(id,"pat","なでてくれてありがとう！"),"pat")} reaction={status.n} action={status.action}/>
       </div>
-      <p role="status" className="buddy-room-message"><b>{pet.name}</b>「{status.n||beachTask?status.line:starterLine||status.line}」</p>
+      <p role="status" className="buddy-room-message"><b>{pet.name}</b>「{status.override||beachTask?status.line:starterLine||status.line}」</p>
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
-        <button type="button" onClick={()=>react("もう一回なでてくれる？","pat")}>なでる</button>
-        <button type="button" onClick={()=>react(id==="deforme"||id==="real"?"照れるじゃないか。次の1問もいこう。":"えへへ。いっしょにがんばろうね！","praise")}>ほめる</button>
+        <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
+        <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" onClick={()=>s.prop?beachAction(s.prop):changeTab("家具")}>{s.prop?"家具で遊ぶ":"家具を置く"}</button>
@@ -429,8 +453,8 @@ function ScienceBuddyRoom({onDaily}){
         <b>成長を試す（テスト版）</b>
         <p role="status">いまの姿：{BUDDY_AGES[age]}{s.testAge!=null?"（おためし）":""}</p>
         <p>問題を解かずに、同じ相棒の成長を試せます。満点回数やチケットは変わりません。</p>
-        <button type="button" disabled={age===2} onClick={()=>{buddyDispatch({type:"test-grow"});react("見て、少し大きくなったよ！");}}>{age===2?"大人まで成長しました":BUDDY_AGES[age+1]+"に成長させる"}</button>
-        {s.testAge!=null&&<button type="button" onClick={()=>{buddyDispatch({type:"test-grow-reset"});react("いつもの姿に戻ったよ。");}}>実際の成長に戻す</button>}
+        <button type="button" disabled={age===2} onClick={()=>{buddyDispatch({type:"test-grow"});react(buddyActionSay(id,"grow","見て、少し大きくなったよ！"));}}>{age===2?"大人まで成長しました":BUDDY_AGES[age+1]+"に成長させる"}</button>
+        {s.testAge!=null&&<button type="button" onClick={()=>{buddyDispatch({type:"test-grow-reset"});react(buddyActionSay(id,"reset","いつもの姿に戻ったよ。"));}}>実際の成長に戻す</button>}
       </div>
     </>}
     {tab==="着せ替え"&&<>

@@ -138,3 +138,17 @@
 @keyframes buddy-page{0%,72%,100%{transform:scaleX(1);opacity:0}80%{opacity:1}90%{transform:scaleX(-1);opacity:1}}
 @keyframes buddy-ink{0%{stroke-dashoffset:40}90%,100%{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.buddy-room-pet[data-action]>.buddy-dressed-art,.buddy-room-pet .buddy-action-art,.buddy-room-pet .buddy-award-star,.buddy-study-writing *{animation:none!important}.buddy-study-page{visibility:hidden}}
+
+/* Larger portraits, with the same ground contact and aspect ratio. */
+.buddy-welcome{grid-template-columns:101px minmax(0,1fr);gap:9px 11px}
+.buddy-welcome-portrait{width:101px;height:101px}
+.buddy-welcome-portrait img,.buddy-welcome-portrait .buddy-dressed-art{width:97px;height:97px}
+.buddy-room-pet{width:clamp(86px,28vw,136px);height:clamp(86px,28vw,136px)}
+.buddy-beach-actor:not(.lane-0) .buddy-dressed-art{width:clamp(54px,17vw,92px);height:clamp(54px,17vw,92px)}
+.buddy-beach-shadow{width:43px;height:9px}
+.buddy-beach-actor:not(.lane-0) .buddy-beach-shadow{width:29px;height:6px}
+.buddy-wardrobe-portrait .buddy-dressed-art{width:146px;height:146px}
+.buddy-part-shop .buddy-wardrobe-portrait .buddy-dressed-art{width:168px;height:168px}
+.study-buddy{grid-template-columns:50px minmax(0,1fr) 44px}
+.study-buddy-pet{width:50px;height:50px}
+.study-buddy-pet img,.study-buddy .buddy-dressed-art{width:48px;height:48px}
