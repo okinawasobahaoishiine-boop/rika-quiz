@@ -26,11 +26,8 @@ function buddySilhouette(src){
    const ctx=cn.getContext("2d",{willReadFrequently:true}),k=Math.min(160/img.naturalWidth,160/img.naturalHeight),w0=img.naturalWidth*k,h0=img.naturalHeight*k;
    ctx.drawImage(img,(160-w0)/2,(160-h0)/2,w0,h0);
    const image=ctx.getImageData(0,0,160,160),data=image.data,w=160,h=160;
-   const visited=new Uint8Array(w*h),queue=new Int32Array(w*h);let head=0,tail=0;
-   function add(x,y){if(x<0||x>=w||y<0||y>=h)return;const j=y*w+x;if(visited[j])return;const q=j*4,r=data[q],g=data[q+1],b=data[q+2];if(!(data[q+3]<25||(r>205&&g>190&&b>165&&Math.max(r,g,b)-Math.min(r,g,b)<70)))return;visited[j]=1;queue[tail++]=j}
-   for(let x=0;x<w;x++){add(x,0);add(x,h-1)}for(let y=0;y<h;y++){add(0,y);add(w-1,y)}
-   while(head<tail){const j=queue[head++],x=j%w,y=Math.floor(j/w);add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1)}
-   for(let j=0;j<w*h;j++){const q=j*4;data[q]=data[q+1]=data[q+2]=0;data[q+3]=visited[j]?0:255}
+   // Sources are already alpha cutouts. Keep the true silhouette and remove every color.
+   for(let j=0;j<w*h;j++){const q=j*4;data[q]=data[q+1]=data[q+2]=0;}
    ctx.putImageData(image,0,0);resolve(cn.toDataURL("image/png"));
   }catch(e){reject(e)}};
   img.onerror=reject;img.src=src;
@@ -63,9 +60,8 @@ function ScienceBuddyCollection({s}){
   {buddyEvoAdult(s)&&<button className="buddy-evo-primary" type="button" onClick={nextBuddy}>図鑑に残して次の相棒を迎える</button>}
   <h3>オクポンの途中姿　{youth.length} / 20</h3>
   <div className="buddy-evo-youth">{Array.from({length:20},(_,i)=><div key={i} className="buddy-evo-card"><div className="buddy-evo-image">{youth.includes(i)?<img src={buddyEvoAsset("youth-"+String(i+1).padStart(2,"0")+".webp")} alt="" loading="lazy"/>:<b>？</b>}</div><small>No.{i+1}</small></div>)}</div>
-  <h3>オクポンのスポーツ　{sports.length} / {BUDDY_EVO_SPORTS.length}</h3><p>オクポンを育てているときに、満点チケット1枚で好きな競技を解放できます。一度解放した姿は何度でも選べます。</p>
-  <div className="buddy-evo-gallery">{BUDDY_EVO_SPORTS.map(([id,name])=>{const have=sports.includes(id);return <button className="buddy-evo-card" type="button" key={id} disabled={!buddyIsOku(s)||(s.evoSport===id)||(!have&&buddyBalance(s)<1)} onClick={()=>{buddyDispatch({type:"evo-sport",id});setDetail(name+"の姿を選んだよ。すみかで見てみよう！")}}><div className="buddy-evo-image"><img src={buddyEvoAsset("sport-"+id+".webp")} alt="" loading="lazy"/></div><b>{name}</b><small>{s.evoSport===id?"着用中":have?"入手済み": "1枚で解放"}</small></button>})}</div>
-  {buddyIsOku(s)&&(s.evoSport||s.outfit!=="basic"||s.partsMode)&&<button type="button" onClick={()=>{buddyDispatch({type:"evo-basic"});setDetail("進化の姿に戻しました。購入品はそのままです。")}}>進化の姿に戻る</button>}
+  <h3>オクポンのスポーツ　{sports.length} / {BUDDY_EVO_SPORTS.length}</h3><p>運動系の大人に成長すると、ひみつの6競技のどれかを発見します。育て方で進化し、競技はランダムです。途中で姿を選び直すことはできません。</p>
+  <div className="buddy-evo-gallery" aria-label="スポーツ図鑑">{BUDDY_EVO_SPORTS.map(([id,name],i)=>{const have=sports.includes(id),no=String(i+1).padStart(2,"0"),art=buddyEvoAsset("sport-"+id+".webp");return <div className={"buddy-evo-card "+(have?"owned":"unknown")} key={id} aria-label={have?name:"未発見スポーツ No."+no}><div className="buddy-evo-image">{have?<img src={art} alt="" loading="lazy"/>:<BuddyEvoSilhouette src={art}/>}</div><b>{have?name:"？？？"}</b><small>No.{no}・{have?"発見済み":"未発見"}</small></div>})}</div>
   {detail&&<p role="status">{detail}</p>}
  </section>;
 }

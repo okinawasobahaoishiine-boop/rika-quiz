@@ -1798,6 +1798,7 @@ function ScienceApp() {
       </Main>
     );
   const latestScienceUpdates = [
+    {iso:"2026-12-23",type:"相棒の改善",title:"進化した姿の背景と秘密の図鑑を改善",description:"成長イラストの背景を透過。進化先は育て方で決まり、運動系の6競技はランダムに発見するまで秘密です。満点記録や購入品は維持します。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-23",type:"相棒の改善",title:"相棒の散歩や住処での動きを改善",description:"相棒が歩いたり、遊びや勉強に向かったりする姿を楽しめます。これまでの満点やチケット、買ったものはそのままです。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-23",type:"使いやすさ",title:"理科ホームと学習記録が新しくなりました",description:"同じテストで前回より何問伸びたかを確認して、相棒と次の復習に進もう。",screen:"records",action:"学習記録を見る"},
     {iso:"2026-12-22",type:"新機能",title:"相棒の秘密の進化と図鑑",description:"満点6回で5段階の成長！ オクポンは選んだ行動で10種類の大人に進化します。以前の満点回数・チケットは引き継ぎます。",screen:"buddy-room",action:"相棒のすみかへ"},

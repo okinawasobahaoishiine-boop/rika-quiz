@@ -22,7 +22,7 @@ const buddyAge=s=>buddyEvoPortraitAge(s);
 const buddyShownAge=s=>buddyAge(s);
 const BUDDY_AGES=["赤ちゃん","子ども","大人"];
 const buddyLineup=s=>s.starter?[...new Set([s.starter,...s.friends].map(buddySpecies))]:[];
-function buddyReduce(s,a){
+function buddyReduce(s,a,companionWardrobe=false){
   if(!s||!a||typeof a.type!=="string")return s;
   s=buddyEvoAdvance(buddyUpgrade(s));
   const diary=(next,info)=>({...next,diary:[{info,at:new Date().toISOString()},...s.diary].slice(0,18)});
@@ -32,10 +32,11 @@ function buddyReduce(s,a){
   }
   if(a.type==="perfect"){
     if(!a.eligible||typeof a.id!=="string"||!a.id||s.earned.includes(a.id))return s;
-    const raw={...s,earned:[...s.earned,a.id]},n=buddyEvoAdvance(buddyEvoLevel(raw)!==buddyEvoLevel(s)?{...raw,evoSport:null}:raw);
+    const raw={...s,earned:[...s.earned,a.id]},n=buddyEvoAdvance(raw);
     return diary(n,buddyEvoLevel(n)!==buddyEvoLevel(s)&&s.starter?"相棒が一歩成長！ 満点チケットも1枚獲得":"一問一答で満点チケットを1枚獲得");
   }
   if(!s.starter)return s;
+  if(!companionWardrobe&&["wear","wear-part"].includes(a.type)&&buddyEvoAppearance(s))return s;
   if(a.type.startsWith("evo-")){
     const n=buddyEvoReduce(s,a,buddyBalance(s));
     if(n===s)return s;

@@ -48,11 +48,11 @@ const buddyEvoAdult=s=>!!s.starter&&buddyEvoCount(s)>=BUDDY_EVO_ADULT&&!buddyEvo
 const buddyEvoVisibleStyle=s=>buddyEvoAdult(s)?buddyEvoStyle(s):null;
 const buddyEvoLabel=s=>buddyEvoCount(s)>=BUDDY_EVO_ADULT&&!buddyEvoAdult(s)?"成長の瞬間":BUDDY_EVO_LEVELS[buddyEvoLevel(s)][1];
 const buddyEvoPortraitAge=s=>buddyEvoCount(s)>=BUDDY_EVO_ADULT&&!buddyEvoAdult(s)?1:BUDDY_EVO_LEVELS[buddyEvoLevel(s)][2];
-const buddyEvoAsset=file=>"preview/growth-lab/"+file;
+const buddyEvoAsset=file=>"preview/growth-lab/cutout/"+file;
 function buddyEvoAppearance(s){
  if(!buddyIsOku(s))return null;
- if(s.evoSport)return buddyEvoAsset("sport-"+s.evoSport+".webp");
- if(s.partsMode||s.outfit!=="basic")return null;
+ if(buddyEvoAdult(s)&&BUDDY_EVO_SPORTS.some(([id])=>id===s.evoSport))return buddyEvoAsset("sport-"+s.evoSport+".webp");
+ // Evolved identity is independent of costume selection.
  const style=buddyEvoVisibleStyle(s);
  if(style)return buddyEvoAsset("style-"+style+".webp");
  const row=BUDDY_EVO_YOUTH.findLastIndex(g=>g<=buddyEvoCount(s)),n=s.evoYouth?.[row];
@@ -78,6 +78,13 @@ function buddyEvoAdvance(s,random=null){
  if(buddyEvoAdult(n)){
   const species=buddySpecies(n.starter),route=buddyIsOku(n)?buddyEvoStyle(n):"normal",key=species+":"+route;
   if(route&&!(n.evoBook||[]).some(f=>f.key===key))n={...n,evoBook:[...(n.evoBook||[]),{key,species,route,at:buddyEvoCount(n)}]};
+  // A sports personality discovers a single hidden event, chosen once per life.
+  // Preserve a previously purchased active sport; never reroll after reload or dressing.
+  if(buddyIsOku(n)&&route==="sportsman"&&!BUDDY_EVO_SPORTS.some(([id])=>id===n.evoSport)){
+   const all=BUDDY_EVO_SPORTS.map(([id])=>id),book=n.evoSports||[],missing=all.filter(id=>!book.includes(id)),pool=missing.length?missing:all;
+   const value=(n.earned[(n.evoBase||0)+BUDDY_EVO_ADULT-1]||"adult")+":"+n.evoCycle+":sport";let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619)>>>0;
+   const chosen=pool[hash%pool.length];n={...n,evoSport:chosen,evoSports:[...new Set([...book,chosen])]};
+  }
  }
  return n;
 }
@@ -90,12 +97,9 @@ function buddyEvoReduce(s,a,balance){
   s=buddyEvoAdvance(s);
   return {...s,starter:null,evoCycle:(s.evoCycle||1)+1,evoBase:s.earned.length,evoChoices:{},evoYouth:{},evoSport:null};
  }
- if(a.type==="evo-sport"&&buddyIsOku(s)&&BUDDY_EVO_SPORTS.some(([id])=>id===a.id)){
-  const owned=s.evoSports.includes(a.id);
-  if(!owned&&balance<1)return s;
-  return {...s,evoSports:owned?s.evoSports:[...s.evoSports,a.id],evoSport:a.id,spent:s.spent+(owned?0:1)};
- }
- if(a.type==="evo-basic"&&buddyIsOku(s))return {...s,evoSport:null,outfit:"basic",partsMode:false};
+ // Sports are discovered by evolution, never chosen manually.
+ if(a.type==="evo-sport")return s;
+ if(a.type==="evo-basic"&&buddyIsOku(s))return s;
  return s;
 }
 function buddyEvoOrder(gate,cycle){

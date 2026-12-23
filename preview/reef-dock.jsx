@@ -212,46 +212,11 @@ function BuddyWardrobeParts({s,id,age,balance}){
  </section>;
 }
 
-const buddyEvoCutoutCache=new Map();
-function buddyEvoCutout(src){
- if(buddyEvoCutoutCache.has(src))return buddyEvoCutoutCache.get(src);
- const result=new Promise((resolve,reject)=>{
-  const img=new Image();img.onload=()=>{try{
-   const scale=Math.min(1,360/Math.max(img.naturalWidth,img.naturalHeight));
-   const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale)),c=document.createElement("canvas");
-   c.width=w;c.height=h;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
-   const buf=ctx.getImageData(0,0,w,h),d=buf.data,visited=new Uint8Array(w*h),q=new Int32Array(w*h);
-   // Only the light paper connected to the outside is removed. Dark contours
-   // protect skin, white shirts and other light areas inside the character.
-   const samples=[];for(const [cx,cy] of [[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){
-    for(let yy=Math.max(0,cy-5);yy<=Math.min(h-1,cy+5);yy++)for(let xx=Math.max(0,cx-5);xx<=Math.min(w-1,cx+5);xx++){
-     const k=(yy*w+xx)*4,r=d[k],g=d[k+1],b=d[k+2];if(d[k+3]>24&&r>215&&g>205&&b>185&&Math.max(r,g,b)-Math.min(r,g,b)<60)samples.push([r,g,b]);
-    }
-   }
-   const avg=samples.length?samples.reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]).map(x=>x/samples.length):[249,245,232];
-   const distance=j=>{const k=j*4;return Math.hypot(d[k]-avg[0],d[k+1]-avg[1],d[k+2]-avg[2])};
-   let head=0,tail=0;
-   const add=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;const j=y*w+x;if(visited[j])return;const k=j*4;
-    if(d[k+3]>12&&distance(j)>34)return;visited[j]=1;q[tail++]=j};
-   for(let x=0;x<w;x++){add(x,0);add(x,h-1)}for(let y=0;y<h;y++){add(0,y);add(w-1,y)}
-   while(head<tail){const j=q[head++],x=j%w,y=Math.floor(j/w);add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1)}
-   for(let j=0;j<w*h;j++){const x=j%w,y=Math.floor(j/w),k=j*4;
-    if(visited[j]){d[k+3]=0;continue}
-    const edge=(x>0&&visited[j-1])||(x<w-1&&visited[j+1])||(y>0&&visited[j-w])||(y<h-1&&visited[j+w]);
-    if(edge&&distance(j)<65)d[k+3]=Math.round(d[k+3]*Math.max(.15,(distance(j)-30)/35));
-    // Sports art includes wave/equipment touching the outside. Feather its
-    // outermost 6 pixels instead of leaving an opaque rectangular border.
-    if(src.includes("sport-"))d[k+3]=Math.round(d[k+3]*Math.min(1,Math.min(x,y,w-1-x,h-1-y)/6));
-   }
-   ctx.putImageData(buf,0,0);resolve(c.toDataURL("image/png"));
-  }catch(e){reject(e)}};img.onerror=reject;img.src=src;
- });buddyEvoCutoutCache.set(src,result);result.catch(()=>buddyEvoCutoutCache.delete(src));return result;
-}
 function BuddyEvoCutoutPortrait({src}){
- const [look,setLook]=React.useState(null);
- React.useEffect(()=>{let active=true;buddyEvoCutout(src).then(url=>{if(active)setLook({src,url})}).catch(()=>{});return()=>{active=false}},[src]);
- return <span className="buddy-dressed-art buddy-evo-art" data-evo-cutout={src} data-ready={look?.src===src?"1":"0"} aria-hidden="true" style={{backgroundImage:"none",mixBlendMode:"normal",filter:"none"}}>
-  {look&&<img src={look.url} alt="" style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:0,filter:"drop-shadow(0 2px 2px #372e3333)"}}/>}
+ const [ready,setReady]=React.useState(false);
+ React.useEffect(()=>setReady(false),[src]);
+ return <span className="buddy-dressed-art buddy-evo-art" data-evo-cutout={src} data-ready={ready?"1":"0"} aria-hidden="true" style={{background:"transparent",mixBlendMode:"normal",filter:"none"}}>
+  <img key={src} src={src} alt="" onLoad={()=>setReady(true)} onError={e=>{e.currentTarget.style.visibility="hidden"}} style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:0,background:"transparent",filter:"drop-shadow(0 2px 2px #372e3333)"}}/>
  </span>;
 }
 
@@ -336,14 +301,15 @@ function OutfitStudio({s,age,balance,leave,visit}){
  <h2>だれを着替えさせる？</h2>
  <div className="studio-cast">{buddyLineup(s).map(id=>{
  const worn=companionLook(s,id);
- return <button type="button" key={id} aria-pressed={id===who} onClick={()=>{pick(id);tryOn(null)}}><BuddyPortrait id={id} outfit={worn.outfit} parts={worn.partsMode?worn.partWear:null} age={id===s.starter?age:0}/>{buddyInfo(id).name}</button>})}</div>
+ return <button type="button" key={id} aria-pressed={id===who} onClick={()=>{pick(id);tryOn(null)}}><BuddyPortrait id={id} outfit={worn.outfit} parts={worn.partsMode?worn.partWear:null} age={id===s.starter?age:0} appearance={id===s.starter?buddyEvoAppearance(s):null}/>{buddyInfo(id).name}</button>})}</div>
+ {main&&buddyEvoAppearance(s)?<div className="buddy-wardrobe-portrait"><BuddyPortrait id={who} appearance={buddyEvoAppearance(s)} age={size}/><p>進化した姿は固定です。専用衣装ができるまでは購入済み衣装を保存しておきます。</p></div>:<>
  <div className="buddy-part-tabs" role="group" aria-label="衣装の選び方">{["parts","set"].map((m,i)=><button key={m} aria-pressed={mode===m} onClick={()=>{switchMode(m);tryOn(null)}}>{i?"全身コーデ":"部位ごとに選ぶ"}</button>)}</div>
  {mode==="parts"?<BuddyWardrobeParts key={who} s={{...s,...look}} id={who} age={size} balance={balance}/>:<>
  <div className="buddy-wardrobe-portrait"><BuddyPortrait id={who} outfit={fit||look.outfit} parts={!fit&&look.partsMode?look.partWear:null} age={size}/><p>{fit?"試着中　"+row[1]:"全身コーデを選んでね"}</p></div>
  <div className="buddy-wardrobe-grid">{BUDDY_CLOTHES.map(([key,name,price])=><button key={key} aria-pressed={fit===key} onClick={()=>tryOn(key)}><BuddyPortrait id={who} outfit={key} age={size}/><b>{name}</b><small>{!look.partsMode&&look.outfit===key?"着用中":s.clothes.includes(key)?"持っている":price+"枚"}</small></button>)}</div>
  {fit&&<div className="buddy-confirm"><button disabled={cost>balance} onClick={()=>{buddyDispatch({type:"wear",target:who,id:fit});tryOn(null)}}>{cost>balance?"あと"+(cost-balance)+"枚必要":cost?cost+"枚で購入して着る":"このコーデを着る"}</button><button onClick={()=>tryOn(null)}>やめる</button></div>}</>}
- {main&&buddyIsOku(s)&&<button onClick={()=>{buddyDispatch({type:"evo-basic"});leave()}}>進化の姿に戻す</button>}
- <button onClick={()=>visit(who)}>すみかで見る</button><p>服はみんなで共有できるよ。着る組み合わせは一人ずつ保存。オクポンは着せ替え用の姿に切り替わるよ。</p>
+ </>}
+ <button onClick={()=>visit(who)}>すみかで見る</button><p>服はみんなで共有できるよ。着る組み合わせは一人ずつ保存します。</p>
  </div>
 }
 function BuddyFurnitureArt({id}){
@@ -521,7 +487,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    <JointFilter filterId={filterId}/><span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
     {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat} data-action={action||"idle"}>
-      <BuddyPortrait key={age+":"+reaction} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance}/>
+      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance}/>
       <BuddyActionArt action={action} nonce={reaction}/>
     </button>:<BuddyPortrait id={id} outfit={outfit} parts={parts} age={age}/>}
    </div>
