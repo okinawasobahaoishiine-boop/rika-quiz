@@ -437,14 +437,14 @@ function ScienceBuddyRoom({onDaily}){
     </div>
     {tab==="すみか"&&<>
       <ScienceBuddyEvolutionProgress s={s} onChanged={react}/>
-      <div className="buddy-room-scene" ref={beachScene}>
+      <DotPetRoomScene s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction}><div className="buddy-room-scene" ref={beachScene}>
         <img className="buddy-room-bg" src="pet-habitat.jpg?v=20261222-guide" alt="" width="650" height="433" />
         {s.prop&&<button type="button" className={"buddy-beach-prop prop-"+s.prop+(behavior===s.prop?" is-playing":"")} aria-label={BUDDY_PROPS.find(o=>o[0]===s.prop)[1]+"で遊ぶ"} onClick={()=>beachAction(s.prop)}><BuddyFurnitureArt id={s.prop}/></button>}
         {behavior==="study"&&<div className="buddy-beach-book"><BuddyStudyTools/></div>}
         
         {[...new Set(s.friends.map(buddySpecies))].filter(f=>f!==id).slice(0,2).map((f,i)=><BuddyBeachActor id={f} outfit="basic" age={0} lane={i+1} key={f}/>)}
         <BuddyBeachActor id={id} appearance={buddyEvoAppearance(s)} outfit={s.outfit} parts={s.partsMode?(s.partWear||{}):null} age={age} task={beachTask} onArrive={arrived} onPat={()=>react(buddyActionSay(id,"pat","なでてくれてありがとう！"),"pat")} reaction={status.n} action={status.action}/>
-      </div>
+      </div></DotPetRoomScene>
       <p role="status" className="buddy-room-message"><b>{pet.name}</b>「{status.override||beachTask?status.line:starterLine||status.line}」</p>
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>

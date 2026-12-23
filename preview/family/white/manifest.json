@@ -1,0 +1,450 @@
+{
+  "frontFlip": {
+    "name": "frontFlip",
+    "frames": 26,
+    "duration": 0.43333333333333335,
+    "files": [
+      "frontFlip-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "FrontIdle": {
+    "name": "FrontIdle",
+    "frames": 240,
+    "duration": 4.0,
+    "files": [
+      "FrontIdle-0.webp",
+      "FrontIdle-1.webp",
+      "FrontIdle-2.webp",
+      "FrontIdle-3.webp",
+      "FrontIdle-4.webp",
+      "FrontIdle-5.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "FrontPraise": {
+    "name": "FrontPraise",
+    "frames": 90,
+    "duration": 1.5,
+    "files": [
+      "FrontPraise-0.webp",
+      "FrontPraise-1.webp",
+      "FrontPraise-2.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Sit": {
+    "name": "Sit",
+    "frames": 180,
+    "duration": 3.0,
+    "files": [
+      "Sit-0.webp",
+      "Sit-1.webp",
+      "Sit-2.webp",
+      "Sit-3.webp",
+      "Sit-4.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Sleep": {
+    "name": "Sleep",
+    "frames": 180,
+    "duration": 3.0,
+    "files": [
+      "Sleep-0.webp",
+      "Sleep-1.webp",
+      "Sleep-2.webp",
+      "Sleep-3.webp",
+      "Sleep-4.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Curl": {
+    "name": "Curl",
+    "frames": 210,
+    "duration": 3.5,
+    "files": [
+      "Curl-0.webp",
+      "Curl-1.webp",
+      "Curl-2.webp",
+      "Curl-3.webp",
+      "Curl-4.webp",
+      "Curl-5.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Idle": {
+    "name": "Idle",
+    "frames": 180,
+    "duration": 3.0,
+    "files": [
+      "Idle-0.webp",
+      "Idle-1.webp",
+      "Idle-2.webp",
+      "Idle-3.webp",
+      "Idle-4.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Walk": {
+    "name": "Walk",
+    "frames": 58,
+    "duration": 0.9666666666666667,
+    "files": [
+      "Walk-0.webp",
+      "Walk-1.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Trot": {
+    "name": "Trot",
+    "frames": 34,
+    "duration": 0.5666666666666667,
+    "files": [
+      "Trot-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Run": {
+    "name": "Run",
+    "frames": 26,
+    "duration": 0.43333333333333335,
+    "files": [
+      "Run-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Meow": {
+    "name": "Meow",
+    "frames": 90,
+    "duration": 1.5,
+    "files": [
+      "Meow-0.webp",
+      "Meow-1.webp",
+      "Meow-2.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "idleWalk": {
+    "name": "idleWalk",
+    "frames": 23,
+    "duration": 0.38333333333333336,
+    "files": [
+      "idleWalk-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "idleTrot": {
+    "name": "idleTrot",
+    "frames": 23,
+    "duration": 0.38333333333333336,
+    "files": [
+      "idleTrot-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "idleRun": {
+    "name": "idleRun",
+    "frames": 23,
+    "duration": 0.38333333333333336,
+    "files": [
+      "idleRun-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "walkIdle": {
+    "name": "walkIdle",
+    "frames": 23,
+    "duration": 0.38333333333333336,
+    "files": [
+      "walkIdle-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "trotIdle": {
+    "name": "trotIdle",
+    "frames": 23,
+    "duration": 0.38333333333333336,
+    "files": [
+      "trotIdle-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "runIdle": {
+    "name": "runIdle",
+    "frames": 23,
+    "duration": 0.38333333333333336,
+    "files": [
+      "runIdle-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "Swipe": {
+    "name": "Swipe",
+    "frames": 54,
+    "duration": 0.9,
+    "files": [
+      "Swipe-0.webp",
+      "Swipe-1.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "frontSide": {
+    "name": "frontSide",
+    "frames": 39,
+    "duration": 0.65,
+    "files": [
+      "frontSide-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "sideFront": {
+    "name": "sideFront",
+    "frames": 39,
+    "duration": 0.65,
+    "files": [
+      "sideFront-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "sitIdle": {
+    "name": "sitIdle",
+    "frames": 31,
+    "duration": 0.5166666666666667,
+    "files": [
+      "sitIdle-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "idleSit": {
+    "name": "idleSit",
+    "frames": 31,
+    "duration": 0.5166666666666667,
+    "files": [
+      "idleSit-0.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "sitSleep": {
+    "name": "sitSleep",
+    "frames": 45,
+    "duration": 0.75,
+    "files": [
+      "sitSleep-0.webp",
+      "sitSleep-1.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "sleepSit": {
+    "name": "sleepSit",
+    "frames": 45,
+    "duration": 0.75,
+    "files": [
+      "sleepSit-0.webp",
+      "sleepSit-1.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "sleepCurl": {
+    "name": "sleepCurl",
+    "frames": 41,
+    "duration": 0.6833333333333333,
+    "files": [
+      "sleepCurl-0.webp",
+      "sleepCurl-1.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  },
+  "curlSleep": {
+    "name": "curlSleep",
+    "frames": 41,
+    "duration": 0.6833333333333333,
+    "files": [
+      "curlSleep-0.webp",
+      "curlSleep-1.webp"
+    ],
+    "cols": 5,
+    "per": 40,
+    "w": 265,
+    "h": 193,
+    "anchor": [
+      145.75,
+      170.2941176470588
+    ]
+  }
+}
