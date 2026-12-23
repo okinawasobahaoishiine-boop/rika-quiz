@@ -211,10 +211,54 @@ function BuddyWardrobeParts({s,id,age,balance}){
  {preview!==undefined&&<div className="buddy-confirm"><button type="button" disabled={cost>balance} onClick={()=>{buddyDispatch({type:"wear-part",target:id,slot,id:preview});setPreview(undefined)}}>{!preview?"外す":cost>balance?"あと"+(cost-balance)+"枚必要":cost?"チケット1枚で手に入れて着る":"この部位を着替える"}</button><button type="button" onClick={()=>setPreview(undefined)}>試着をやめる</button></div>}
  </section>;
 }
+
+const buddyEvoCutoutCache=new Map();
+function buddyEvoCutout(src){
+ if(buddyEvoCutoutCache.has(src))return buddyEvoCutoutCache.get(src);
+ const result=new Promise((resolve,reject)=>{
+  const img=new Image();img.onload=()=>{try{
+   const scale=Math.min(1,360/Math.max(img.naturalWidth,img.naturalHeight));
+   const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale)),c=document.createElement("canvas");
+   c.width=w;c.height=h;const ctx=c.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0,w,h);
+   const buf=ctx.getImageData(0,0,w,h),d=buf.data,visited=new Uint8Array(w*h),q=new Int32Array(w*h);
+   // Only the light paper connected to the outside is removed. Dark contours
+   // protect skin, white shirts and other light areas inside the character.
+   const samples=[];for(const [cx,cy] of [[0,0],[w-1,0],[0,h-1],[w-1,h-1]]){
+    for(let yy=Math.max(0,cy-5);yy<=Math.min(h-1,cy+5);yy++)for(let xx=Math.max(0,cx-5);xx<=Math.min(w-1,cx+5);xx++){
+     const k=(yy*w+xx)*4,r=d[k],g=d[k+1],b=d[k+2];if(d[k+3]>24&&r>215&&g>205&&b>185&&Math.max(r,g,b)-Math.min(r,g,b)<60)samples.push([r,g,b]);
+    }
+   }
+   const avg=samples.length?samples.reduce((a,v)=>a.map((x,i)=>x+v[i]),[0,0,0]).map(x=>x/samples.length):[249,245,232];
+   const distance=j=>{const k=j*4;return Math.hypot(d[k]-avg[0],d[k+1]-avg[1],d[k+2]-avg[2])};
+   let head=0,tail=0;
+   const add=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return;const j=y*w+x;if(visited[j])return;const k=j*4;
+    if(d[k+3]>12&&distance(j)>34)return;visited[j]=1;q[tail++]=j};
+   for(let x=0;x<w;x++){add(x,0);add(x,h-1)}for(let y=0;y<h;y++){add(0,y);add(w-1,y)}
+   while(head<tail){const j=q[head++],x=j%w,y=Math.floor(j/w);add(x-1,y);add(x+1,y);add(x,y-1);add(x,y+1)}
+   for(let j=0;j<w*h;j++){const x=j%w,y=Math.floor(j/w),k=j*4;
+    if(visited[j]){d[k+3]=0;continue}
+    const edge=(x>0&&visited[j-1])||(x<w-1&&visited[j+1])||(y>0&&visited[j-w])||(y<h-1&&visited[j+w]);
+    if(edge&&distance(j)<65)d[k+3]=Math.round(d[k+3]*Math.max(.15,(distance(j)-30)/35));
+    // Sports art includes wave/equipment touching the outside. Feather its
+    // outermost 6 pixels instead of leaving an opaque rectangular border.
+    if(src.includes("sport-"))d[k+3]=Math.round(d[k+3]*Math.min(1,Math.min(x,y,w-1-x,h-1-y)/6));
+   }
+   ctx.putImageData(buf,0,0);resolve(c.toDataURL("image/png"));
+  }catch(e){reject(e)}};img.onerror=reject;img.src=src;
+ });buddyEvoCutoutCache.set(src,result);result.catch(()=>buddyEvoCutoutCache.delete(src));return result;
+}
+function BuddyEvoCutoutPortrait({src}){
+ const [look,setLook]=React.useState(null);
+ React.useEffect(()=>{let active=true;buddyEvoCutout(src).then(url=>{if(active)setLook({src,url})}).catch(()=>{});return()=>{active=false}},[src]);
+ return <span className="buddy-dressed-art buddy-evo-art" data-evo-cutout={src} data-ready={look?.src===src?"1":"0"} aria-hidden="true" style={{backgroundImage:"none",mixBlendMode:"normal",filter:"none"}}>
+  {look&&<img src={look.url} alt="" style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:0,filter:"drop-shadow(0 2px 2px #372e3333)"}}/>}
+ </span>;
+}
+
 function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance=null}) {
  if(!id)return <span className="buddy-egg" aria-hidden="true">🥚</span>;
  const pet=buddyInfo(id);
- if(appearance)return <span className="buddy-dressed-art buddy-evo-art" aria-hidden="true" style={{backgroundImage:"url("+appearance+")"}}/>;
+ if(appearance)return <BuddyEvoCutoutPortrait src={appearance}/>;
  if(!outfit)return <img className="buddy-mini-art" src={pet.src} width="128" height="128" alt="" decoding="async" />;
  id=buddySpecies(id); const row=parts?0:Math.max(0,BUDDY_CLOTHES.findIndex(o=>o[0]===outfit));
  return <span aria-hidden="true" className={"buddy-dressed-art"+(animate?" buddy-room-react":"")} data-pet-look={id+":"+outfit+":"+age} style={{
@@ -427,7 +471,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
   let t0=null, raf=0, visible=true, w=scene.clientWidth, h=scene.clientHeight;
   const pose=beachMotion(actor,id,age,filterId);
   const draw=(hop=0,lean=0,phase=0)=>{
-    const jump=pose(performance.now(),hop/8,phase,input.current.action,!!move,media.matches,input.current.reaction);
+    const jump=appearance?0:pose(performance.now(),hop/8,phase,input.current.action,!!move,media.matches,input.current.reaction);
     hop=jump+hop*(id==="dragon"||!age ? .68 : .28);
     shadow.current.style.scale=String(1-Math.min(.45,hop*.014));
     actor.style.transform="translate3d("+Number((x*w).toFixed(2))+"px,"+Number((y*h).toFixed(2))+"px,0)";
@@ -442,8 +486,8 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    raf=0;const dt=t0===null?0:Math.min(32,now-t0);t0=now;
    const current=input.current.task;
    if(current?.seq && current.seq!==seenTask){seenTask=current.seq;pending=current;hold=0;waiting=0;}
-   if(media.matches){
-    if(pending){const spot=BUDDY_BEACH_SPOTS[pending.kind];if(spot)[x,y]=spot;input.current.onArrive?.(pending);pending=null;}
+   if(appearance||media.matches){
+    if(pending){const spot=BUDDY_BEACH_SPOTS[pending.kind];if(spot&&!appearance)[x,y]=spot;input.current.onArrive?.(pending);pending=null;}
     move=null;actor.dataset.travel="planted";draw();start();return;
    }
    if(input.current.action==="jump"&&move&&!pending){move=null;actor.dataset.travel="planted";waiting=1600;}
@@ -472,7 +516,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
   actor.style.opacity="1";actor.dataset.travel="planted";draw();resize.observe(scene);observer.observe(scene);
   document.addEventListener("visibilitychange",start);start();
   return()=>{stop();resize.disconnect();observer.disconnect();document.removeEventListener("visibilitychange",start);};
- },[id,lane,age]);
+ },[id,lane,age,appearance]);
  return <div className={"buddy-beach-actor lane-"+lane} ref={ref} data-roam-actor={id}>
    <JointFilter filterId={filterId}/><span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
