@@ -4,7 +4,7 @@ function dotPetMotionLoad(){
  if(typeof window.startWhite==="function"&&typeof window.startFamily==="function")return Promise.resolve();
  if(!dotPetMotionPromise){
   const add=src=>new Promise((resolve,reject)=>{const el=document.createElement("script");el.src=src;el.onload=resolve;el.onerror=reject;document.head.appendChild(el)});
-  dotPetMotionPromise=add("preview/family/skeleton.js?v=20261223-dot1").then(()=>add("preview/dot-nest.js?v=20261223-dot1")).catch(e=>{dotPetMotionPromise=null;throw e});
+  dotPetMotionPromise=add("preview/family/skeleton.js?v=20261223-dot1").then(()=>add("preview/reef-cat-motion-engine.js?v=20261223-cat-precision1")).catch(e=>{dotPetMotionPromise=null;throw e});
  }
  return dotPetMotionPromise;
 }
@@ -65,7 +65,7 @@ function DotPetRoomScene({s,id,beachScene,beachTask,arrived,status,react,beachAc
    <button type="button" onClick={()=>ask(species==="cat"?"curl":"rest")}>{species==="cat"?"丸まる":"休む"}</button>
    <button type="button" onClick={()=>ask("study")}>勉強する</button>
    <button type="button" onClick={()=>ask("praise")}>喜ぶ</button>
-   {species==="cat"&&<><button type="button" onClick={()=>ask("trot")}>小走り</button><button type="button" onClick={()=>ask("run")}>走る</button><button type="button" onClick={()=>ask("sleep")}>寝る</button></>}
+   {species==="cat"&&<><button type="button" onClick={()=>ask("look")}>見回す</button><button type="button" onClick={()=>ask("meow")}>鳴く</button><button type="button" onClick={()=>ask("trot")}>小走り</button><button type="button" onClick={()=>ask("run")}>走る</button><button type="button" onClick={()=>ask("sleep")}>寝る</button></>}
    {s.prop==="ball"&&<button type="button" onClick={()=>ask("play")}>ボール</button>}
   </div>
  </div>;
