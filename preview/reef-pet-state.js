@@ -34,10 +34,10 @@ const BUDDY_PARTS={
 const BUDDY_PROPS=[["mat","海辺の手編みラグ",0],["cushion","深緑のクッション",1],["ball","ビーチボール",1],["bench","木のベンチ",1],["desk","ランプ付き学習机",1],["sofa","籐のソファ",1]];
 const BUDDY_FRIEND_PRICE=3;
 const buddyFresh=()=>({starter:null,friends:[],clothes:["basic","hoodie"],outfit:"basic",props:["mat"],prop:null,earned:[],spent:0,diary:[],...buddyEvoFields()});
-const BUDDY_TEST_MODE=false;
+const BUDDY_TEST_MODE=typeof SCIENCE_IS_PREVIEW!=="undefined"&&SCIENCE_IS_PREVIEW===true;
 const BUDDY_TEST_ALLOWANCE=BUDDY_TEST_MODE?100:0;
 const buddyTestCredit=s=>BUDDY_TEST_ALLOWANCE+(BUDDY_TEST_MODE&&Number.isSafeInteger(s.testExtra)&&s.testExtra>=0?s.testExtra:0);
-const buddyBalance=s=>Math.max(0,buddyTestCredit(s)+s.earned.length-s.spent);
+const buddyBalance=s=>BUDDY_TEST_MODE?Infinity:Math.max(0,buddyTestCredit(s)+s.earned.length-s.spent);
 const buddyAge=s=>buddyEvoPortraitAge(s);
 const buddyShownAge=s=>buddyAge(s);
 const BUDDY_AGES=["赤ちゃん","子ども","大人"];
@@ -46,6 +46,31 @@ function buddyReduce(s,a,companionWardrobe=false){
   if(!s||!a||typeof a.type!=="string")return s;
   s=buddyEvoAdvance(buddyUpgrade(s));
   const diary=(next,info)=>({...next,diary:[{info,at:new Date().toISOString()},...s.diary].slice(0,18)});
+  // Free inspection is available only in the isolated preview build.
+  if(a.type==="test-preview"&&BUDDY_TEST_MODE){
+    const selection=String(a.selection||""),[kind,value]=selection.split(":");
+    const validSpecies=BUDDY_IDS.includes(value),validRoute=Object.hasOwn(BUDDY_EVO_ROUTES,value),validSport=BUDDY_EVO_SPORTS.some(([id])=>id===value);
+    const youth=kind==="youth"&&/^[0-9]{1,2}$/.test(value)?Number(value):-1,rare=kind==="mastery"?buddyMasteryInfo(value):null;
+    if(!((kind==="species"&&validSpecies)||(kind==="route"&&validRoute)||(kind==="sport"&&validSport)||(kind==="youth"&&youth>=0&&youth<20)||rare))return s;
+    let count=Number(a.count);
+    if(!Number.isSafeInteger(count)||count<0||count>6)count=kind==="species"?0:kind==="youth"?Math.floor(youth/4)+1:6;
+    if(kind==="youth")count=Math.floor(youth/4)+1;
+    const starter=kind==="species"?value:"deforme",route=kind==="route"?value:kind==="sport"?"sportsman":"handsome";
+    let earned=[...s.earned];
+    // Synthetic growth credits exist only in the preview PET record, never in quiz history.
+    for(let i=0;earned.length<count;i++){const key="preview:inspection:"+i;if(!earned.includes(key))earned.push(key);}
+    let n={...s,...(s.companionLooks?.[starter]||{}),starter,earned,evoBase:earned.length-count,
+       evoCycle:(s.evoCycle||1)+1,evoChoices:{},evoSport:null,evoYouth:{},masteryActive:rare?rare.id:null,
+       testSelection:selection,companionLooks:s.starter?{...s.companionLooks,[s.starter]:buddyLook(s)}:s.companionLooks||{},
+       friends:(s.friends||[]).filter(id=>buddySpecies(id)!==starter)};
+    if(rare)n.masteryBook=[...new Set([...buddyMasteryBook(s),rare.id])];
+    if(starter==="deforme"&&!rare){
+      n.evoChoices=Object.fromEntries(BUDDY_EVO_GATES.filter(g=>g<=count).map(g=>[g,route]));
+      if(kind==="youth"){n.evoYouth[Math.floor(youth/4)]=youth;n.evoYouthBook=[...new Set([...(n.evoYouthBook||[]),youth])];}
+      if(kind==="sport"&&count===6){n.evoSport=value;n.evoSports=[...new Set([...(n.evoSports||[]),value])];}
+    }
+    return buddyEvoAdvance(n);
+  }
   if(a.type==="daily-perfect")return buddyDailyCredit(s,a);
   if(["wear","wear-part"].includes(a.type)&&a.target&&a.target!==s.starter)return dressCompanion(s,a);
   if(a.type==="grade-mastery"){const n=buddyMasterySync(s,a.records,a.name);return n===s?s:diary(n,"学年マスターのレア相棒を図鑑に登録！");}
@@ -131,6 +156,7 @@ function buddyDispatch(a){
       const parsed=JSON.parse(raw);
       if(parsed&&!parsed.evoVersion)localStorage.setItem(BUDDY_SAVE+":before-evolution",raw);
     }
+    if(BUDDY_TEST_MODE&&a.type==="test-preview"&&raw&&!localStorage.getItem(BUDDY_SAVE+":before-free-inspection"))localStorage.setItem(BUDDY_SAVE+":before-free-inspection",raw);
     localStorage.setItem(BUDDY_SAVE,JSON.stringify(next));buddyVolatile=null;
   }
   catch {buddyVolatile=next;}

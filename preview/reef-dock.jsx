@@ -493,16 +493,31 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    </div>
  </div>;
 }
-function PetSandbox({s}){
- function swap(id,count){
- let next={...s,starter:id,friends:BUDDY_IDS.filter(k=>k!==id),companionLooks:{...s.companionLooks,[s.starter]:buddyLook(s)},...companionLook(s,id),evoBase:s.earned.length-count,evoChoices:{},evoSport:null,evoYouth:{}}
- next=buddyEvoAdvance(next)
- localStorage.setItem(BUDDY_SAVE,JSON.stringify(next))
- window.dispatchEvent(new CustomEvent(BUDDY_UPDATED,{detail:next}))
- }
- return <div className="demo-controls"><b>体験用</b>
- <select aria-label="体験する相棒" value={s.starter} onChange={e=>swap(e.target.value,Math.min(6,buddyEvoCount(s)))}>{BUDDY_IDS.map(id=><option key={id} value={id}>{buddyInfo(id).name}</option>)}</select>
- <select aria-label="体験する段階" value={BUDDY_EVO_LEVELS[buddyEvoLevel(s)][0]} onChange={e=>swap(s.starter,Number(e.target.value))}>{BUDDY_EVO_LEVELS.map(([n,label])=><option key={n} value={n}>{label}</option>)}</select></div>
+function PetSandbox({s,onChange}){
+ const current=s.testSelection||(s.masteryActive?"mastery:"+s.masteryActive:s.starter?"species:"+buddySpecies(s.starter):"");
+ const count=buddyEvoCount(s),stage=buddyEvoLevel(s),next=BUDDY_EVO_LEVELS[stage+1];
+ const pick=(selection,n)=>{if(!selection)return;buddyDispatch({type:"test-preview",selection,count:n});onChange?.();};
+ const direct=(selection)=>{if(!selection)return;pick(selection,selection.startsWith("species:")?0:selection.startsWith("youth:")?undefined:6);};
+ const isYouth=current.startsWith("youth:");
+ return <section className="buddy-evo-progress" aria-label="テスト専用の自由育成" data-free-inspection="1" style={{marginTop:10,padding:12}}>
+  <div className="buddy-evo-heading"><b>テスト専用：自由育成</b><span>チケット 無制限</span></div>
+  <p>本番とは別保存。問題を解かずに、好きなキャラ・進化先・年齢をすぐ確認できます。</p>
+  <label style={{display:"grid",gap:4,marginBottom:8,fontWeight:700}}>キャラクター・進化先
+   <select aria-label="確認したいキャラクター" value={current} onChange={e=>direct(e.target.value)} style={{width:"100%",padding:10,border:"1px solid #b4cbd0",borderRadius:10,background:"white",fontSize:15}}>
+    <option value="">選択してください</option>
+    <optgroup label="基本キャラクター">{BUDDY_IDS.map(id=><option key={id} value={"species:"+id}>{buddyInfo(id).name}</option>)}</optgroup>
+    <optgroup label="オクポン：大人の10系統">{Object.entries(BUDDY_EVO_ROUTES).map(([id,o])=><option key={id} value={"route:"+id}>{o.name}</option>)}</optgroup>
+    <optgroup label="オクポン：スポーツ6種">{BUDDY_EVO_SPORTS.map(([id,name])=><option key={id} value={"sport:"+id}>{name}</option>)}</optgroup>
+    <optgroup label="オクポン：途中姿20種">{Array.from({length:20},(_,i)=><option key={i} value={"youth:"+i}>途中姿 No.{i+1}</option>)}</optgroup>
+    <optgroup label="学年マスター限定">{BUDDY_GRADE_RARES.map(r=><option key={r.id} value={"mastery:"+r.id}>{r.grade}：{r.name}</option>)}</optgroup>
+   </select>
+  </label>
+  {s.starter&&<><label style={{display:"grid",gap:4,fontWeight:700}}>成長段階
+   <select aria-label="確認したい成長段階" disabled={isYouth} value={BUDDY_EVO_LEVELS[stage][0]} onChange={e=>pick(current,Number(e.target.value))} style={{width:"100%",padding:10,border:"1px solid #b4cbd0",borderRadius:10,background:"white",fontSize:15}}>{BUDDY_EVO_LEVELS.map(([n,label],i)=><option key={n} value={n}>{i+1} / 5　{label}</option>)}</select>
+  </label>
+  <div className="buddy-room-care" style={{marginTop:8}}><button type="button" disabled={!next||isYouth} onClick={()=>pick(current,next[0])}>1段階進める</button><button type="button" disabled={isYouth} onClick={()=>pick(current,6)}>すぐ大人にする</button><button type="button" disabled={isYouth} onClick={()=>pick(current,0)}>赤ちゃんに戻す</button></div>
+  {isYouth&&<p>途中姿は個別に確認できます。段階を変える場合は基本キャラクターか進化先を選び直してください。</p>}</>}
+ </section>;
 }
 function ScienceBuddyRoom({onDaily}){
   const {goBack}=React.useContext(ScienceNavigation);
@@ -546,6 +561,7 @@ function ScienceBuddyRoom({onDaily}){
   const announce=()=>id&&react(buddySay(id,"tap","room-tap"));
   if(!id) return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">最初の相棒</span><h1>どの子を迎える？</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
+    {BUDDY_TEST_MODE&&<PetSandbox s={s} onChange={()=>changeTab("すみか")}/>}
     <p>大人になるまでは選んだ相棒を育てます。今までの満点回数・チケット・購入品はそのまま引き継ぎます。</p>
     <div className="buddy-pet-grid" role="group" aria-label="最初の相棒の候補">
       {BUDDY_SELECTABLE.map(o=><button key={o.id} type="button" aria-pressed={pending===o.id} onClick={()=>setPending(o.id)}><BuddyPortrait id={o.id} />{o.name}</button>)}
@@ -558,8 +574,8 @@ function ScienceBuddyRoom({onDaily}){
   </section>;
   return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">{buddyMasteryInfo(s.masteryActive)?.name||pet.name}・{buddyEvoLabel(s)}</span><h1>相棒のすみか</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
-    <div className="buddy-ticketbar"><b>満点チケット　{balance}枚</b><span>一問一答の満点1回で＋1枚</span></div>
-    {location.pathname.endsWith("/demo.html")&&<PetSandbox s={s}/>}
+    <div className="buddy-ticketbar"><b>満点チケット　{BUDDY_TEST_MODE?"無制限":balance+"枚"}</b><span>{BUDDY_TEST_MODE?"確認用・購入自由":"一問一答の満点1回で＋1枚"}</span></div>
+    {BUDDY_TEST_MODE&&<PetSandbox s={s} onChange={()=>changeTab("すみか")}/>}
     <BuddyRules s={s}/>
     <div className="buddy-room-tabs" role="group" aria-label="相棒のメニュー">
       {["すみか","着せ替え","家具","仲間","図鑑","日記","通知"].map(t=><button key={t} aria-pressed={tab===t} type="button" onClick={()=>changeTab(t)}>{t}</button>)}
@@ -584,13 +600,6 @@ function ScienceBuddyRoom({onDaily}){
         <button type="button" onClick={()=>beachAction("study")}>いっしょに勉強</button>
       </div>
       {hasStudy&&<button type="button" onClick={onDaily}>今日の5問に進む</button>}
-      {BUDDY_TEST_MODE&&<div className="buddy-confirm">
-        <b>成長を試す（テスト版）</b>
-        <p role="status">いまの姿：{BUDDY_AGES[age]}{s.testAge!=null?"（おためし）":""}</p>
-        <p>問題を解かずに、同じ相棒の成長を試せます。満点回数やチケットは変わりません。</p>
-        <button type="button" disabled={age===2} onClick={()=>{buddyDispatch({type:"test-grow"});react(buddyActionSay(id,"grow","見て、少し大きくなったよ！"));}}>{age===2?"大人まで成長しました":BUDDY_AGES[age+1]+"に成長させる"}</button>
-        {s.testAge!=null&&<button type="button" onClick={()=>{buddyDispatch({type:"test-grow-reset"});react(buddyActionSay(id,"reset","いつもの姿に戻ったよ。"));}}>実際の成長に戻す</button>}
-      </div>}
       <DailyTrack s={s}/><p className="text-xs text-slate-600">成長6回で5段階目の大人に成長。オクポンの完成姿はひみつです。相棒とチケットはこの端末のブラウザに保存されます。</p>
     </>}
     {tab==="図鑑"&&<ScienceBuddyCollection s={s}/>}
