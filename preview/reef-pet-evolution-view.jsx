@@ -9,7 +9,7 @@ function ScienceBuddyEvolutionProgress({s,onChanged}){
  return <section className="buddy-evo-progress" aria-label="相棒の成長">
   <div className="buddy-evo-heading"><b>Lv.{stage+1} / 5　{buddyEvoLabel(s)}</b><span>育成 {count} 回</span></div>
   <div className="buddy-evo-stages">{BUDDY_EVO_LEVELS.map(([n,label],i)=><div key={label} className={i<=stage?"done":""}><span>{i+1}</span><small>{label}</small></div>)}</div>
-  <p>{style?BUDDY_EVO_ROUTES[style].name+" に成長！":buddyEvoAdult(s)?"大人に成長しました！":buddyIsOku(s)?"どんな大人になるかはひみつ。":next?"次の段階まで成長あと "+(next[0]-count)+" 回":"もうすぐ大人！"}</p>
+  <p>{buddyMasteryInfo(s.masteryActive)?(buddyEvoAdult(s)?buddyMasteryInfo(s.masteryActive).name+" に成長！":"学年マスターの特別な5段階成長"):style?BUDDY_EVO_ROUTES[style].name+" に成長！":buddyEvoAdult(s)?"大人に成長しました！":buddyIsOku(s)?"どんな大人になるかはひみつ。":next?"次の段階まで成長あと "+(next[0]-count)+" 回":"もうすぐ大人！"}</p>
   {gate&&<div className="buddy-evo-event"><b>成長イベント：{BUDDY_EVO_PROMPTS[BUDDY_EVO_GATES.indexOf(gate)][0]}</b><p>好きな行動を選ぼう。完成姿は大人になるまでのお楽しみ！</p>
    <div className="buddy-evo-choice">{buddyEvoOrder(gate,s.evoCycle).map(id=><button key={id} type="button" onClick={()=>choose(id)}>{BUDDY_EVO_PROMPTS[BUDDY_EVO_GATES.indexOf(gate)][1][Object.keys(BUDDY_EVO_ROUTES).indexOf(id)]}</button>)}</div>
   </div>}
@@ -41,11 +41,13 @@ function BuddyEvoSilhouette({src}){
 function ScienceBuddyCollection({s}){
  const found=s.evoBook||[],youth=s.evoYouthBook||[],sports=s.evoSports||[];
  const adultList=[...Object.keys(BUDDY_EVO_ROUTES).map(route=>({species:"deforme",route})),...BUDDY_IDS.filter(id=>id!=="deforme").map(species=>({species,route:"normal"}))];
- const total=adultList.length+20+BUDDY_EVO_SPORTS.length,owned=found.length+youth.length+sports.length;
+ const masterBook=buddyMasteryBook(s),total=adultList.length+20+BUDDY_EVO_SPORTS.length+BUDDY_GRADE_RARES.length,owned=found.length+youth.length+sports.length+masterBook.length;
  const [detail,setDetail]=React.useState("");
  function nextBuddy(){if(window.confirm("今の相棒を図鑑に残し、次の相棒を迎えますか？ 累計満点回数、チケット、衣装、家具、仲間はそのまま残ります。"))buddyDispatch({type:"evo-next"})}
  return <section className="buddy-evo-book" aria-label="相棒のコレクション">
   <h2>相棒コレクション</h2><div className="buddy-evo-total"><b>{owned} / {total} 種類</b><span>あと {total-owned} 種類でコンプリート</span></div>
+  <h3>学年マスター　{masterBook.length} / {BUDDY_GRADE_RARES.length}</h3><p>4分野のA・B全問テスト8区分をすべて満点にすると解放。発見済みの相棒は次の育成で迎えられます。</p>
+  <div className="buddy-evo-gallery" aria-label="学年マスター図鑑">{BUDDY_GRADE_RARES.map(r=>{const have=masterBook.includes(r.id),p=buddyMasteryProgress(asArray(load(S)),r.grade,localStorage.getItem(N)||""),art=buddyEvoAsset(r.art);return <div className={"buddy-evo-card "+(have?"owned":"unknown")} key={r.id} data-grade-mastery={r.id} aria-label={have?r.name:r.grade+"マスター 未発見"}><div className="buddy-evo-image">{have?<img src={art} alt="" loading="lazy"/>:<BuddyEvoSilhouette src={art}/>}</div><b>{have?r.name:"？？？"}</b><small>{r.grade}マスター　{have?"発見済み":p.passed+" / 8 満点"}</small></div>})}</div>
   <h3>大人の姿　{found.length} / {adultList.length}</h3>
   <p>オクポンは10系統に進化。動物などはそれぞれ1種類です。未発見の姿はひみつ。</p>
   <div className="buddy-evo-gallery">{adultList.map(({species,route},i)=>{

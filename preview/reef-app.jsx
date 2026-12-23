@@ -1290,6 +1290,8 @@ function ScienceApp() {
     setName(localStorage.getItem(N) || "");
     setUserGrade(localStorage.getItem(G) || "");
   }, []);
+  // Achievement-only sync from the existing local full-test records. No additional external service.
+  useEffect(()=>{if(profileSaved&&name.trim()&&records.length)buddyDispatch({type:"grade-mastery",records,name:name.trim()});},[records,name,profileSaved]);
   useEffect(() => {
     let active = true;
     const connect = async () => {
@@ -1800,6 +1802,7 @@ function ScienceApp() {
       </Main>
     );
   const latestScienceUpdates = [
+    {iso:"2026-12-23",type:"相棒の新機能",title:"中2理科マスター限定のレア相棒",description:"生物・化学・物理・地学のA・B全問テスト8区分を満点にすると、ひみつのレア相棒を解放。図鑑に残り次の育成で迎えられます。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-23",type:"相棒の改善",title:"進化した姿の背景と秘密の図鑑を改善",description:"成長イラストの背景を透過。進化先は育て方で決まり、運動系の6競技はランダムに発見するまで秘密です。満点記録や購入品は維持します。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-23",type:"相棒の改善",title:"相棒の散歩や住処での動きを改善",description:"相棒が歩いたり、遊びや勉強に向かったりする姿を楽しめます。これまでの満点やチケット、買ったものはそのままです。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-23",type:"使いやすさ",title:"理科ホームと学習記録が新しくなりました",description:"同じテストで前回より何問伸びたかを確認して、相棒と次の復習に進もう。",screen:"records",action:"学習記録を見る"},

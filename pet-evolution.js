@@ -27,18 +27,19 @@ const BUDDY_EVO_PROMPTS=[
  ["大切にしたい自分らしさは？",["自信とスマートさ","熱血と仲間思い","明るさとファッション","マイペースで落ち着いた生活","好奇心と論理的な考え","努力とスポーツ精神","創造力と表現","冒険心と行動力","音楽と感性","ユーモアと笑顔"]]
 ];
 
-const buddyEvoFields=()=>({evoVersion:BUDDY_EVO_VERSION,evoCycle:1,evoBase:0,evoChoices:{},evoYouth:{},evoYouthBook:[],evoBook:[],evoSports:[],evoSport:null});
+const buddyEvoFields=()=>({evoVersion:BUDDY_EVO_VERSION,evoCycle:1,evoBase:0,evoChoices:{},evoYouth:{},evoYouthBook:[],evoBook:[],evoSports:[],evoSport:null,masteryBook:[],masteryActive:null});
 function buddyUpgrade(raw){
  if(!raw)return raw;
  if(raw.evoVersion===BUDDY_EVO_VERSION)return raw.starter==="real"?{...raw,starter:"deforme"}:raw;
  // Keep every awarded identifier, purchase and all existing data. Only reset the active character.
  return {...raw,...buddyEvoFields(),starter:null,previousStarter:raw.starter||null};
 }
+const buddyHasMastery=s=>typeof buddyMasteryInfo==="function"&&!!buddyMasteryInfo(s?.masteryActive);
 const buddyEvoCount=s=>Math.max(0,s.earned.length-(Number.isSafeInteger(s.evoBase)?s.evoBase:0));
 const buddyEvoLevel=s=>Math.max(0,BUDDY_EVO_LEVELS.findLastIndex(l=>l[0]<=buddyEvoCount(s)));
-const buddyEvoPending=s=>buddyIsOku(s)?(BUDDY_EVO_GATES.find(g=>g<=buddyEvoCount(s)&&!BUDDY_EVO_ROUTES[s.evoChoices?.[g]])||null):null;
+const buddyEvoPending=s=>buddyIsOku(s)&&!buddyHasMastery(s)?(BUDDY_EVO_GATES.find(g=>g<=buddyEvoCount(s)&&!BUDDY_EVO_ROUTES[s.evoChoices?.[g]])||null):null;
 function buddyEvoStyle(s){
- if(!buddyIsOku(s))return null;
+ if(!buddyIsOku(s)||buddyHasMastery(s))return null;
  const choices=s.evoChoices||{},history=BUDDY_EVO_GATES.map(g=>choices[g]).filter(id=>Object.hasOwn(BUDDY_EVO_ROUTES,id));
  if(!history.length)return null;
  const counts=Object.fromEntries(Object.keys(BUDDY_EVO_ROUTES).map(id=>[id,history.filter(x=>x===id).length]));
@@ -51,6 +52,8 @@ const buddyEvoPortraitAge=s=>buddyEvoCount(s)>=BUDDY_EVO_ADULT&&!buddyEvoAdult(s
 const buddyEvoAsset=file=>"preview/growth-lab/cutout/"+file;
 function buddyEvoAppearance(s){
  if(!buddyIsOku(s))return null;
+ const rare=buddyHasMastery(s)?buddyMasteryAppearance(s,buddyEvoLevel(s)):null;if(rare)return rare;
+ if(buddyHasMastery(s))return null;
  if(buddyEvoAdult(s)&&BUDDY_EVO_SPORTS.some(([id])=>id===s.evoSport))return buddyEvoAsset("sport-"+s.evoSport+".webp");
  // Evolved identity is independent of costume selection.
  const style=buddyEvoVisibleStyle(s);
@@ -67,7 +70,7 @@ function buddyEvoRandom(s,row){
 function buddyEvoAdvance(s,random=null){
  if(!s.starter)return s;
  let n=s;
- if(buddyIsOku(s)){
+ if(buddyIsOku(s)&&!buddyHasMastery(s)){
   for(let row=0;row<BUDDY_EVO_YOUTH.length;row++){
    if(BUDDY_EVO_YOUTH[row]>buddyEvoCount(n)||Number.isInteger(n.evoYouth?.[row]))continue;
    const all=Array.from({length:4},(_,i)=>row*4+i),book=n.evoYouthBook||[],missing=all.filter(id=>!book.includes(id)),pool=missing.length?missing:all;
@@ -75,7 +78,7 @@ function buddyEvoAdvance(s,random=null){
    n={...n,evoYouth:{...n.evoYouth,[row]:pick},evoYouthBook:[...new Set([...book,pick])]};
   }
  }
- if(buddyEvoAdult(n)){
+ if(buddyEvoAdult(n)&&!buddyHasMastery(n)){
   const species=buddySpecies(n.starter),route=buddyIsOku(n)?buddyEvoStyle(n):"normal",key=species+":"+route;
   if(route&&!(n.evoBook||[]).some(f=>f.key===key))n={...n,evoBook:[...(n.evoBook||[]),{key,species,route,at:buddyEvoCount(n)}]};
   // A sports personality discovers a single hidden event, chosen once per life.
@@ -95,7 +98,7 @@ function buddyEvoReduce(s,a,balance){
  }
  if(a.type==="evo-next"&&buddyEvoAdult(s)){
   s=buddyEvoAdvance(s);
-  return {...s,starter:null,evoCycle:(s.evoCycle||1)+1,evoBase:s.earned.length,evoChoices:{},evoYouth:{},evoSport:null};
+  return {...s,starter:null,evoCycle:(s.evoCycle||1)+1,evoBase:s.earned.length,evoChoices:{},evoYouth:{},evoSport:null,masteryActive:null};
  }
  // Sports are discovered by evolution, never chosen manually.
  if(a.type==="evo-sport")return s;

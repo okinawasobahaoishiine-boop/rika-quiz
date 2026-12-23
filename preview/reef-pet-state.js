@@ -48,6 +48,8 @@ function buddyReduce(s,a,companionWardrobe=false){
   const diary=(next,info)=>({...next,diary:[{info,at:new Date().toISOString()},...s.diary].slice(0,18)});
   if(a.type==="daily-perfect")return buddyDailyCredit(s,a);
   if(["wear","wear-part"].includes(a.type)&&a.target&&a.target!==s.starter)return dressCompanion(s,a);
+  if(a.type==="grade-mastery"){const n=buddyMasterySync(s,a.records,a.name);return n===s?s:diary(n,"学年マスターのレア相棒を図鑑に登録！");}
+  if(a.type==="start-mastery"){const n=buddyMasteryChoose(s,a.id);return n===s?s:diary(buddyEvoAdvance(n),"学年マスターの相棒を迎えました");}
   if(a.type==="start"){
     if(s.starter||!BUDDY_IDS.includes(a.id))return s;
     return diary(buddyEvoAdvance({...s,...(s.companionLooks?.[a.id]||{}),starter:a.id}),"相棒を迎えた（満点回数・チケット引き継ぎ）");

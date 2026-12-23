@@ -213,10 +213,10 @@ function BuddyWardrobeParts({s,id,age,balance}){
 }
 
 function BuddyEvoCutoutPortrait({src}){
- const [ready,setReady]=React.useState(false);
- React.useEffect(()=>setReady(false),[src]);
- return <span className="buddy-dressed-art buddy-evo-art" data-evo-cutout={src} data-ready={ready?"1":"0"} aria-hidden="true" style={{background:"transparent",mixBlendMode:"normal",filter:"none"}}>
-  <img key={src} src={src} alt="" onLoad={()=>setReady(true)} onError={e=>{e.currentTarget.style.visibility="hidden"}} style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:0,background:"transparent",filter:"drop-shadow(0 2px 2px #372e3333)"}}/>
+ const [readySrc,setReadySrc]=React.useState(null),imgRef=React.useRef(null);
+ React.useEffect(()=>{const img=imgRef.current;if(img?.complete&&img.naturalWidth>0)setReadySrc(src)},[src]);
+ return <span className="buddy-dressed-art buddy-evo-art" data-evo-cutout={src} data-ready={readySrc===src?"1":"0"} aria-hidden="true" style={{background:"transparent",mixBlendMode:"normal",filter:"none"}}>
+  <img key={src} ref={imgRef} src={src} alt="" onLoad={()=>setReadySrc(src)} onError={e=>{e.currentTarget.style.visibility="hidden"}} style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:0,background:"transparent",filter:"drop-shadow(0 2px 2px #372e3333)"}}/>
  </span>;
 }
 
@@ -549,14 +549,15 @@ function ScienceBuddyRoom({onDaily}){
     <p>大人になるまでは選んだ相棒を育てます。今までの満点回数・チケット・購入品はそのまま引き継ぎます。</p>
     <div className="buddy-pet-grid" role="group" aria-label="最初の相棒の候補">
       {BUDDY_SELECTABLE.map(o=><button key={o.id} type="button" aria-pressed={pending===o.id} onClick={()=>setPending(o.id)}><BuddyPortrait id={o.id} />{o.name}</button>)}
+      {BUDDY_GRADE_RARES.filter(r=>buddyMasteryBook(s).includes(r.id)).map(r=><button key={"mastery:"+r.id} type="button" aria-pressed={pending==="mastery:"+r.id} data-mastery-option={r.id} onClick={()=>setPending("mastery:"+r.id)}><BuddyEvoCutoutPortrait src={buddyEvoAsset(r.stages[0]||r.art)}/>{r.name}</button>)}
     </div>
-    {pending&&<div className="buddy-confirm"><p><b>{buddyInfo(pending).name}</b>を迎えますか？　大人になると図鑑に残して次の相棒を迎えられます。</p><div>
-      <button type="button" onClick={()=>{buddyDispatch({type:"start",id:pending});setPending(null);react("今日からよろしくね！");}}>この子に決める</button>
+    {pending&&<div className="buddy-confirm"><p><b>{pending.startsWith("mastery:")?buddyMasteryInfo(pending.slice(8))?.name:buddyInfo(pending).name}</b>を迎えますか？　大人になると図鑑に残して次の相棒を迎えられます。</p><div>
+      <button type="button" onClick={()=>{buddyDispatch(pending.startsWith("mastery:")?{type:"start-mastery",id:pending.slice(8)}:{type:"start",id:pending});changeTab("すみか");react("今日からよろしくね！");}}>この子に決める</button>
       <button type="button" onClick={()=>setPending(null)}>まだ選ぶ</button>
     </div></div>}
   </section>;
   return <section className="buddy-room">
-    <header className="buddy-room-header"><div><span className="buddy-eyebrow">{pet.name}・{buddyEvoLabel(s)}</span><h1>相棒のすみか</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
+    <header className="buddy-room-header"><div><span className="buddy-eyebrow">{buddyMasteryInfo(s.masteryActive)?.name||pet.name}・{buddyEvoLabel(s)}</span><h1>相棒のすみか</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
     <div className="buddy-ticketbar"><b>満点チケット　{balance}枚</b><span>一問一答の満点1回で＋1枚</span></div>
     {location.pathname.endsWith("/demo.html")&&<PetSandbox s={s}/>}
     <BuddyRules s={s}/>
