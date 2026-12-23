@@ -493,15 +493,17 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    </div>
  </div>;
 }
-function PetSandbox({s,onChange}){
+function PetSandbox({s,onChange,showMotion=false,onMotion,onArt}){
  const current=s.testSelection||(s.masteryActive?"mastery:"+s.masteryActive:s.starter?"species:"+buddySpecies(s.starter):"");
  const count=buddyEvoCount(s),stage=buddyEvoLevel(s),next=BUDDY_EVO_LEVELS[stage+1];
- const pick=(selection,n)=>{if(!selection)return;buddyDispatch({type:"test-preview",selection,count:n});onChange?.();};
- const direct=(selection)=>{if(!selection)return;pick(selection,selection.startsWith("species:")?0:selection.startsWith("youth:")?undefined:6);};
+ const pick=(selection,n,direct=false)=>{if(!selection)return;buddyDispatch({type:"test-preview",selection,count:n});onChange?.(selection,direct);};
+ const direct=(selection)=>{if(!selection)return;pick(selection,selection.startsWith("species:")?0:selection.startsWith("youth:")?undefined:6,true);};
  const isYouth=current.startsWith("youth:");
  return <section className="buddy-evo-progress" aria-label="テスト専用の自由育成" data-free-inspection="1" style={{marginTop:10,padding:12}}>
   <div className="buddy-evo-heading"><b>テスト専用：自由育成</b><span>チケット 無制限</span></div>
-  <p>本番とは別保存。問題を解かずに、好きなキャラ・進化先・年齢をすぐ確認できます。</p>
+  <p>本番とは別保存。基本モデルの動作と、各進化イラストの見た目を確認できます。</p>
+  {s.starter&&<div className="buddy-room-care" role="group" aria-label="確認モード"><button type="button" aria-pressed={showMotion} onClick={onMotion}>以前の動作モデルを見る</button><button type="button" aria-pressed={!showMotion} onClick={onArt}>進化イラストを見る</button></div>}
+  <p style={{fontSize:12,marginTop:4}}>動作モデル：6種類・散歩・休憩・勉強・喜ぶ。進化イラスト：専用アニメーションは未制作。</p>
   <label style={{display:"grid",gap:4,marginBottom:8,fontWeight:700}}>キャラクター・進化先
    <select aria-label="確認したいキャラクター" value={current} onChange={e=>direct(e.target.value)} style={{width:"100%",padding:10,border:"1px solid #b4cbd0",borderRadius:10,background:"white",fontSize:15}}>
     <option value="">選択してください</option>
@@ -525,6 +527,7 @@ function ScienceBuddyRoom({onDaily}){
   const s=useBuddyState(),id=s.starter,pet=buddyInfo(id),age=buddyShownAge(s),realAge=buddyAge(s),balance=buddyBalance(s);
   const [guest,invite]=useState(null);
   const [tab,setTab]=useState("すみか"),[pending,setPending]=useState(null);
+  const [showMotion,setShowMotion]=useState(()=>BUDDY_TEST_MODE&&(!buddyEvoAppearance(s)||(s.testSelection||"").startsWith("species:")));
 
   const [status,setStatus]=useState({n:0,line:"来てくれてうれしい！"});
   const [beachTask,setBeachTask]=useState(null),[behavior,setBehavior]=useState(null),[hasStudy,setHasStudy]=useState(false);
@@ -559,9 +562,12 @@ function ScienceBuddyRoom({onDaily}){
     },task.kind==="study"?6500:4350);
   };
   const announce=()=>id&&react(buddySay(id,"tap","room-tap"));
+  const showScene=motion=>{setShowMotion(motion);changeTab("すみか");setTimeout(()=>beachScene.current?.scrollIntoView({block:"center",behavior:"smooth"}),500);};
+  const testChange=(selection,direct)=>{if(direct)setShowMotion(selection.startsWith("species:"));changeTab("すみか");};
+  const testControls=<PetSandbox s={s} onChange={testChange} showMotion={showMotion} onMotion={()=>showScene(true)} onArt={()=>showScene(false)}/>;
   if(!id) return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">最初の相棒</span><h1>どの子を迎える？</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
-    {BUDDY_TEST_MODE&&<PetSandbox s={s} onChange={()=>changeTab("すみか")}/>}
+    {BUDDY_TEST_MODE&&testControls}
     <p>大人になるまでは選んだ相棒を育てます。今までの満点回数・チケット・購入品はそのまま引き継ぎます。</p>
     <div className="buddy-pet-grid" role="group" aria-label="最初の相棒の候補">
       {BUDDY_SELECTABLE.map(o=><button key={o.id} type="button" aria-pressed={pending===o.id} onClick={()=>setPending(o.id)}><BuddyPortrait id={o.id} />{o.name}</button>)}
@@ -575,14 +581,14 @@ function ScienceBuddyRoom({onDaily}){
   return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">{buddyMasteryInfo(s.masteryActive)?.name||pet.name}・{buddyEvoLabel(s)}</span><h1>相棒のすみか</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
     <div className="buddy-ticketbar"><b>満点チケット　{BUDDY_TEST_MODE?"無制限":balance+"枚"}</b><span>{BUDDY_TEST_MODE?"確認用・購入自由":"一問一答の満点1回で＋1枚"}</span></div>
-    {BUDDY_TEST_MODE&&<PetSandbox s={s} onChange={()=>changeTab("すみか")}/>}
+    {BUDDY_TEST_MODE&&testControls}
     <BuddyRules s={s}/>
     <div className="buddy-room-tabs" role="group" aria-label="相棒のメニュー">
       {["すみか","着せ替え","家具","仲間","図鑑","日記","通知"].map(t=><button key={t} aria-pressed={tab===t} type="button" onClick={()=>changeTab(t)}>{t}</button>)}
     </div>
     {tab==="すみか"&&<>
       <ScienceBuddyEvolutionProgress s={s} onChanged={react}/>
-      <DotPetRoomScene s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction}><div className="buddy-room-scene" ref={beachScene}>
+      <DotPetRoomScene s={s} id={id} forceMotionPreview={BUDDY_TEST_MODE&&showMotion} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction}><div className="buddy-room-scene" ref={beachScene}>
         <img className="buddy-room-bg" src="pet-habitat.jpg?v=20261222-guide" alt="" width="650" height="433" />
         {s.prop&&<button type="button" className={"buddy-beach-prop prop-"+s.prop+(behavior===s.prop?" is-playing":"")} aria-label={BUDDY_PROPS.find(o=>o[0]===s.prop)[1]+"で遊ぶ"} onClick={()=>beachAction(s.prop)}><BuddyFurnitureArt id={s.prop}/></button>}
         {behavior==="study"&&<div className="buddy-beach-book"><BuddyStudyTools/></div>}
