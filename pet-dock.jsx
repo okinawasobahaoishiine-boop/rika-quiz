@@ -430,6 +430,7 @@ function ScienceBuddyRoom({onDaily}){
   if(!id) return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">最初の相棒</span><h1>どの子を迎える？</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
     <p>大人になるまでは選んだ相棒を育てます。今までの満点回数・チケット・購入品はそのまま引き継ぎます。</p>
+    <BuddyHowTo/>
     <div className="buddy-pet-grid" role="group" aria-label="最初の相棒の候補">
       {BUDDY_SELECTABLE.map(o=><button key={o.id} type="button" aria-pressed={pending===o.id} onClick={()=>setPending(o.id)}><BuddyPortrait id={o.id} />{o.name}</button>)}
       {BUDDY_GRADE_RARES.filter(r=>buddyMasteryBook(s).includes(r.id)).map(r=><button key={"mastery:"+r.id} type="button" aria-pressed={pending==="mastery:"+r.id} data-mastery-option={r.id} onClick={()=>setPending("mastery:"+r.id)}><BuddyEvoCutoutPortrait src={buddyEvoAsset(r.stages[0]||r.art)}/>{r.name}</button>)}
@@ -445,16 +446,17 @@ function ScienceBuddyRoom({onDaily}){
     <div className="buddy-room-tabs" role="group" aria-label="相棒のメニュー">
       {["すみか","着せ替え","家具","仲間","図鑑","日記","通知"].map(t=><button key={t} aria-pressed={tab===t} type="button" onClick={()=>changeTab(t)}>{t}</button>)}
     </div>
+    <BuddyHowTo/>
     {tab==="すみか"&&<>
       <ScienceBuddyEvolutionProgress s={s} onChanged={react}/>
-      <DotPetRoomScene s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction}><div className="buddy-room-scene" ref={beachScene}>
+      <VerifiedPetRoomScene s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction}><DotPetRoomScene s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction}><div className="buddy-room-scene" ref={beachScene}>
         <img className="buddy-room-bg" src="pet-habitat.jpg?v=20261222-guide" alt="" width="650" height="433" />
         {s.prop&&<button type="button" className={"buddy-beach-prop prop-"+s.prop+(behavior===s.prop?" is-playing":"")} aria-label={BUDDY_PROPS.find(o=>o[0]===s.prop)[1]+"で遊ぶ"} onClick={()=>beachAction(s.prop)}><BuddyFurnitureArt id={s.prop}/></button>}
         {behavior==="study"&&<div className="buddy-beach-book"><BuddyStudyTools/></div>}
         
         {[...new Set(s.friends.map(buddySpecies))].filter(f=>f!==id).slice(0,2).map((f,i)=><BuddyBeachActor id={f} outfit="basic" age={0} lane={i+1} key={f}/>)}
         <BuddyBeachActor id={id} appearance={buddyEvoAppearance(s)} outfit={s.outfit} parts={s.partsMode?(s.partWear||{}):null} age={age} task={beachTask} onArrive={arrived} onPat={()=>react(buddyActionSay(id,"pat","なでてくれてありがとう！"),"pat")} reaction={status.n} action={status.action}/>
-      </div></DotPetRoomScene>
+      </div></DotPetRoomScene></VerifiedPetRoomScene>
       <p role="status" className="buddy-room-message"><b>{pet.name}</b>「{status.override||beachTask?status.line:starterLine||status.line}」</p>
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
