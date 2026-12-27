@@ -159,6 +159,7 @@ function TestQuotaNotice({ quota }) {
 }
 
 function OneAnswerCatalog({
+  onBuzz,
   grade,
   setGrade,
   field,
@@ -201,6 +202,7 @@ function OneAnswerCatalog({
   }, [selectedGrade, field, level, solveMode]);
   return (
     <div className="unit-picker" ref={pickerRef}>
+      <Btn className="buzz-entry-link" onClick={onBuzz}>早押し一問一答で練習</Btn>
       <section>
         <h3>1. 学年を選ぶ</h3>
         <div className="grade-tabs" role="group" aria-label="学年">
@@ -341,6 +343,7 @@ function Notices({ grade }) {
   );
 }
 function Catalog({
+  onBuzz,
   onWritten,
   quizType,
   setQuizType,
@@ -413,6 +416,7 @@ function Catalog({
       {quizType === "一問一答" ? (
         <OneAnswerCatalog
           {...{
+            onBuzz,
             grade,
             setGrade,
             field,
@@ -1119,7 +1123,7 @@ const SCIENCE_LESSON_TOPICS = {
 };
 const SCIENCE_ATTEMPT_SCREENS = new Set(["ready","quiz","result"]);
 const SCIENCE_SCREEN_SET = new Set([
-  "home","questions","profile","soon","records","explanations","explanation-updates","buddy-room","written-training",
+  "home","questions","profile","soon","records","explanations","explanation-updates","buddy-room","written-training","buzz-training",
   ...Object.keys(SCIENCE_LESSON_TOPICS),
 ]);
 const validScienceScreen = screen => SCIENCE_SCREEN_SET.has(screen) || SCIENCE_ATTEMPT_SCREENS.has(screen);
@@ -1916,6 +1920,7 @@ function ScienceApp() {
       </Main>
     );
   if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom onDaily={startDaily} /></C></Main>;
+  if (scr === "buzz-training") return <Main><C><BuzzTraining initialGrade={grade} initialField={field} initialLevel={level} onExit={()=>setScr("questions")} /></C></Main>;
   if (scr === "written-training") return <Main><C><WrittenTraining name={name} userGrade={userGrade} cloudUser={cloudUser} onHome={home} /></C></Main>;
   if (scr === "home" || scr === "questions")
     return (
@@ -1954,6 +1959,7 @@ function ScienceApp() {
             </div>
           </div>
           {scr === "questions" && <Catalog
+            onBuzz={()=>setScr("buzz-training")}
             onWritten={()=>setScr("written-training")}
             quizType={quizType}
             setQuizType={setQuizType}
