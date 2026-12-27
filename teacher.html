@@ -99,7 +99,8 @@
       .history-list li { grid-template-columns:1fr auto; gap:5px 12px; }
       .history-list li small { grid-column:1/-1; grid-row:2; }
     }
-  </style>
+   .analysis-panel{margin:16px 0;padding:16px;overflow:auto}.analysis-panel table{min-width:720px}.analysis-panel small{color:var(--muted)}.analysis-tags{display:flex;flex-wrap:wrap;gap:8px}.analysis-tags b{background:#eaf3f5;padding:5px 10px;border-radius:8px}.analysis-panel td{white-space:nowrap}.weak{color:#a32323;font-weight:bold}.small{color:#945e0b}.unseen,.unknown,.partial{color:#65747b}.assessed{color:#177054}
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -141,7 +142,13 @@
 
       <section id="loadMessage" class="status hidden" aria-live="polite"></section>
 
-      <section class="content-grid">
+      <section class="panel analysis-panel" aria-label="学習分析">
+<h3>学習分析（理科）</h3><div class="analysis-tags"><label>表示 <select id="analysisView"><option value="school">塾全体</option><option value="grade">学年全体</option><option value="individual">生徒個別</option></select></label>
+<label>学年 <select id="analysisGrade"><option>中1</option><option>中2</option><option>中3</option></select></label>
+<label id="analysisPersonLabel" class="hidden">生徒 <select id="analysisPerson"></select></label></div>
+<p><small>直近5回の一問一答テスト（復習・練習除外）の問題数で加重した正答率。弱点は直近の全問相当テスト70%未満を目安。出題全体は現行の問題数との一致で判断するため正式な成績ではありません。未学習は取得済み履歴の範囲内、学年の対象は在籍学年と同じ単元。出題学年を別に表示します。数学・記述の自己評価は未連携のため分析対象外。</small></p>
+<div id="analyticsStatus"></div><section><h4>先生用の学習アラート</h4><small>初期目安：7日で2日未満または20問未満／4日以上または80問以上。成績変化は同一A/B、前7日と直近7日の最新全問相当（各20問以上）のみ比較。+15pt以上は急伸、学習量ありで0pt以下・100%未満は伸び悩み。欠測は判定しません。アプリ外学習や人格の判定ではありません。</small><div id="teacherAlerts"></div></section><div id="analyticsTable"></div><section><h4>先生用・学年別ランキング</h4><label>対象単元 <select id="rankUnit"></select></label><p><small>上で選択した在籍学年のみ。正答率・伸びは選択した同一A/Bの最新全問相当（20問以上、7日／前7日）、解答数・学習日は7日、習得は在籍学年8枠中の直近全問相当満点数。欠測時は集計しません。同点は同順位。速度は参考値：同一単元A/Bの単独・全問数一致・満点テスト7日間の最短秒数。現行クラウド記録では完走・同一問題版を厳密に確認できないため正式順位ではありません。教師のみ閲覧。</small></p><div id="ranks"></div></section></section>
+<section class="content-grid">
         <article class="panel">
           <div class="panel-head"><h3>分野別の正答率</h3><span class="legend">解答した問題のみ</span></div>
           <div id="fieldStats" class="panel-body"></div>
@@ -164,12 +171,13 @@
     <div id="detailBody" class="dialog-body"></div>
   </dialog>
 
+  <script src="teacher-analytics.js"></script>
   <script>
     const SUPABASE_URL = "https://kjlmgrnrhzfwcpuytxdm.supabase.co";
     const SUPABASE_KEY = "sb_publishable_8vQ2_xzJyaIP96JedzK06w_HRBV6Es1";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     const fields = ["生物", "化学", "物理", "地学"];
-    const state = { profiles: [], records: [], session: null, loading: false };
+    const state = { profiles: [], records: [], session: null, loading: false, authorized:false, generation:0, complete:false, analysisAvailable:false };
     const $ = id => document.getElementById(id);
     const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", "\"":"&quot;" })[char]);
     const day = value => value ? new Intl.DateTimeFormat("ja-JP", { year:"numeric", month:"numeric", day:"numeric" }).format(new Date(value)) : "-";
@@ -201,7 +209,50 @@
       }).join("");
       $("fieldStats").innerHTML = html;
     }
+    const A=TeacherAnalytics;
+    const statusLabels={weak:"苦手",assessed:"評価済",unseen:"未学習（取得範囲内）",small:"母数不足",unknown:"データ不明",partial:"取得上限・未確定"};
+    const rateText=n=>n===null?"—":Math.round(n)+"%";
+    function renderAlerts(group){
+      const result=group.flatMap(p=>A.alerts(p,state.records,{complete:state.complete}).out.map(x=>({...x,p})));
+      const kinds=["学習記録少","学習量あり・伸び悩み","学習継続","正答率急伸"];
+      $("teacherAlerts").innerHTML=kinds.map(kind=>{const r=result.filter(x=>x.kind===kind),n=new Set(r.map(x=>x.p.id)).size;return '<details><summary>'+kind+'：'+n+'人</summary>'+(!r.length?'<p>該当なし／評価材料不足の場合を含む</p>':r.map(x=>'<p><b>'+escapeHtml(x.p.display_name)+'</b>：'+escapeHtml(x.reason)+'　<button class="btn" data-alert-id="'+escapeHtml(x.p.id)+'">個別</button></p>').join(""))+'</details>'}).join("");
+      $("teacherAlerts").querySelectorAll("[data-alert-id]").forEach(b=>b.onclick=()=>openStudent(b.dataset.alertId));
+    }
+    function renderRanks(grade,personId){
+      const select=$("rankUnit"),former=select.value,units=A.unitList.filter(u=>u.startsWith(grade));select.innerHTML=units.map(u=>'<option>'+u+'</option>').join("");if(units.includes(former))select.value=former;
+      const result=A.rankings(state.profiles,state.records,grade,select.value,{complete:state.complete}),labels={accuracy:"正答率",questions:"解答数",growth:"伸び",days:"学習日数",mastery:"習得単元数",speed:"満点速度（参考）"};
+      $("ranks").innerHTML=Object.keys(labels).map(k=>{const list=result[k]||[],shown=personId?list.filter(r=>r.id===personId):list;return '<details><summary>'+labels[k]+'（評価対象 '+list.length+'人）</summary><ul>'+ (shown.length?shown.map(r=>'<li>'+r.rank+'位 '+escapeHtml(r.name||"生徒")+'：'+Math.round(r.value*10)/10+({accuracy:"%",questions:"問",growth:"pt",days:"日",mastery:"枠",speed:"秒"}[k])+' / 対象'+r.eligible+'人・在籍'+r.cohort+'人</li>').join(""):'<li>未評価</li>')+'</ul></details>'}).join("");
+    }
+    function renderAnalysis(){
+      if(!state.authorized)return;
+      if(!state.analysisAvailable){$("analyticsStatus").textContent="単元別データ未連携・取得不可。既存の総合学習表示のみ利用できます。";$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();return;}
+      const view=$("analysisView").value,grade=$("analysisGrade").value,person=$("analysisPerson"),studentMode=view==="individual";
+      $("analysisPersonLabel").classList.toggle("hidden",!studentMode);
+      const group=view==="school"?state.profiles:state.profiles.filter(p=>p.school_grade===grade);
+      if(studentMode){const old=person.value;person.innerHTML=group.map(p=>'<option value="'+escapeHtml(p.id)+'">'+escapeHtml(p.display_name)+'</option>').join("");if(group.some(p=>p.id===old))person.value=old}
+      const opts={complete:state.complete};let rows,head;
+      if(studentMode){
+        const p=group.find(p=>p.id===person.value);
+        if(!p){$("teacherAlerts").replaceChildren();$("analyticsTable").textContent="生徒なし";$("analyticsStatus").textContent="";return}
+        renderAlerts([p]);renderRanks(grade,p.id);
+        const stats=A.unitList.filter(u=>u.startsWith(grade)).map(u=>A.evaluate(p,state.records,u,opts)),f=A.frequency(p,state.records),rec=A.recommend(stats);
+        $("analyticsStatus").innerHTML='<div class="analysis-tags"><b>7日：'+f.week+'日</b><b>30日：'+f.month+'日</b><b>次：'+escapeHtml(rec.unit)+'</b></div><p>'+escapeHtml(rec.reason)+'</p>';
+        head='<th>単元</th><th>区分</th><th>直近5回</th><th>解答数</th><th>全問相当</th><th>学習量</th>';
+        rows=stats.map(x=>'<tr><td>'+x.unit+'</td><td class="'+x.status+'">'+statusLabels[x.status]+'</td><td>'+rateText(x.rate)+'</td><td>'+x.n+'</td><td>'+rateText(x.latestFull)+'</td><td>'+x.allQuestions+'</td></tr>');
+      }else{
+        renderAlerts(group);renderRanks(grade,null);
+        const units=A.unitList.filter(u=>view==="school"||u.startsWith(grade));
+        const stats=units.map(u=>A.aggregate(group,state.records,u,opts));
+        const priority=stats.filter(x=>x.assessed&&x.weak>0).sort((a,b)=>b.weakRate-a.weakRate||b.weak-a.weak).slice(0,3);
+        $("analyticsStatus").textContent=priority.length?"授業優先候補（評価済みの母数を確認）："+priority.map(x=>x.unit+" 苦手 "+x.weak+"/"+x.assessed+"人").join("、"):"苦手が確認できていないか、評価データ不足です。";
+        head='<th>出題学年・単元</th><th>在籍生徒</th><th>正答率</th><th>問題数</th><th>苦手/評価済</th><th>未学習</th><th>母数不足</th><th>不明</th><th>学習量</th>';
+        rows=stats.map(x=>'<tr><td>'+x.unit+'</td><td>'+x.students+'</td><td>'+rateText(x.rate)+'</td><td>'+x.n+'</td><td>'+x.weak+'/'+x.assessed+'人 ('+rateText(x.weakRate)+')</td><td>'+x.unseen+'</td><td>'+x.small+'</td><td>'+x.unknown+'</td><td>'+x.allQuestions+'</td></tr>');
+      }
+      $("analyticsTable").innerHTML='<div class="table-wrap"><table><thead><tr>'+head+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>';
+    }
     function renderDashboard() {
+      if(!state.authorized)return;
+      renderAnalysis();
       const profiles = visibleProfiles();
       const ids = new Set(profiles.map(profile => profile.id));
       const records = state.records.filter(record => ids.has(record.student_id));
@@ -218,6 +269,7 @@
       document.querySelectorAll("[data-student-id]").forEach(row => row.addEventListener("click", () => openStudent(row.dataset.studentId)));
     }
     function openStudent(studentId) {
+      if(!state.authorized)return;
       const profile = state.profiles.find(item => item.id === studentId);
       if (!profile) return;
       const stat = studentStat(studentId);
@@ -231,43 +283,61 @@
       $("detailName").textContent = profile.display_name || "名前なし";
       $("detailMeta").textContent = `${profile.school_grade} / ${profile.student_code || ""}`;
       $("detailBody").innerHTML = `<section class="detail-stats"><div class="detail-stat">最終学習日<b>${day(stat.last)}</b></div><div class="detail-stat">学習記録<b>${stat.list.length}回</b></div><div class="detail-stat">解答数<b>${stat.total}問</b></div><div class="detail-stat">正答率<b class="${scoreClass(stat.accuracy)}">${stat.total ? stat.accuracy + "%" : "-"}</b></div></section><section><h4>分野別の正答率</h4>${fieldHtml}</section><section><h4>最近の学習記録</h4><ul class="history-list">${recent.length ? recent.map(record => `<li><small>${day(record.completed_at)} / ${escapeHtml(recordType(record.activity_type))} / ${escapeHtml(record.quiz_mode === "practice" ? "練習モード" : "テストモード")}</small><span>${escapeHtml(record.unit || "学習記録")}</span><span class="history-score ${scoreClass(pct(record.correct_count,record.total_count))}">${record.correct_count}/${record.total_count}</span></li>`).join("") : "<li>まだ学習記録はありません。</li>"}</ul></section>`;
+      const button=document.createElement("button");button.className="btn";button.textContent="この生徒の単元別分析・次の学習";button.onclick=()=>{$("studentDialog").close();$("analysisView").value="individual";$("analysisGrade").value=profile.school_grade;renderAnalysis();$("analysisPerson").value=profile.id;renderAnalysis();$("analyticsTable").scrollIntoView({behavior:"smooth"})};$("detailBody").prepend(button);
       $("studentDialog").showModal();
     }
     function message(text, error = false) { const node = $("loadMessage"); node.textContent = text; node.classList.remove("hidden"); node.classList.toggle("error", error); }
+    async function paged(query,generation){
+      const all=[];const pageSize=400;
+      for(let i=0;i<125;i++){if(generation!==state.generation||!state.authorized||!state.session)throw Error("認証状態が変わりました");const {data,error}=await query(i*pageSize,(i+1)*pageSize-1);if(error)throw error;if(!Array.isArray(data))throw Error("取得形式が不正です");all.push(...data);if(data.length<pageSize)return {rows:all,complete:true}}
+      return {rows:all,complete:false};
+    }
     async function loadData() {
-      if (state.loading) return;
-      state.loading = true;
-      message("学習記録を読み込んでいます。");
-      $("refresh").disabled = true;
+      if (state.loading||!state.authorized||!state.session) return;
+      const generation=state.generation;
+      state.loading = true; message("学習記録を読み込んでいます。"); $("refresh").disabled = true;
       try {
-        const [{ data: profiles, error: profileError }, { data: records, error: recordError }] = await Promise.all([
-          db.from("student_profiles").select("id, student_code, display_name, school_grade, created_at, updated_at").order("display_name"),
-          db.from("learning_records").select("id, student_id, completed_at, activity_type, quiz_mode, grade, field, unit, total_count, correct_count, elapsed_seconds, is_retry").order("completed_at", { ascending:false }).limit(5000)
+        const {data:permitted,error:permissionError}=await db.rpc("is_science_teacher");
+        if(generation!==state.generation)return;
+        if(permissionError||permitted!==true){await showForSession(null);await db.auth.signOut();return;}
+        let analysisAvailable=true;
+        const recordQuery=columns=>paged((a,b)=>db.from("learning_records").select(columns).order("completed_at",{ascending:false}).order("id",{ascending:false}).range(a,b),generation);
+        const recordsPromise=recordQuery("id, client_record_id, student_id, completed_at, activity_type, quiz_mode, grade, field, unit, total_count, correct_count, elapsed_seconds, is_retry, unit_scores").catch(async error=>{
+          if(generation!==state.generation||!state.authorized)throw error;
+          if(!["42703","PGRST204","42501"].includes(String(error?.code))||!/(?:unit_scores|client_record_id)/i.test(String(error?.message||"")))throw error;
+          analysisAvailable=false;
+          return recordQuery("id, student_id, completed_at, activity_type, quiz_mode, grade, field, unit, total_count, correct_count, elapsed_seconds, is_retry");
+        });
+        const [profiles,records]=await Promise.all([
+           paged((a,b)=>db.from("student_profiles").select("id, student_code, display_name, school_grade, created_at, updated_at").order("id").range(a,b),generation),
+           recordsPromise
         ]);
-        if (profileError || recordError) { message("読み込みに失敗しました。時間をおいて更新してください。", true); return; }
-        state.profiles = profiles || [];
-        state.records = records || [];
-        $("updatedAt").textContent = `最終更新 ${new Intl.DateTimeFormat("ja-JP", { hour:"2-digit", minute:"2-digit" }).format(new Date())}`;
-        message(state.profiles.length ? "" : "まだ学習記録がありません。生徒が問題を解くとここに表示されます。");
-        if (state.profiles.length) $("loadMessage").classList.add("hidden");
+        if(generation!==state.generation||!state.authorized)return;
+        state.profiles=profiles.rows;state.records=records.rows;state.complete=profiles.complete&&records.complete;state.analysisAvailable=analysisAvailable;
+        $("updatedAt").textContent="最終更新 "+new Intl.DateTimeFormat("ja-JP",{hour:"2-digit",minute:"2-digit"}).format(new Date());
+        message(state.complete?"":"取得上限に達したため未学習・苦手は確定しません。");
+        if(state.complete&&state.profiles.length)$("loadMessage").classList.add("hidden");
         renderDashboard();
-      } catch (_error) {
-        message("読み込みに失敗しました。時間をおいて更新してください。", true);
-      } finally {
-        state.loading = false;
-        $("refresh").disabled = false;
-      }
+      } catch (error) {if(generation===state.generation){
+        if(["401","403","42501","PGRST301","PGRST302","PGRST303"].includes(String(error?.code))||[401,403].includes(error?.status)){await showForSession(null);await db.auth.signOut();$("loginMessage").textContent="閲覧権限を確認できません。先生のアカウントで再ログインしてください。";return;}
+        state.complete=false;renderDashboard();message("読み込みに失敗しました。表示中のデータは最新ではありません。保存データは変更していません。",true);
+      }}
+      finally {if(generation===state.generation){state.loading=false;$("refresh").disabled=false;}}
     }
     async function showForSession(session) {
-      state.session = session;
-      if (!session) { $("account").classList.add("hidden"); $("dashboardView").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
+      const generation=++state.generation;state.session=session;state.authorized=false;state.loading=false;state.complete=false;state.analysisAvailable=false;
+      state.profiles=[];state.records=[];$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();$("analyticsStatus").textContent="";$("studentRows").replaceChildren();$("fieldStats").replaceChildren();$("detailBody").replaceChildren();$("detailName").textContent="";$("detailMeta").textContent="";$("analysisPerson").replaceChildren();if($("studentDialog").open)$("studentDialog").close();
+      $("dashboardView").classList.add("hidden");$("account").classList.add("hidden");$("accountName").textContent="";$("loginView").classList.remove("hidden");for(const id of ["studentCount","recordCount","accuracy","todayCount","shownCount","updatedAt"])$(id).textContent="—";$("loadMessage").textContent="";
+      if (!session) { $("refresh").disabled=false;$("account").classList.add("hidden"); $("dashboardView").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
       const { data: permitted, error } = await db.rpc("is_science_teacher");
-      if (error || !permitted) {
+      if(generation!==state.generation)return;
+      if (error || permitted!==true) {
         await db.auth.signOut();
         $("loginMessage").textContent = "このアカウントは先生用として登録されていません。管理者に登録を依頼してください。";
         $("loginMessage").classList.add("error");
         return;
       }
+      state.authorized=true;
       $("accountName").textContent = session.user.email || "先生アカウント";
       $("account").classList.remove("hidden"); $("loginView").classList.add("hidden"); $("dashboardView").classList.remove("hidden");
       await loadData();
@@ -281,7 +351,8 @@
       if (error) { $("loginMessage").textContent = "メールアドレスまたはパスワードを確認してください。"; $("loginMessage").classList.add("error"); return; }
       await showForSession(data.session);
     });
-    $("signOut").addEventListener("click", () => db.auth.signOut());
+    for(const id of ["analysisView","analysisGrade","analysisPerson","rankUnit"])$(id).addEventListener("change",renderAnalysis);
+    $("signOut").addEventListener("click", async()=>{await showForSession(null);await db.auth.signOut();});
     $("refresh").addEventListener("click", loadData);
     $("gradeFilter").addEventListener("change", renderDashboard);
     $("search").addEventListener("input", renderDashboard);
