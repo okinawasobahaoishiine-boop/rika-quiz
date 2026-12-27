@@ -872,11 +872,12 @@ function LinkBtn({ children, href, className = "" }) {
 }
 function HomeLinks({ home }) {
   return (
-    <div className="home-links grid grid-cols-3 gap-2">
+    <nav className="home-links grid gap-2" aria-label="ホームリンク">
       <LinkBtn href={okuponHomeUrl}>オクポンホーム</LinkBtn>
       <Btn onClick={home}>理科ホーム</Btn>
       <LinkBtn href={mathHomeUrl}>数学ホーム</LinkBtn>
-    </div>
+      <LinkBtn href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site" className="game-link">オクポンツクール</LinkBtn>
+    </nav>
   );
 }
 
