@@ -99,6 +99,10 @@
       .history-list li { grid-template-columns:1fr auto; gap:5px 12px; }
       .history-list li small { grid-column:1/-1; grid-row:2; }
     }
+    .roster-panel{margin:0 0 16px}.roster-panel table{min-width:820px}.roster-panel th,.roster-panel td{white-space:normal}
+    .roster-panel .moment{font-variant-numeric:tabular-nums;font-size:13px;line-height:1.45}.roster-panel .muted{color:var(--muted);font-size:11px}
+    .roster-note{margin:0;padding:10px 16px;color:var(--muted);font-size:12px;line-height:1.6;background:#f7f9fa}
+    @media(max-width:700px){.roster-panel .table-wrap{overflow:visible}.roster-panel table,.roster-panel tbody{display:block;min-width:0;width:100%}.roster-panel thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.roster-panel tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}.roster-panel td{display:block;min-width:0;border:0;padding:0;font-size:13px;overflow-wrap:anywhere}.roster-panel td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:700}.roster-panel .roster-identity,.roster-panel .roster-action,.roster-panel .roster-empty{grid-column:1/-1}.roster-panel .roster-identity{display:flex;align-items:center;gap:9px}.roster-panel .roster-identity .student-name{font-size:16px}.roster-panel .roster-identity .code{margin-left:auto}.roster-panel td:nth-child(5){grid-column:1/-1}}
    .analysis-panel{margin:16px 0;padding:16px;overflow:auto}.analysis-panel table{min-width:720px}.analysis-panel small{color:var(--muted)}.analysis-tags{display:flex;flex-wrap:wrap;gap:8px}.analysis-tags b{background:#eaf3f5;padding:5px 10px;border-radius:8px}.analysis-panel td{white-space:nowrap}.weak{color:#a32323;font-weight:bold}.small{color:#945e0b}.unseen,.unknown,.partial{color:#65747b}.assessed{color:#177054}
 </style>
 </head>
@@ -128,10 +132,10 @@
       </section>
 
       <section class="summary-grid" aria-label="クラスの概要">
-        <article class="stat"><div class="stat-label">学習した生徒</div><div id="studentCount" class="stat-value">-</div><div class="stat-sub">登録プロフィール数</div></article>
+        <article class="stat"><div class="stat-label">登録生徒</div><div id="studentCount" class="stat-value">-</div><div class="stat-sub">登録プロフィール数</div></article>
         <article class="stat"><div class="stat-label">学習記録</div><div id="recordCount" class="stat-value">-</div><div class="stat-sub">表示中の条件で集計</div></article>
         <article class="stat"><div class="stat-label">全体の正答率</div><div id="accuracy" class="stat-value">-</div><div class="stat-sub">解き直しを含む記録</div></article>
-        <article class="stat"><div class="stat-label">今日学習した生徒</div><div id="todayCount" class="stat-value">-</div><div class="stat-sub">端末の時刻を基準に集計</div></article>
+        <article class="stat"><div class="stat-label">今日学習した生徒</div><div id="todayCount" class="stat-value">-</div><div class="stat-sub">日本時間で集計</div></article>
       </section>
 
       <section class="panel controls" aria-label="表示条件">
@@ -142,6 +146,11 @@
 
       <section id="loadMessage" class="status hidden" aria-live="polite"></section>
 
+      <section class="panel roster-panel" aria-label="全生徒の最終行動">
+        <div class="panel-head"><h3>生徒一覧・最終行動</h3><span id="shownCount" class="legend"></span></div>
+        <p id="rosterNote" class="roster-note">※テスト版・調整中　登録済み全生徒を学年・名前順で表示します。</p>
+        <div class="table-wrap"><table><thead><tr><th>生徒・学年</th><th>最終ログイン／アクセス</th><th>最終問題</th><th>最終ゲーム</th><th>最後の行動</th><th>記録</th><th>正答率</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+      </section>
       <section class="panel analysis-panel" aria-label="学習分析">
 <h3>学習分析（理科）</h3><p class="legend"><b>※テスト版・調整中</b>　新しい分析・アラート・ランキングの指標は確認・調整中です。</p><div class="analysis-tags"><label>表示 <select id="analysisView"><option value="school">塾全体</option><option value="grade">学年全体</option><option value="individual">生徒個別</option></select></label>
 <label>学年 <select id="analysisGrade"><option>中1</option><option>中2</option><option>中3</option></select></label>
@@ -153,15 +162,7 @@
           <div class="panel-head"><h3>分野別の正答率</h3><span class="legend">解答した問題のみ</span></div>
           <div id="fieldStats" class="panel-body"></div>
         </article>
-        <article class="panel">
-          <div class="panel-head"><h3>生徒別の学習状況</h3><span id="shownCount" class="legend"></span></div>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>生徒</th><th>学年</th><th>最終学習日</th><th>記録</th><th>解答数</th><th>正答率</th></tr></thead>
-              <tbody id="studentRows"></tbody>
-            </table>
-          </div>
-        </article>
+
       </section>
     </div>
   </main>
@@ -177,10 +178,28 @@
     const SUPABASE_KEY = "sb_publishable_8vQ2_xzJyaIP96JedzK06w_HRBV6Es1";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     const fields = ["生物", "化学", "物理", "地学"];
-    const state = { profiles: [], records: [], session: null, loading: false, authorized:false, generation:0, complete:false, analysisAvailable:false };
+    const state = { profiles: [], records: [], session: null, loading: false, authorized:false, generation:0, complete:false, analysisAvailable:false, activityAvailable:false, activities:new Map() };
     const $ = id => document.getElementById(id);
     const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", "\"":"&quot;" })[char]);
-    const day = value => value ? new Intl.DateTimeFormat("ja-JP", { year:"numeric", month:"numeric", day:"numeric" }).format(new Date(value)) : "-";
+    const validTime=value=>typeof value==="string"&&value.trim()&&Number.isFinite(Date.parse(value));
+    const day=value=>validTime(value)?new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value)):"—";
+    const moment=value=>validTime(value)?new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(value)):"未記録";
+    const jstDay=v=>validTime(v)?new Date(v).toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"}):"";
+    const gradeOrder=g=>({"中1":1,"中2":2,"中3":3})[g]||9;
+    const nameOrder=(a,b)=>gradeOrder(a.school_grade)-gradeOrder(b.school_grade)||String(a.display_name||"").localeCompare(String(b.display_name||""),"ja")||String(a.id).localeCompare(String(b.id));
+    function activityView(profile,stat){
+      const a=state.activities.get(profile.id)||{};
+      // Legacy completed_at can be a synthetic 12:00 JST. Never present that as actual time.
+      const historyDay=jstDay(stat.last),questionDay=jstDay(a.last_question_at);
+      const historicalNewer=historyDay&&(!questionDay||historyDay>questionDay);
+      const question=historicalNewer?day(stat.last)+"（時刻不明）":validTime(a.last_question_at)?moment(a.last_question_at):state.complete?"未記録":"取得未完了";
+      const events=[["アプリを開いた",a.last_app_at],["問題に解答",a.last_question_at],["ペットで遊んだ",a.last_game_at]].filter(x=>validTime(x[1])).sort((x,y)=>Date.parse(y[1])-Date.parse(x[1]));
+      let last=events.length?events[0][0]+"・"+moment(events[0][1]):"未記録";
+      if(historyDay&&(!events.length||historyDay>jstDay(events[0][1])))last="問題を解いた・"+day(stat.last)+"（時刻不明）";
+      else if(historyDay&&events.length&&historyDay===jstDay(events[0][1])&&historicalNewer)last="同日の問題記録あり・順序不明";
+      const unavailable=state.activityAvailable?"未記録":"未連携";
+      return {access:validTime(a.last_app_at)?moment(a.last_app_at):unavailable,auth:validTime(a.last_sign_in_at)?moment(a.last_sign_in_at):unavailable,question,game:validTime(a.last_game_at)?moment(a.last_game_at):unavailable,last:last==="未記録"&&!state.activityAvailable?"行動履歴未連携":last};
+    }
     const todayKey = new Date().toLocaleDateString("sv-SE", { timeZone:"Asia/Tokyo" });
     const recordType = value => ({ one_answer:"一問一答", descriptive:"記述", practice:"練習問題", daily:"今日の5問" })[value] || "学習";
     const pct = (correct, total) => total ? Math.round((correct / total) * 100) : 0;
@@ -197,7 +216,7 @@
     function visibleProfiles() {
       const grade = $("gradeFilter").value;
       const term = $("search").value.trim().toLocaleLowerCase();
-      return state.profiles.filter(profile => (grade === "all" || profile.school_grade === grade) && (!term || profile.display_name.toLocaleLowerCase().includes(term)));
+      return state.profiles.filter(profile => (grade === "all" || profile.school_grade === grade) && (!term || String(profile.display_name||"").toLocaleLowerCase().includes(term)));
     }
     function renderFieldStats(records) {
       const html = fields.map(field => {
@@ -257,16 +276,17 @@
       const ids = new Set(profiles.map(profile => profile.id));
       const records = state.records.filter(record => ids.has(record.student_id));
       const totals = records.reduce((sum, record) => ({ total:sum.total + Number(record.total_count || 0), correct:sum.correct + Number(record.correct_count || 0) }), { total:0, correct:0 });
-      const todayStudents = new Set(records.filter(record => String(record.completed_at).slice(0, 10) === todayKey).map(record => record.student_id));
+      const todayStudents = new Set(records.filter(record => jstDay(record.completed_at) === todayKey).map(record => record.student_id));
       $("studentCount").textContent = profiles.length;
       $("recordCount").textContent = records.length;
       $("accuracy").textContent = totals.total ? `${pct(totals.correct, totals.total)}%` : "-";
       $("todayCount").textContent = todayStudents.size;
       $("shownCount").textContent = `${profiles.length}人を表示`;
       renderFieldStats(records);
-      const rows = profiles.map(profile => ({ profile, stat:studentStat(profile.id) })).sort((a,b) => new Date(b.stat.last || 0) - new Date(a.stat.last || 0));
-      $("studentRows").innerHTML = rows.length ? rows.map(({ profile, stat }) => `<tr data-student-id="${escapeHtml(profile.id)}"><td><div class="student-name">${escapeHtml(profile.display_name || "名前なし")}</div><div class="code">${escapeHtml(profile.student_code || "")}</div></td><td><span class="tag">${escapeHtml(profile.school_grade)}</span></td><td>${day(stat.last)}</td><td>${stat.list.length}</td><td>${stat.total}</td><td class="${scoreClass(stat.accuracy)}">${stat.total ? stat.accuracy + "%" : "-"}</td></tr>`).join("") : `<tr><td colspan="6" class="empty-note">条件に合う生徒はまだいません。</td></tr>`;
-      document.querySelectorAll("[data-student-id]").forEach(row => row.addEventListener("click", () => openStudent(row.dataset.studentId)));
+      $("rosterNote").textContent=state.activityAvailable?"※テスト版・調整中　登録済み全員を学年・名前順。アクセスは認証済みアプリを開いた日時。過去の学習履歴は日付のみの場合があります。ゲームは理科ペットの操作のみ。":"※テスト版・調整中　登録済み全員を学年・名前順。過去の問題記録は日付のみ。ログイン・ゲーム日時の新しい記録機能は準備中です。";
+      const rows = [...profiles].sort(nameOrder).map(profile=>({profile,stat:studentStat(profile.id)}));
+      $("studentRows").innerHTML = rows.length ? rows.map(({profile,stat})=>{const a=activityView(profile,stat);return `<tr data-student-id="${escapeHtml(profile.id)}" tabindex="0"><td class="roster-identity"><div class="student-name">${escapeHtml(profile.display_name||"名前なし")}</div><span class="tag">${escapeHtml(profile.school_grade||"学年未登録")}</span><div class="code">${escapeHtml(profile.student_code||"")}</div></td><td class="moment" data-label="最終アクセス">${escapeHtml(a.access)}<div class="muted">認証：${escapeHtml(a.auth)}</div></td><td class="moment" data-label="最終問題">${escapeHtml(a.question)}</td><td class="moment" data-label="最終ゲーム">${escapeHtml(a.game)}</td><td class="roster-action moment" data-label="最後の行動">${escapeHtml(a.last)}</td><td data-label="記録">${stat.list.length}回・${stat.total}問</td><td data-label="正答率" class="${scoreClass(stat.accuracy)}">${stat.total?stat.accuracy+"%":"—"}</td></tr>`}).join(""):`<tr><td colspan="7" class="empty-note roster-empty">条件に合う生徒はまだいません。</td></tr>`;
+      document.querySelectorAll("[data-student-id]").forEach(row=>{row.addEventListener("click",()=>openStudent(row.dataset.studentId));row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openStudent(row.dataset.studentId)}})});
     }
     function openStudent(studentId) {
       if(!state.authorized)return;
@@ -282,7 +302,8 @@
       }).join("");
       $("detailName").textContent = profile.display_name || "名前なし";
       $("detailMeta").textContent = `${profile.school_grade} / ${profile.student_code || ""}`;
-      $("detailBody").innerHTML = `<section class="detail-stats"><div class="detail-stat">最終学習日<b>${day(stat.last)}</b></div><div class="detail-stat">学習記録<b>${stat.list.length}回</b></div><div class="detail-stat">解答数<b>${stat.total}問</b></div><div class="detail-stat">正答率<b class="${scoreClass(stat.accuracy)}">${stat.total ? stat.accuracy + "%" : "-"}</b></div></section><section><h4>分野別の正答率</h4>${fieldHtml}</section><section><h4>最近の学習記録</h4><ul class="history-list">${recent.length ? recent.map(record => `<li><small>${day(record.completed_at)} / ${escapeHtml(recordType(record.activity_type))} / ${escapeHtml(record.quiz_mode === "practice" ? "練習モード" : "テストモード")}</small><span>${escapeHtml(record.unit || "学習記録")}</span><span class="history-score ${scoreClass(pct(record.correct_count,record.total_count))}">${record.correct_count}/${record.total_count}</span></li>`).join("") : "<li>まだ学習記録はありません。</li>"}</ul></section>`;
+      const a=activityView(profile,stat);
+      $("detailBody").innerHTML = `<section class="detail-stats"><div class="detail-stat">最終アクセス<b>${escapeHtml(a.access)}</b></div><div class="detail-stat">認証ログイン<b>${escapeHtml(a.auth)}</b></div><div class="detail-stat">最終問題<b>${escapeHtml(a.question)}</b></div><div class="detail-stat">最終ゲーム<b>${escapeHtml(a.game)}</b></div><div class="detail-stat" style="grid-column:1/-1">最後の行動<b>${escapeHtml(a.last)}</b></div><div class="detail-stat">最終学習日<b>${day(stat.last)}</b></div><div class="detail-stat">学習記録<b>${stat.list.length}回</b></div><div class="detail-stat">解答数<b>${stat.total}問</b></div><div class="detail-stat">正答率<b class="${scoreClass(stat.accuracy)}">${stat.total ? stat.accuracy + "%" : "-"}</b></div></section><section><h4>分野別の正答率</h4>${fieldHtml}</section><section><h4>最近の学習記録</h4><ul class="history-list">${recent.length ? recent.map(record => `<li><small>${day(record.completed_at)} / ${escapeHtml(recordType(record.activity_type))} / ${escapeHtml(record.quiz_mode === "practice" ? "練習モード" : "テストモード")}</small><span>${escapeHtml(record.unit || "学習記録")}</span><span class="history-score ${scoreClass(pct(record.correct_count,record.total_count))}">${record.correct_count}/${record.total_count}</span></li>`).join("") : "<li>まだ学習記録はありません。</li>"}</ul></section>`;
       const button=document.createElement("button");button.className="btn";button.textContent="この生徒の単元別分析・次の学習";button.onclick=()=>{$("studentDialog").close();$("analysisView").value="individual";$("analysisGrade").value=profile.school_grade;renderAnalysis();$("analysisPerson").value=profile.id;renderAnalysis();$("analyticsTable").scrollIntoView({behavior:"smooth"})};$("detailBody").prepend(button);
       $("studentDialog").showModal();
     }
@@ -308,12 +329,13 @@
           analysisAvailable=false;
           return recordQuery("id, student_id, completed_at, activity_type, quiz_mode, grade, field, unit, total_count, correct_count, elapsed_seconds, is_retry");
         });
-        const [profiles,records]=await Promise.all([
+        const activityPromise=Promise.resolve({available:false,rows:[]});
+        const [profiles,records,activity]=await Promise.all([
            paged((a,b)=>db.from("student_profiles").select("id, student_code, display_name, school_grade, created_at, updated_at").order("id").range(a,b),generation),
-           recordsPromise
+           recordsPromise,activityPromise
         ]);
         if(generation!==state.generation||!state.authorized)return;
-        state.profiles=profiles.rows;state.records=records.rows;state.complete=profiles.complete&&records.complete;state.analysisAvailable=analysisAvailable;
+        state.profiles=profiles.rows;state.records=records.rows;state.complete=profiles.complete&&records.complete;state.analysisAvailable=analysisAvailable;state.activityAvailable=activity.available;state.activities=new Map(activity.rows.filter(x=>x&&typeof x.student_id==="string").map(x=>[x.student_id,x]));
         $("updatedAt").textContent="最終更新 "+new Intl.DateTimeFormat("ja-JP",{hour:"2-digit",minute:"2-digit"}).format(new Date());
         message(state.complete?"":"取得上限に達したため未学習・苦手は確定しません。");
         if(state.complete&&state.profiles.length)$("loadMessage").classList.add("hidden");
@@ -326,7 +348,7 @@
     }
     async function showForSession(session) {
       const generation=++state.generation;state.session=session;state.authorized=false;state.loading=false;state.complete=false;state.analysisAvailable=false;
-      state.profiles=[];state.records=[];$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();$("analyticsStatus").textContent="";$("studentRows").replaceChildren();$("fieldStats").replaceChildren();$("detailBody").replaceChildren();$("detailName").textContent="";$("detailMeta").textContent="";$("analysisPerson").replaceChildren();if($("studentDialog").open)$("studentDialog").close();
+      state.profiles=[];state.records=[];state.activityAvailable=false;state.activities=new Map();$("rosterNote").textContent="";$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();$("analyticsStatus").textContent="";$("studentRows").replaceChildren();$("fieldStats").replaceChildren();$("detailBody").replaceChildren();$("detailName").textContent="";$("detailMeta").textContent="";$("analysisPerson").replaceChildren();if($("studentDialog").open)$("studentDialog").close();
       $("dashboardView").classList.add("hidden");$("account").classList.add("hidden");$("accountName").textContent="";$("loginView").classList.remove("hidden");for(const id of ["studentCount","recordCount","accuracy","todayCount","shownCount","updatedAt"])$(id).textContent="—";$("loadMessage").textContent="";
       if (!session) { $("refresh").disabled=false;$("account").classList.add("hidden"); $("dashboardView").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
       const { data: permitted, error } = await db.rpc("is_science_teacher");
