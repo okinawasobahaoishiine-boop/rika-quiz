@@ -1,4 +1,4 @@
-function WrittenTraining({name,userGrade,cloudUser,onHome}){
+function WrittenTraining({name,userGrade,cloudUser,onHome,onRated}){
  const W=window.RikaWritten,questions=window.RIKA_WRITTEN_BANK;
  const [mode,setMode]=React.useState("registered"),[hasTemporaryHistory,setHasTemporaryHistory]=React.useState(false),[practice,setPractice]=React.useState(false),[reviewOffset,setReviewOffset]=React.useState(-1);
  const exerciseBody=React.useRef(null),answerEl=React.useRef(null);
@@ -77,6 +77,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
      const m=await db.apply(action);
      if(alive.current&&generation.current===start){
        setModel(m);
+       if(action.type==="rate"&&mode==="registered")onRated?.();
        if(action.type==="start"||action.type==="startAll"||action.type==="next"||action.type==="select")setDraft("");
        if(action.type==="start"||action.type==="startAll"||action.type==="next"){setPractice(!!m.active);setReviewOffset(-1);}
      }

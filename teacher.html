@@ -200,7 +200,7 @@
       const unavailable=state.activityAvailable?"未記録":"未連携";
       return {access:validTime(a.last_app_at)?moment(a.last_app_at):unavailable,auth:validTime(a.last_sign_in_at)?moment(a.last_sign_in_at):unavailable,question,game:validTime(a.last_game_at)?moment(a.last_game_at):unavailable,last:last==="未記録"&&!state.activityAvailable?"行動履歴未連携":last};
     }
-    const todayKey = new Date().toLocaleDateString("sv-SE", { timeZone:"Asia/Tokyo" });
+    const todayKey = ()=>new Date().toLocaleDateString("sv-SE", { timeZone:"Asia/Tokyo" });
     const recordType = value => ({ one_answer:"一問一答", descriptive:"記述", practice:"練習問題", daily:"今日の5問" })[value] || "学習";
     const pct = (correct, total) => total ? Math.round((correct / total) * 100) : 0;
     const scoreClass = value => value >= 80 ? "score-good" : value >= 60 ? "score-watch" : "score-low";
@@ -276,7 +276,7 @@
       const ids = new Set(profiles.map(profile => profile.id));
       const records = state.records.filter(record => ids.has(record.student_id));
       const totals = records.reduce((sum, record) => ({ total:sum.total + Number(record.total_count || 0), correct:sum.correct + Number(record.correct_count || 0) }), { total:0, correct:0 });
-      const todayStudents = new Set(records.filter(record => jstDay(record.completed_at) === todayKey).map(record => record.student_id));
+      const todayStudents = new Set(records.filter(record => jstDay(record.completed_at) === todayKey()).map(record => record.student_id));
       $("studentCount").textContent = profiles.length;
       $("recordCount").textContent = records.length;
       $("accuracy").textContent = totals.total ? `${pct(totals.correct, totals.total)}%` : "-";
@@ -285,7 +285,7 @@
       renderFieldStats(records);
       $("rosterNote").textContent=state.activityAvailable?"※テスト版・調整中　登録済み全員を学年・名前順。アクセスは認証済みアプリを開いた日時。過去の学習履歴は日付のみの場合があります。ゲームは理科ペットの操作のみ。":"※テスト版・調整中　登録済み全員を学年・名前順。過去の問題記録は日付のみ。ログイン・ゲーム日時の新しい記録機能は準備中です。";
       const rows = [...profiles].sort(nameOrder).map(profile=>({profile,stat:studentStat(profile.id)}));
-      $("studentRows").innerHTML = rows.length ? rows.map(({profile,stat})=>{const a=activityView(profile,stat);return `<tr data-student-id="${escapeHtml(profile.id)}" tabindex="0"><td class="roster-identity"><div class="student-name">${escapeHtml(profile.display_name||"名前なし")}</div><span class="tag">${escapeHtml(profile.school_grade||"学年未登録")}</span><div class="code">${escapeHtml(profile.student_code||"")}</div></td><td class="moment" data-label="最終アクセス">${escapeHtml(a.access)}<div class="muted">認証：${escapeHtml(a.auth)}</div></td><td class="moment" data-label="最終問題">${escapeHtml(a.question)}</td><td class="moment" data-label="最終ゲーム">${escapeHtml(a.game)}</td><td class="roster-action moment" data-label="最後の行動">${escapeHtml(a.last)}</td><td data-label="記録">${stat.list.length}回・${stat.total}問</td><td data-label="正答率" class="${scoreClass(stat.accuracy)}">${stat.total?stat.accuracy+"%":"—"}</td></tr>`}).join(""):`<tr><td colspan="7" class="empty-note roster-empty">条件に合う生徒はまだいません。</td></tr>`;
+      $("studentRows").innerHTML = rows.length ? rows.map(({profile,stat})=>{const a=activityView(profile,stat);return `<tr data-student-id="${escapeHtml(profile.id)}" tabindex="0"><td class="roster-identity"><div class="student-name">${escapeHtml(profile.display_name||"名前なし")}</div><span class="tag">${escapeHtml(profile.school_grade||"学年未登録")}</span><div class="code">${escapeHtml(profile.student_code||"")}</div></td><td class="moment" data-label="最終アクセス">${escapeHtml(a.access)}<div class="muted">ログイン：${escapeHtml(a.auth)}</div></td><td class="moment" data-label="最終問題">${escapeHtml(a.question)}</td><td class="moment" data-label="最終ゲーム">${escapeHtml(a.game)}</td><td class="roster-action moment" data-label="最後の行動">${escapeHtml(a.last)}</td><td data-label="記録">${stat.list.length}回・${stat.total}問</td><td data-label="正答率" class="${scoreClass(stat.accuracy)}">${stat.total?stat.accuracy+"%":"—"}</td></tr>`}).join(""):`<tr><td colspan="7" class="empty-note roster-empty">条件に合う生徒はまだいません。</td></tr>`;
       document.querySelectorAll("[data-student-id]").forEach(row=>{row.addEventListener("click",()=>openStudent(row.dataset.studentId));row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openStudent(row.dataset.studentId)}})});
     }
     function openStudent(studentId) {
@@ -329,13 +329,13 @@
           analysisAvailable=false;
           return recordQuery("id, student_id, completed_at, activity_type, quiz_mode, grade, field, unit, total_count, correct_count, elapsed_seconds, is_retry");
         });
-        const activityPromise=Promise.resolve({available:false,rows:[]});
+        const activityPromise=db.rpc("teacher_student_latest_activity").then(({data,error})=>({available:!error&&Array.isArray(data),rows:!error&&Array.isArray(data)?data:[]})).catch(()=>({available:false,rows:[]}));
         const [profiles,records,activity]=await Promise.all([
            paged((a,b)=>db.from("student_profiles").select("id, student_code, display_name, school_grade, created_at, updated_at").order("id").range(a,b),generation),
            recordsPromise,activityPromise
         ]);
         if(generation!==state.generation||!state.authorized)return;
-        state.profiles=profiles.rows;state.records=records.rows;state.complete=profiles.complete&&records.complete;state.analysisAvailable=analysisAvailable;state.activityAvailable=activity.available;state.activities=new Map(activity.rows.filter(x=>x&&typeof x.student_id==="string").map(x=>[x.student_id,x]));
+        state.profiles=profiles.rows.filter(p=>p.id!==state.session?.user?.id);state.records=records.rows;state.complete=profiles.complete&&records.complete;state.analysisAvailable=analysisAvailable;state.activityAvailable=activity.available;state.activities=new Map(activity.rows.filter(x=>x&&typeof x.student_id==="string").map(x=>[x.student_id,x]));
         $("updatedAt").textContent="最終更新 "+new Intl.DateTimeFormat("ja-JP",{hour:"2-digit",minute:"2-digit"}).format(new Date());
         message(state.complete?"":"取得上限に達したため未学習・苦手は確定しません。");
         if(state.complete&&state.profiles.length)$("loadMessage").classList.add("hidden");

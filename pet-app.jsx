@@ -1271,6 +1271,33 @@ function ScienceApp() {
       label: "クラウド保存を準備中",
       detail: "この端末の履歴もそのまま保存されます。",
     });
+  // Minimal teacher-only latest activity; failed writes never block learning.
+  // No local history upload: these timestamps describe only live authenticated actions.
+  const activityIdentity=React.useRef(null);
+  const trackLatest=React.useCallback((kind)=>{
+    const binding=activityIdentity.current;
+    if(!binding||!sb||SCIENCE_IS_PREVIEW||!["app","question","game"].includes(kind))return;
+    if(localStorage.getItem(P)!=="1"||localStorage.getItem(N)!==binding.name||localStorage.getItem(G)!==binding.grade)return;
+    void sb.auth.getSession().then(({data,error})=>{
+      if(error||activityIdentity.current!==binding||data?.session?.user?.id!==binding.id)return;
+      if(localStorage.getItem(P)!=="1"||localStorage.getItem(N)!==binding.name||localStorage.getItem(G)!==binding.grade)return;
+      return sb.rpc("record_student_latest_activity",{p_kind:kind,p_expected_user:binding.id});
+    }).catch(()=>{});
+  },[]);
+  React.useEffect(()=>{
+    if(!cloudUser?.id||!profileSaved||!name||!userGrade||SCIENCE_IS_PREVIEW||!sb)return;
+    const binding={id:cloudUser.id,name,grade:userGrade,appStarted:false};activityIdentity.current=binding;
+    let hiddenAt=null;
+    // This is authenticated app access, not a token refresh or periodic profile upsert.
+    if(document.visibilityState!=="visible")hiddenAt=Date.now()-60000;
+    const onVisibility=()=>{
+      if(document.visibilityState==="hidden"){hiddenAt=Date.now();return;}
+      if(binding.appStarted&&hiddenAt!==null&&Date.now()-hiddenAt>=60000)trackLatest("app");
+      hiddenAt=null;
+    };
+    document.addEventListener("visibilitychange",onVisibility);
+    return()=>{if(activityIdentity.current===binding)activityIdentity.current=null;document.removeEventListener("visibilitychange",onVisibility)};
+  },[cloudUser?.id,profileSaved,name,userGrade,trackLatest]);
   const questionRouteType=SCIENCE_QUESTION_ROUTE[scr]||null;
   React.useLayoutEffect(()=>{
     if(questionRouteType&&quizType!==questionRouteType){setQuizType(questionRouteType);setField("");setLevel("");setDescLevels([]);}
@@ -1403,6 +1430,11 @@ function ScienceApp() {
     const sync = async () => {
       try {
         await syncProfile(cloudUser, name, userGrade);
+        // Registration first: the server accepts events only for a registered account.
+        const binding=activityIdentity.current;
+        if(binding?.id===cloudUser.id&&binding.name===name&&binding.grade===userGrade&&!binding.appStarted&&document.visibilityState==="visible"){
+          binding.appStarted=true;trackLatest("app");
+        }
         await syncRecords(cloudUser, records);
         setCloud({ label: "クラウドに保存済み", detail: "学習記録を先生用ページと同期しました。" });
       } catch (error) {
@@ -1706,6 +1738,7 @@ function ScienceApp() {
       if (!Object.prototype.hasOwnProperty.call(firstAnswers.current, ck)) {
         firstAnswers.current[ck] = c;
       }
+      trackLatest("question");
       const n = { ...ans, [ck]: c };
       setAns(n);
       if (solveMode === "練習モード") return;
@@ -1808,6 +1841,7 @@ function ScienceApp() {
             <b>学習記録の保存</b>
             <p className="text-sm font-bold text-sky-700">{cloud.label}</p>
             <p className="text-xs text-slate-500">{cloud.detail}</p>
+            <p className="text-xs text-slate-500">学習状況と利用した最終日時は先生だけが確認できます。</p>
           </Box>
           <Btn onClick={register} disabled={!name.trim() || !userGrade} kind="main">
             設定を保存
@@ -1933,9 +1967,9 @@ function ScienceApp() {
         </C>
       </Main>
     );
-  if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom onDaily={startDaily} /></C></Main>;
-  if (scr === "buzz-training") return <Main><C><BuzzTraining initialGrade={grade} initialField={field} initialLevel={level} onExit={()=>setScr("questions")} /></C></Main>;
-  if (scr === "written-training") return <Main><C><WrittenTraining name={name} userGrade={userGrade} cloudUser={cloudUser} onHome={home} /></C></Main>;
+  if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom onDaily={startDaily} onGameAction={()=>trackLatest("game")} /></C></Main>;
+  if (scr === "buzz-training") return <Main><C><BuzzTraining initialGrade={grade} initialField={field} initialLevel={level} onAnswer={()=>trackLatest("question")} onExit={()=>setScr("questions")} /></C></Main>;
+  if (scr === "written-training") return <Main><C><WrittenTraining name={name} userGrade={userGrade} cloudUser={cloudUser} onRated={()=>trackLatest("question")} onHome={home} /></C></Main>;
   if (scr === "home") return <Main className="rika-hub-screen"><C>
     <header className="student-header"><div><span className="eyebrow">おくぽんの理科学習</span><h1>理科ホーム</h1></div><button className="rika-hub-setting" aria-label="設定" onClick={()=>setScr("profile")}>⚙</button></header>
     <div className="rika-hub-who"><strong>{userGrade}・{name}さん</strong><span>連続学習 {streak.current}日</span></div>

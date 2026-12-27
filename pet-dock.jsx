@@ -211,7 +211,7 @@ function BuddyParts({id,age,parts}){
   <BuddyAccessories id={id} age={age} parts={parts} layer="glasses"/>
  </svg>;
 }
-function BuddyWardrobeParts({s,id,age,balance}){
+function BuddyWardrobeParts({s,id,age,balance,dispatchGame=buddyDispatch}){
  const [slot,setSlot]=useState("top"),[preview,setPreview]=useState(undefined);
  const active=s.partsMode?s.partWear||{}:{};
  const shown=preview===undefined?active:{...active,[slot]:preview};
@@ -223,7 +223,7 @@ function BuddyWardrobeParts({s,id,age,balance}){
  <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit="basic" parts={shown} age={age}/><p role="status">{preview===undefined?"体型に合わせたアイテムを組み合わせられます。":"試着中。チケットはまだ使いません。"}</p></div>
  <div className="buddy-part-tabs" role="group" aria-label="着せ替える部位">{Object.keys(BUDDY_PARTS).map(k=><button type="button" key={k} aria-pressed={slot===k} onClick={()=>{setSlot(k);setPreview(undefined)}}>{BUDDY_PARTS[k].name}</button>)}</div>
  <div className="buddy-part-options" role="group" aria-label={group.name+"の試着"}>{[[null,"外す",0],...models].map(([k,label,price])=><button type="button" key={k||"off"} aria-pressed={(preview===undefined?current:preview)===k} onClick={()=>setPreview(k)}><b>{label}</b><small>{current===k?(k?"着用中":"つけていない"):!k||!price?"無料":(s.partOwned||[]).includes(slot+":"+k)?"持っている":"チケット"+price+"枚"}</small></button>)}</div>
- {preview!==undefined&&<div className="buddy-confirm"><button type="button" disabled={cost>balance} onClick={()=>{buddyDispatch({type:"wear-part",slot,id:preview});setPreview(undefined)}}>{!preview?"外す":cost?"チケット1枚で手に入れて着る":"この部位を着替える"}</button><button type="button" onClick={()=>setPreview(undefined)}>試着をやめる</button></div>}
+ {preview!==undefined&&<div className="buddy-confirm"><button type="button" disabled={cost>balance} onClick={()=>{dispatchGame({type:"wear-part",slot,id:preview});setPreview(undefined)}}>{!preview?"外す":cost?"チケット1枚で手に入れて着る":"この部位を着替える"}</button><button type="button" onClick={()=>setPreview(undefined)}>試着をやめる</button></div>}
  </section>;
 }
 
@@ -388,7 +388,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    </div>
  </div>;
 }
-function ScienceBuddyRoom({onDaily}){
+function ScienceBuddyRoom({onDaily,onGameAction}){
   const {goBack}=React.useContext(ScienceNavigation);
   React.useLayoutEffect(()=>{window.scrollTo(0,0);},[]);
   const s=useBuddyState(),id=s.starter,pet=buddyInfo(id),age=buddyShownAge(s),realAge=buddyAge(s),balance=buddyBalance(s);
@@ -398,8 +398,14 @@ function ScienceBuddyRoom({onDaily}){
   const [beachTask,setBeachTask]=useState(null),[behavior,setBehavior]=useState(null),[hasStudy,setHasStudy]=useState(false);
   const requestNo=React.useRef(0), behaviorTimer=React.useRef(null), careTimer=React.useRef(null), beachScene=React.useRef(null);
   React.useEffect(()=>()=>{clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current)},[]);
+  const dispatchGame=a=>{
+    const before=JSON.stringify(buddyCurrent()),next=buddyDispatch(a);
+    if(!a.type.startsWith("test-")&&JSON.stringify(next)!==before)onGameAction?.();
+    return next;
+  };
   const [starterLine]=useBuddySpeech(id||"none","buddy-room","room");
   const react=(line,action=null)=>{
+ if(action)onGameAction?.();
  clearTimeout(careTimer.current);clearTimeout(behaviorTimer.current);
  if(action){requestNo.current++;setBeachTask(null);}
  setBehavior(null);
@@ -410,6 +416,7 @@ function ScienceBuddyRoom({onDaily}){
   const beachAction=kind=>{
     if(kind==="study")setHasStudy(true);
     if(kind===behavior)return;
+    onGameAction?.();
     clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setBehavior(null);
     setBeachTask({kind,seq:++requestNo.current});
     const scene=beachScene.current;
@@ -426,7 +433,7 @@ function ScienceBuddyRoom({onDaily}){
       setStatus(v=>({...v,action:null,override:false,line:buddyActionSay(id,"walk","もう少し、すみかを散歩しようかな。")}));
     },task.kind==="study"?6500:4350);
   };
-  const announce=()=>id&&react(buddySay(id,"tap","room-tap"));
+  const announce=()=>{if(id){onGameAction?.();react(buddySay(id,"tap","room-tap"));}};
   if(!id) return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">最初の相棒</span><h1>どの子を迎える？</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
     <p>大人になるまでは選んだ相棒を育てます。今までの満点回数・チケット・購入品はそのまま引き継ぎます。</p>
@@ -436,13 +443,13 @@ function ScienceBuddyRoom({onDaily}){
       {BUDDY_GRADE_RARES.filter(r=>buddyMasteryBook(s).includes(r.id)).map(r=><button key={"mastery:"+r.id} type="button" aria-pressed={pending==="mastery:"+r.id} data-mastery-option={r.id} onClick={()=>setPending("mastery:"+r.id)}><BuddyEvoCutoutPortrait src={buddyEvoAsset(r.stages[0]||r.art)}/>{r.name}</button>)}
     </div>
     {pending&&<div className="buddy-confirm"><p><b>{pending.startsWith("mastery:")?buddyMasteryInfo(pending.slice(8))?.name:buddyInfo(pending).name}</b>を迎えますか？　大人になると図鑑に残して次の相棒を迎えられます。</p><div>
-      <button type="button" onClick={()=>{buddyDispatch(pending.startsWith("mastery:")?{type:"start-mastery",id:pending.slice(8)}:{type:"start",id:pending});changeTab("すみか");react("今日からよろしくね！");}}>この子に決める</button>
+      <button type="button" onClick={()=>{dispatchGame(pending.startsWith("mastery:")?{type:"start-mastery",id:pending.slice(8)}:{type:"start",id:pending});changeTab("すみか");react("今日からよろしくね！");}}>この子に決める</button>
       <button type="button" onClick={()=>setPending(null)}>まだ選ぶ</button>
     </div></div>}
   </section>;
   return <section className="buddy-room">
     <header className="buddy-room-header"><div><span className="buddy-eyebrow">{buddyMasteryInfo(s.masteryActive)?.name||pet.name}・{buddyEvoLabel(s)}</span><h1>相棒のすみか</h1></div><button type="button" onClick={goBack}>← 戻る</button></header>
-    <div className="buddy-ticketbar"><b>所持チケット {balance}枚</b><span>{BUDDY_TEST_MODE?"テスト用100枚付き・満点でも＋1枚":"一問一答で満点を取るたび＋1枚"}</span>{BUDDY_TEST_MODE&&<button type="button" onClick={()=>buddyDispatch({type:"test-tickets"})}>テスト用に100枚追加</button>}</div>
+    <div className="buddy-ticketbar"><b>所持チケット {balance}枚</b><span>{BUDDY_TEST_MODE?"テスト用100枚付き・満点でも＋1枚":"一問一答で満点を取るたび＋1枚"}</span>{BUDDY_TEST_MODE&&<button type="button" onClick={()=>dispatchGame({type:"test-tickets"})}>テスト用に100枚追加</button>}</div>
     <div className="buddy-room-tabs" role="group" aria-label="相棒のメニュー">
       {["すみか","着せ替え","家具","仲間","図鑑","日記","通知"].map(t=><button key={t} aria-pressed={tab===t} type="button" onClick={()=>changeTab(t)}>{t}</button>)}
     </div>
@@ -471,8 +478,8 @@ function ScienceBuddyRoom({onDaily}){
         <b>成長を試す（テスト版）</b>
         <p role="status">いまの姿：{BUDDY_AGES[age]}{s.testAge!=null?"（おためし）":""}</p>
         <p>問題を解かずに、同じ相棒の成長を試せます。満点回数やチケットは変わりません。</p>
-        <button type="button" disabled={age===2} onClick={()=>{buddyDispatch({type:"test-grow"});react(buddyActionSay(id,"grow","見て、少し大きくなったよ！"));}}>{age===2?"大人まで成長しました":BUDDY_AGES[age+1]+"に成長させる"}</button>
-        {s.testAge!=null&&<button type="button" onClick={()=>{buddyDispatch({type:"test-grow-reset"});react(buddyActionSay(id,"reset","いつもの姿に戻ったよ。"));}}>実際の成長に戻す</button>}
+        <button type="button" disabled={age===2} onClick={()=>{dispatchGame({type:"test-grow"});react(buddyActionSay(id,"grow","見て、少し大きくなったよ！"));}}>{age===2?"大人まで成長しました":BUDDY_AGES[age+1]+"に成長させる"}</button>
+        {s.testAge!=null&&<button type="button" onClick={()=>{dispatchGame({type:"test-grow-reset"});react(buddyActionSay(id,"reset","いつもの姿に戻ったよ。"));}}>実際の成長に戻す</button>}
       </div>}
       <p className="text-xs text-slate-600">満点6回で5段階目の大人に成長。オクポンの完成姿はひみつです。相棒とチケットはこの端末のブラウザに保存されます。</p>
     </>}
@@ -480,21 +487,21 @@ function ScienceBuddyRoom({onDaily}){
     {tab==="通知"&&<ScienceBuddyReminder starter={id}/> }
     {tab==="着せ替え"&&buddyEvoAppearance(s)&&<section className="buddy-wardrobe-portrait"><BuddyPortrait id={id} age={age} appearance={buddyEvoAppearance(s)}/><p>この成長姿は固定です。専用衣装ができるまでは、購入済み衣装を保存したまま表示を維持します。</p></section>}
     {tab==="着せ替え"&&!buddyEvoAppearance(s)&&<>
-    {buddyIsOku(s)&&<button type="button" onClick={()=>{buddyDispatch({type:"evo-basic"});changeTab("すみか")}}>進化の姿に戻る（購入品はそのまま）</button>}
+    {buddyIsOku(s)&&<button type="button" onClick={()=>{dispatchGame({type:"evo-basic"});changeTab("すみか")}}>進化の姿に戻る（購入品はそのまま）</button>}
     <div className="buddy-part-tabs" role="group" aria-label="衣装の選び方"><button type="button" aria-pressed={wardrobeMode==="parts"} onClick={()=>setWardrobeMode("parts")}>部位ごとに選ぶ</button><button type="button" aria-pressed={wardrobeMode==="set"} onClick={()=>setWardrobeMode("set")}>全身コーデ</button></div>
-    {wardrobeMode==="parts"?<BuddyWardrobeParts s={s} id={id} age={age} balance={balance}/>:<>
+    {wardrobeMode==="parts"?<BuddyWardrobeParts s={s} id={id} age={age} balance={balance} dispatchGame={dispatchGame}/>:<>
       <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit={fitting||s.outfit} age={age}/><p>{fitting?"試着中。まだチケットは使いません。":"今の服： "+BUDDY_CLOTHES.find(o=>o[0]===s.outfit)?.[1]}</p></div>
       <div className="buddy-wardrobe-grid" role="group" aria-label="衣装を試着">
         {BUDDY_CLOTHES.map(([key,label,cost])=><button type="button" key={key} aria-pressed={(fitting||s.outfit)===key} onClick={()=>setFitting(key)}><BuddyPortrait id={id} outfit={key} age={age}/><b>{label}</b><small>{s.outfit===key?"着用中":s.clothes.includes(key)?"持っている":cost+"枚"}</small></button>)}
       </div>
-      {fitting&&(s.partsMode||fitting!==s.outfit)&&<div className="buddy-confirm"><button type="button" disabled={!s.clothes.includes(fitting)&&balance<1} onClick={()=>{buddyDispatch({type:"wear",id:fitting});setFitting(null);}}>{s.clothes.includes(fitting)?"この服に着替える":"チケット1枚で手に入れて着る"}</button>
+      {fitting&&(s.partsMode||fitting!==s.outfit)&&<div className="buddy-confirm"><button type="button" disabled={!s.clothes.includes(fitting)&&balance<1} onClick={()=>{dispatchGame({type:"wear",id:fitting});setFitting(null);}}>{s.clothes.includes(fitting)?"この服に着替える":"チケット1枚で手に入れて着る"}</button>
       <button type="button" onClick={()=>setFitting(null)}>試着をやめる</button></div>}
     </>}
     </>}
     {tab==="家具"&&<>
       <p>家具を1つ選んで、砂浜に置けます。置いた家具はすみかに表示されます。</p>
-      <div className="buddy-items">{BUDDY_PROPS.map(([k,label,cost])=><div key={k}><BuddyFurnitureArt id={k}/><b>{label}</b><button type="button" disabled={s.prop===k||(!s.props.includes(k)&&balance<cost)} onClick={()=>{buddyDispatch({type:"place",id:k});changeTab("すみか");}}>{s.prop===k?"配置中":s.props.includes(k)?"置く":"1枚で手に入れて置く"}</button></div>)}</div>
-      {s.prop&&<button type="button" onClick={()=>buddyDispatch({type:"place",id:null})}>置いた家具を片づける</button>}
+      <div className="buddy-items">{BUDDY_PROPS.map(([k,label,cost])=><div key={k}><BuddyFurnitureArt id={k}/><b>{label}</b><button type="button" disabled={s.prop===k||(!s.props.includes(k)&&balance<cost)} onClick={()=>{dispatchGame({type:"place",id:k});changeTab("すみか");}}>{s.prop===k?"配置中":s.props.includes(k)?"置く":"1枚で手に入れて置く"}</button></div>)}</div>
+      {s.prop&&<button type="button" onClick={()=>dispatchGame({type:"place",id:null})}>置いた家具を片づける</button>}
     </>}
     {tab==="仲間"&&<>
       <p>最初の相棒は <b>{pet.name}</b> のまま。満点チケット{BUDDY_FRIEND_PRICE}枚で、新しい子を仲間として迎えられます。</p>
@@ -502,7 +509,7 @@ function ScienceBuddyRoom({onDaily}){
         const main=o.id===id,owned=s.friends.map(buddySpecies).includes(o.id);
         return <button type="button" key={o.id} disabled={main||owned} aria-pressed={pending===o.id} onClick={()=>setPending(o.id)}><BuddyPortrait id={o.id}/><b>{o.name}</b><small>{main?"最初の相棒":owned?"仲間":"まだ出会っていない"}</small></button>;
       })}</div>
-      {pending&&<div className="buddy-confirm"><p>{buddyInfo(pending).name}を仲間にしますか？</p><button type="button" disabled={balance<BUDDY_FRIEND_PRICE} onClick={()=>{buddyDispatch({type:"friend",id:pending,label:buddyInfo(pending).name});setPending(null);}}>{balance<BUDDY_FRIEND_PRICE?"あと"+(BUDDY_FRIEND_PRICE-balance)+"枚必要":BUDDY_FRIEND_PRICE+"枚で仲間に迎える"}</button><button type="button" onClick={()=>setPending(null)}>やめる</button></div>}
+      {pending&&<div className="buddy-confirm"><p>{buddyInfo(pending).name}を仲間にしますか？</p><button type="button" disabled={balance<BUDDY_FRIEND_PRICE} onClick={()=>{dispatchGame({type:"friend",id:pending,label:buddyInfo(pending).name});setPending(null);}}>{balance<BUDDY_FRIEND_PRICE?"あと"+(BUDDY_FRIEND_PRICE-balance)+"枚必要":BUDDY_FRIEND_PRICE+"枚で仲間に迎える"}</button><button type="button" onClick={()=>setPending(null)}>やめる</button></div>}
     </>}
     {tab==="日記"&&<>
       <h2>{buddyEvoLabel(s)}の{pet.name}</h2>
