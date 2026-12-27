@@ -66,10 +66,16 @@
  }
  function transition(s,a,qs,now=Date.now()){
    validState(s,qs);
-   if(a.type==="select"){const selection=select(qs,s.selection,a.change||{});return {...s,selection,active:null,seen:[]};}
+   if(a.type==="select"){const selection=select(qs,s.selection,a.change||{});return {...s,selection,active:null,seen:[],fullRun:false};}
+   if(a.type==="startAll"){
+     const selection=select(qs,s.selection,{grade:a.grade,field:a.field,unit:"全小単元",mode:"number"});
+     const reset={...s,selection,active:null,seen:[],fullRun:true};
+     return transition(reset,{type:"start",newToken:a.newToken},qs,now);
+   }
    if(a.type==="start"||a.type==="next"){
      if(a.type==="start"&&s.active)return s;
      if(a.type==="next"&&(!s.active||s.active.token!==a.token||s.active.phase!=="rated"))return s;
+     if(a.type==="next"&&s.fullRun&&filtered(qs,s.selection).every(q=>s.seen.includes(q.id)))return {...s,active:null,seen:[],fullRun:false};
      if(typeof a.newToken!=="string"||!a.newToken||s.events.some(e=>e.token===a.newToken)||s.active?.token===a.newToken)throw Error("新しい問題を開始できません。");
      const {q,seen}=choose(qs,s,now);
      if(!q)return {...s,active:null,seen:[]};

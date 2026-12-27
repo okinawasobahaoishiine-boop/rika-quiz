@@ -39,3 +39,5 @@ body.wt-exercise-open #root{display:none!important}
 .wt-purpose-options .app-btn{margin:0;min-height:46px}
 @media(min-width:575px){.wt-purpose-options{grid-template-columns:repeat(3,minmax(0,1fr))}.wt-purpose-options .app-btn{font-size:13px}}
 @media(max-width:360px){.wt-exercise-question>p{font-size:16px;line-height:1.6}.wt-exercise-answer p{font-size:15.5px;line-height:1.5}.wt-exercise-answer .wt-exercise-points{font-size:13px;line-height:1.5}.wt-exercise-answer details{margin:0}.wt-exercise-answer summary{min-height:24px;padding:3px 0}.wt-exercise-body{padding:11px}}
+
+.wt-groups{margin:15px 0 22px;border-top:1px solid #d6e1da;padding-top:13px}.wt-groups h2{margin:0 0 6px}.wt-group-grade{font-size:13px;display:block;margin:9px 0 0}.wt-group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.wt-group-grid .wt-button{padding:7px 2px;min-height:53px;margin:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.wt-group-grid .wt-button strong{font-size:13px}.wt-group-grid .wt-button small{font-size:11px}

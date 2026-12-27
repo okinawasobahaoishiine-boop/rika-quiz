@@ -437,7 +437,7 @@ function Catalog({
           <div>
             <div className="text-lg font-black text-amber-700">考察問題（選択式）</div>
             <div className="text-xs text-slate-500">
-              学年、主要4単元、小単元の順に選べます。小単元は複数選択できます。
+              学年・分野を選択するとその分野の全問が選ばれます。必要に応じて小単元で絞れます。
             </div>
           </div>
           <div>
@@ -460,7 +460,7 @@ function Catalog({
             </div>
           </div>
           <div>
-            <b>主要4単元</b>
+            <b>分野（全問演習）</b>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
               {descFields.map((f) => (
                 <Btn
@@ -468,10 +468,10 @@ function Catalog({
                   kind={descField === f ? "main" : ""}
                   onClick={() => {
                     setField(f);
-                    setDescLevels([]);
+                    setDescLevels([...descriptiveCategoriesFor(descGrade,f)]);
                   }}
                 >
-                  {f}
+                  {f} <span className="text-xs">{data.filter(q=>q.grade===descGrade&&q.field===f&&descriptiveCategoriesFor(descGrade,f).includes(q.level)).length}問</span>
                 </Btn>
               ))}
             </div>
@@ -482,10 +482,10 @@ function Catalog({
               disabled={!descField}
               className={`rounded-xl border px-3 py-3 text-left text-sm font-bold ${allDescOn ? "bg-gradient-to-br from-indigo-950 via-violet-950 to-amber-900 text-amber-50 border-amber-400/70" : "bg-white/95 border-amber-800/20"}`}
             >
-              <div>全部</div>
+              <div>全問を選択</div>
               <div className="text-xs font-normal">
                 {descField
-                  ? data.filter((q) => q.grade === descGrade && q.field === descField).length
+                  ? data.filter((q) => q.grade === descGrade && q.field === descField && descCats.includes(q.level)).length
                   : 0}
                 問
               </div>
