@@ -4,7 +4,7 @@ function dotPetMotionLoad(){
  if(typeof window.startWhite==="function"&&typeof window.startFamily==="function")return Promise.resolve();
  if(!dotPetMotionPromise){
   const add=src=>new Promise((resolve,reject)=>{const el=document.createElement("script");el.src=src;el.onload=resolve;el.onerror=reject;document.head.appendChild(el)});
-  dotPetMotionPromise=add("preview/family/skeleton.js?v=20261223-dot1").then(()=>add("preview/dot-nest.js?v=20261223-dot1")).catch(e=>{dotPetMotionPromise=null;throw e});
+  dotPetMotionPromise=add("preview/family/skeleton.js?v=20261223-dot1").then(()=>add("preview/dot-nest.js?v=20261228-furniture1")).catch(e=>{dotPetMotionPromise=null;throw e});
  }
  return dotPetMotionPromise;
 }
@@ -27,6 +27,7 @@ function DotPetRoomScene({s,id,beachScene,beachTask,arrived,status,react,beachAc
  const ask=k=>{if(ref.current?.player)ref.current.player.request(k)};
  React.useEffect(()=>{
   if(!enabled||!beachTask||!ref.current)return;
+  if((beachTask.kind==="study"&&s.prop!=="desk")||(beachTask.kind!=="study"&&beachTask.kind!==s.prop)){arrived(beachTask);return}
   const kind=({ball:"play",desk:"study",study:"study",cushion:species==="cat"?"sleep":"rest",mat:species==="cat"?"curl":"rest",sofa:species==="cat"?"sleep":"rest",bench:"rest"})[beachTask.kind]||"rest";
   let started=false,elapsed=0,requested=false;
   const t=setInterval(()=>{
@@ -60,7 +61,7 @@ function DotPetRoomScene({s,id,beachScene,beachTask,arrived,status,react,beachAc
   </div>
   <div className="buddy-room-care" role="group" aria-label="相棒の動き">
    <button type="button" onClick={()=>ask("walk")}>散歩</button>
-   <button type="button" onClick={()=>ask(species==="cat"?"curl":"rest")}>休む</button>
+   {["mat","cushion"].includes(s.prop)&&<button type="button" onClick={()=>ask(species==="cat"?"curl":"rest")}>休む</button>}
    {s.prop==="ball"&&<button type="button" onClick={()=>ask("play")}>ボール</button>}
   </div>
  </div>;

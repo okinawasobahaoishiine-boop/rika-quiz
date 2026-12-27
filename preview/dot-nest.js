@@ -440,9 +440,9 @@ function startFamily(C,o){
  const px=x+face*stride*z*d,u=part?Math.min(1,elapsed/part[1]):0,fly=k==='flyKey'?Math.sin(Math.PI*u)**2*(42+6*Math.sin(6*Math.PI*u)):0
  c.drawImage(assets.bg,0,0,650,433)
  if(prop&&!((action==='play'&&prop==='ball')||(action==='study'&&prop==='desk')||(action==='rest'&&prop==='cushion')))drawProp(prop)
- if(action==='study')drawProp('desk');
+ if(action==='study'&&prop==='desk')drawProp('desk');
  if(action==='rest'&&prop==='cushion')drawProp('cushion');
- if(action==='play'){if(part?.[3]==='ball')ballX=ballStart+(ballEnd-ballStart)*(1-Math.pow(1-u,3));drawProp('ball',ballX)}
+ if(action==='play'&&prop==='ball'){if(part?.[3]==='ball')ballX=ballStart+(ballEnd-ballStart)*(1-Math.pow(1-u,3));drawProp('ball',ballX)}
  c.save();c.translate(px,382);c.scale(z,z);c.fillStyle='#48281932';c.beginPath();c.ellipse(10,0,k==='walk'||k==='stand'?90:61,8,0,0,Math.PI*2);c.fill();c.restore()
  c.save();c.translate(px,382-z*fly);c.scale((k==='front'?1:face)*z,z);c.translate(-192,-222)
  Tailor.render(c,assets[k],o,k,k==='walk'?f:k.endsWith('Key')?u:clock,k==='walk'?Math.min(1,Math.min(f,cycles-f)*6):1)
@@ -453,7 +453,7 @@ function startFamily(C,o){
  function advance(dt){
  clock+=dt;elapsed+=dt;heart=Math.max(0,heart-dt)
  while(seq.length&&elapsed>=seq[0][1]){let [k,t,n,tag]=seq.shift();elapsed-=t;if(k==='walk')x+=face*(n||2)*stride*z;if(tag==='ball')ballX=ballEnd}
- if(!seq.length&&!loading){if(pending){const q=pending;pending=null;request(q)}else{action='idle';if(!paused&&clock>=nextAuto){nextAuto=clock+8+Math.random()*6;request((['walk','walk','quarter','study','rest',...(prop==='ball'?['play']:[])])[Math.floor(Math.random()*(prop==='ball'?6:5))])}}}
+ if(!seq.length&&!loading){if(pending){const q=pending;pending=null;request(q)}else{action='idle';if(!paused&&clock>=nextAuto){nextAuto=clock+8+Math.random()*6;const choices=['walk','walk','quarter',...(prop==='desk'?['study']:[]),...(['mat','cushion'].includes(prop)?['rest']:[]),...(prop==='ball'?['play']:[])];request(choices[Math.floor(Math.random()*choices.length)])}}}
  paint()
  }
  function tick(now){if(disposed)return
@@ -469,6 +469,7 @@ function startFamily(C,o){
  return [['quarter',.34],...(id==='dog'?[['side',.21]]:[]),['stand',.16],['walk',n*N/60,n],['stand',.23],...(id==='dog'?[['side',.22]]:[]),['quarter',.32]]
  }
  async function request(k){
+ if((k==='study'&&prop!=='desk')||(k==='play'&&prop!=='ball')||(['rest','sleep','curl','sit'].includes(k)&&!['mat','cushion'].includes(prop)))return false;
  if(!assets.front||!assets.bg||loading||seq.length){pending=k;return}
  nextAuto=clock+9+Math.random()*5
  const token=++serial;loading=true
@@ -477,7 +478,7 @@ function startFamily(C,o){
  else if(k==='walk'){goal=x<325?475:175;activity='walk';next=walkTo(goal)}
  else if(k==='play'){activity='play';ballX=x<325?490:145;ballStart=ballX;ballEnd=x<325?560:90;goal=ballX+(ballX>x?-70:70);next=[...walkTo(goal),['stand',.35], [id==='dog'?'side':key,id==='dog'?1.25:1.7,0,'ball'],['quarter',.4]]}
  else if(k==='study'){activity='study';goal=400;next=[...walkTo(goal),['quarter',.5],['front',3.2]]}
- else if(['rest','sleep','curl','sit'].includes(k)){activity='rest';goal=188;next=[...walkTo(goal),['quarter',.6],['front',3.1]]}
+ else if(['rest','sleep','curl','sit'].includes(k)){activity='rest';goal=prop==='mat'?325:157;next=[...walkTo(goal),['quarter',.6],['front',3.1]]}
  else if(k==='front')next=[]
  else if(k==='quarter')next=[['quarter',1.2]]
  else if(k==='stand')next=[['quarter',.34],['stand',1.15],['quarter',.36]]
@@ -944,7 +945,7 @@ const ctx=C.getContext("2d"),speech={},statusEl={},auto={checked:true},MANIFEST=
 },DATA=new Proxy({},{get:(_,key)=>"preview/family/white/"+key});let disposed=false,raf=0;
 const assets=new Map(), pending=new Map();
 function load(name){if(assets.has(name))return Promise.resolve(assets.get(name));if(pending.has(name))return pending.get(name);const p=new Promise((ok,fail)=>{const i=new Image;i.onload=()=>{assets.set(name,i);pending.delete(name);ok(i)};i.onerror=fail;i.src=DATA[name]});pending.set(name,p);return p}
-const baseNames=['habitat.jpg','rug.webp','cushion.webp','ball.webp','bench.webp','desk.webp','sofa.webp'];
+const baseNames=['habitat.jpg',...(['mat','cushion','ball','bench','desk','sofa'].includes(opts.prop)?[(opts.prop==='mat'?'rug':opts.prop)+'.webp']:[])];
 const pinned=new Set(baseNames); let serial=0;
 const timings={Walk:.198111*320*.83*Nest.z(opts.stage),Trot:.537*320*.83*Nest.z(opts.stage),Run:1.409*320*.83*Nest.z(opts.stage)};
 const scale=Nest.z(opts.stage);
@@ -1009,7 +1010,7 @@ function launch(action,target){
   enqueue([...pre,...seq,step('idleRun',v/2,1,null,f),step('Run',v,1,null,f),step('runIdle',v/2,1,null,f),...toFront('stand')],'run','よーい、そーれ！');return
  }
  if(action==='sleep'||action==='curl'){
-  ballX=510;ballVX=0;let seq=moveTo(190,'Walk',337),f=faceOf(seq);
+  ballX=510;ballVX=0;let seq=moveTo(opts.prop==='mat'?326:190,'Walk',337),f=faceOf(seq);
   const wait=action==='curl'?0:1;
   enqueue([...turnPrefix(f),...seq,step('idleSit'),step('sitSleep'),...(wait?[step('Sleep')]:[]),step('sleepCurl'),step('Curl',0,3),step('curlSleep'),step('sleepSit'),step('sideFront')],action,action==='curl'?'まるくなって、おやすみ。':'ふかふかのクッションでお昼寝…');return
  }
@@ -1017,6 +1018,7 @@ function launch(action,target){
  if(action==='play'){ballX=pos<330?505:145;ballVX=0;let dest=ballX+(pos<330?-54:54),seq=moveTo(dest,'Trot'),f=faceOf(seq);enqueue([...turnPrefix(f),...seq,step('Swipe'),step('Meow'),...toFront('stand')],'play','ボールを見つけたよ！');return}
 }
 function request(action,target){
+ if((action==='study'&&opts.prop!=='desk')||(action==='play'&&opts.prop!=='ball')||(['sleep','curl'].includes(action)&&!['mat','cushion'].includes(opts.prop)))return false;
  if(current==='FrontIdle'&&(!plan.length||mode==='sit')){plan=[];pendingAction=null;launch(action,target);return}
  pendingAction={action,target};if(normalizing)return;
  // Wait for the active motion cycle to finish before returning to the normal front pose.
@@ -1032,17 +1034,17 @@ function process(dt){
  if(el>=p.t){if(p.flipAfter!==undefined)dir=p.flipAfter;plan.shift();
   if(pendingAction&&!normalizing){const pose=endPose[p.name]||'front';plan=toFront(pose);normalizing=true;mode='turning';label()}
   startPart()}
- }else if(auto.checked&&!paused&&clock>=nextAuto){const choices=['walk','sit','study','sleep','curl','praise',...(opts.prop==='ball'?['play']:[])];request(choices[Math.floor(Math.random()*choices.length)]);nextAuto=clock+7}
+ }else if(auto.checked&&!paused&&clock>=nextAuto){const choices=['walk','sit','praise',...(opts.prop==='desk'?['study']:[]),...(['mat','cushion'].includes(opts.prop)?['sleep','curl']:[]),...(opts.prop==='ball'?['play']:[])];request(choices[Math.floor(Math.random()*choices.length)]);nextAuto=clock+7}
  if(ballVX){ballX+=ballVX*dt;ballVX*=Math.pow(.04,dt);ballX=Math.max(140,Math.min(555,ballX));if(Math.abs(ballVX)<.3)ballVX=0}
 }
 function render(){
  const h=assets.get('habitat.jpg');if(h)ctx.drawImage(h,0,0,650,433);else {ctx.fillStyle='#edddbb';ctx.fillRect(0,0,650,433)}
- if(opts.prop==='sofa')img('sofa.webp',28,169,220);if(opts.prop==='mat')img('rug.webp',222,309,208);if(opts.prop==='bench')img('bench.webp',464,173,148);if(opts.prop==='desk'||mode==='study')img('desk.webp',470,223,133);if(opts.prop==='cushion')img('cushion.webp',90,285,185);
- const b=assets.get('ball.webp');if(b&&(mode==='play'||opts.prop==='ball'))ctx.drawImage(b,ballX-27,382-49,54,54*b.height/b.width);
+ if(opts.prop==='sofa')img('sofa.webp',28,169,220);if(opts.prop==='mat')img('rug.webp',222,309,208);if(opts.prop==='bench')img('bench.webp',464,173,148);if(opts.prop==='desk')img('desk.webp',470,223,133);if(opts.prop==='cushion')img('cushion.webp',90,285,185);
+ const b=assets.get('ball.webp');if(b&&opts.prop==='ball')ctx.drawImage(b,ballX-27,382-49,54,54*b.height/b.width);
  // visible floor contact shadow, follows the cat continuously
  ctx.save();ctx.translate(pos,ground+2);ctx.scale(1,.19);const g=ctx.createRadialGradient(0,0,5,0,0,78);g.addColorStop(0,'#5545324a');g.addColorStop(1,'#55453200');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,78,0,Math.PI*2);ctx.fill();ctx.restore();
  const t=phase();let y=ground;if(['sleep','curl'].includes(mode)){statusEl.textContent=current==='Curl'?'まんまる…':current==='Sleep'?'すやすや…':current==='sleepCurl'?'丸まっています':'クッションへ'}
- if(['Sleep','Curl','sleepCurl','curlSleep'].includes(current))y=ground+8;else if(current==='sitSleep')y=ground+8*Math.min(1,t/MANIFEST.sitSleep.duration);else if(current==='sleepSit')y=ground+8*(1-Math.min(1,t/MANIFEST.sleepSit.duration)); // cushion surface
+ if(opts.prop==='cushion'&&['Sleep','Curl','sleepCurl','curlSleep'].includes(current))y=ground+8;else if(opts.prop==='cushion'&&current==='sitSleep')y=ground+8*Math.min(1,t/MANIFEST.sitSleep.duration);else if(opts.prop==='cushion'&&current==='sleepSit')y=ground+8*(1-Math.min(1,t/MANIFEST.sleepSit.duration)); // cushion surface
  sprite(current,t,pos,y,dir);C.dataset.motion=current;C.dataset.mode=mode;
  if(clock-heartAt<2.2){const u=(clock-heartAt)/2.2;ctx.save();ctx.globalAlpha=1-u;ctx.font='26px sans-serif';ctx.fillText('♥',pos+dir*35,ground-145-u*30);ctx.fillStyle='#c78571';ctx.fillText('♥',pos+dir*58,ground-130-u*48);ctx.restore()}
  if(['Sleep','Curl'].includes(current)){ctx.fillStyle='#437c79';ctx.font='bold 15px system-ui';ctx.fillText('Z z',pos+dir*55,ground-80+Math.sin(clock*3)*3)}

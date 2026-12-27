@@ -23,9 +23,9 @@ function VerifiedPetRoomScene({s,id,beachScene,beachTask,arrived,status,react,be
   <div className="buddy-room-care" role="group" aria-label="動きの表示">
    <button type="button" aria-pressed={want==="base"} onClick={()=>setWant("base")}>進化した姿</button>
    <button type="button" aria-pressed={want==="okupon"} onClick={()=>setWant("okupon")}>今までの動き</button>
-   <button type="button" aria-pressed={want==="okupon-v2"} onClick={()=>setWant("okupon-v2")}>新しい10動作</button>
+   <button type="button" aria-pressed={want==="okupon-v2"} onClick={()=>setWant("okupon-v2")}>新しい動作</button>
   </div>
-  <small>※新しい10動作はテスト版・調整中。基本の姿で動きを一時表示します。</small>
+  <small>※新しい動作はテスト版・調整中。基本の姿で動きを一時表示します。</small>
  </div>}
  {mode?<VerifiedPetCanvasRoom key={mode+":"+(s.prop||"none")} mode={mode} s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction} fallback={children}/>:children}
  </>;
@@ -57,9 +57,9 @@ function VerifiedPetCanvasRoom({mode,s,id,beachScene,beachTask,arrived,status,re
  },[ready,beachTask?.seq,actions]);
  if(failed)return <><p className="buddy-verified-note" role="status">専用原画を読み込めなかったので、今までの姿で表示しています。</p>{mode==="okupon-v2"?<VerifiedPetCanvasRoom key="fallback-v1" mode="okupon" s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction} fallback={fallback}/>:fallback}</>;
  const prop=["mat","cushion","ball"].includes(s.prop)?s.prop:"";
- const src=(typeof SCIENCE_IS_PREVIEW!=="undefined"&&SCIENCE_IS_PREVIEW?"../":"")+(mode==="okupon-v2"?"pet-motion-v2/okupon/index.html?prop="+encodeURIComponent(prop)+"&v=20261228-1":"pet-motion-v1/"+mode+"/index.html?prop="+encodeURIComponent(prop)+"&v=20261224-1");
+ const src=(typeof SCIENCE_IS_PREVIEW!=="undefined"&&SCIENCE_IS_PREVIEW?"../":"")+(mode==="okupon-v2"?"pet-motion-v2/okupon/index.html?prop="+encodeURIComponent(prop)+"&v=20261228-3":"pet-motion-v1/"+mode+"/index.html?prop="+encodeURIComponent(prop)+"&v=20261228-furniture1");
  const friends=[...new Set((s.friends||[]).map(buddySpecies))].filter(f=>f!==buddySpecies(id)).slice(0,2);
- const names=mode==="cat"?{walk:"散歩",bed:"寝る",groom:"毛づくろい",stretch:"伸び",ball:"ボール遊び"}:mode==="okupon-v2"?{walk:"散歩",run:"走る",sit:"座る",wave:"手を振る",cheer:"喜ぶ",eat:"食事",rest:"眠る",study:"机で勉強",ball:"ボール遊び",demo:"食事・睡眠"}:{walk:"散歩",rest:"休む",study:"机で勉強",ball:"ボール遊び"};
+ const names=mode==="cat"?{walk:"散歩",bed:"寝る",groom:"毛づくろい",stretch:"伸び",ball:"ボール遊び"}:mode==="okupon-v2"?{walk:"散歩",run:"走る",sit:"地面に座る",wave:"正面で手を振る",cheer:"正面で喜ぶ",rest:"置いた家具で休む",ball:"ボール遊び"}:{walk:"散歩",rest:"休む",study:"机で勉強",ball:"ボール遊び"};
  return <div ref={beachScene} className="buddy-verified-motion" data-motion-mode={mode}>
   <div className="buddy-verified-canvas" style={{aspectRatio:mode==="cat"||mode==="okupon-v2"?"820/480":"650/433"}}>
    <iframe title={mode==="cat"?"白猫の連続原画":"基本オクポンの連続原画"} ref={iframe} src={src} onLoad={()=>message("hello")} loading="eager"/>
@@ -71,7 +71,7 @@ function VerifiedPetCanvasRoom({mode,s,id,beachScene,beachTask,arrived,status,re
    <button type="button" disabled={!ready} onClick={()=>{setAuto(false);message("auto",{enabled:false})}}>停止</button>
    {Object.entries(names).filter(([g])=>actions.includes(g)).map(([g,label])=><button key={g} type="button" onClick={()=>message("act",{goal:g})}>{label}</button>)}
   </div>
-  {mode==="cat"&&<small className="buddy-verified-note">白猫の筆記アニメは未対応です。「いっしょに勉強」から今日の5問へ進めます。</small>}
-  {prop!=="ball"&&<small className="buddy-verified-note">ボール遊びは「家具」で遊びボールを置くと使えます。</small>}
+  {mode==="cat"&&<small className="buddy-verified-note">「いっしょに勉強」から今日の5問へ進めます。</small>}
+  {mode==="okupon-v2"&&<small className="buddy-verified-note">置いてある家具に対応した動きだけが表示されます。</small>}
  </div>;
 }
