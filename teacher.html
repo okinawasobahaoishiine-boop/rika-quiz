@@ -99,10 +99,9 @@
       .history-list li { grid-template-columns:1fr auto; gap:5px 12px; }
       .history-list li small { grid-column:1/-1; grid-row:2; }
     }
-    .roster-panel{margin:0 0 16px}.roster-panel table{min-width:710px}.roster-panel th,.roster-panel td{white-space:normal}
+    .roster-panel{margin:0 0 16px}.roster-panel table{min-width:305px;table-layout:fixed}.roster-panel th,.roster-panel td{white-space:normal}
     .roster-panel .moment{font-variant-numeric:tabular-nums;font-size:13px;line-height:1.45}.roster-panel .muted{color:var(--muted);font-size:11px}
     .roster-note{margin:0;padding:10px 16px;color:var(--muted);font-size:12px;line-height:1.6;background:#f7f9fa}
-    @media(max-width:700px){.roster-panel .table-wrap{overflow:visible}.roster-panel table,.roster-panel tbody{display:block;min-width:0;width:100%}.roster-panel thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}.roster-panel tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}.roster-panel td{display:block;min-width:0;border:0;padding:0;font-size:13px;overflow-wrap:anywhere}.roster-panel td[data-label]:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:700}.roster-panel .roster-identity,.roster-panel .roster-action,.roster-panel .roster-empty{grid-column:1/-1}.roster-panel .roster-identity{display:flex;align-items:center;gap:9px}.roster-panel .roster-identity .student-name{font-size:16px}.roster-panel .roster-identity .code{margin-left:auto}.roster-panel td:nth-child(4){grid-column:1/-1}}
     .roster-controls{display:flex;flex-direction:column;gap:12px;padding:14px;margin-bottom:16px}
     .grade-buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
     .grade-button{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 7px;padding:10px 4px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:800;white-space:normal}
@@ -114,6 +113,14 @@
     .roster-controls-grid select,.roster-controls-grid input{min-width:0}
     .roster-controls .btn{white-space:nowrap}
     .roster-controls-grid button{min-height:42px}
+    .roster-panel table th:first-child{width:24%}.roster-panel table th:nth-child(2),.roster-panel table th:nth-child(3){width:25%}.roster-panel table th:nth-child(4),.roster-panel table th:nth-child(5){width:13%}
+    .roster-panel th,.roster-panel td{padding:10px 9px;vertical-align:middle}
+    .roster-panel td:first-child,.roster-panel th:first-child{position:sticky;left:0;background:var(--paper);z-index:1}
+    .roster-panel th:first-child{background:#f7f9fa}.roster-panel td:first-child{box-shadow:1px 0 0 var(--line)}
+    .roster-panel td .student-name{overflow-wrap:anywhere}.roster-panel .perfect-count{text-align:center;color:var(--teal);font-size:18px;font-weight:850}.roster-panel .practice-count{color:var(--ink)}.roster-panel .perfect-count small{font-size:11px;font-weight:normal}
+    .roster-panel .moment{word-break:normal;overflow-wrap:anywhere}
+    .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mode-card{border:1px solid var(--line);border-radius:6px;background:#f7f9fa}.mode-card h4{margin:0 0 8px}.mode-card p{font-size:12px;margin:6px 0;color:var(--muted)}.mode-numbers{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.mode-numbers b{color:var(--teal);font-size:17px}.mode-numbers span{font-size:12px}
+    @media(max-width:700px){.roster-panel th,.roster-panel td{padding:7px 4px;font-size:12px}.roster-panel .sort-header{font-size:10px;line-height:1.25;padding:4px 0;gap:2px;min-height:36px;white-space:normal}.roster-panel .sort-header .sort-arrow{font-size:9px}.roster-panel .moment{font-size:11px;line-height:1.4}.roster-panel .student-name{font-size:12px}.roster-panel .tag{padding:1px 4px;font-size:10px}.roster-panel .perfect-count{font-size:15px}.roster-panel .perfect-count small{font-size:9px}}
     .sort-group{display:grid;gap:6px;min-width:0}
     .sort-direction{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
     .sort-direction button{border:1px solid #b8c4cb;border-radius:6px;background:#fff;color:var(--ink);font-weight:750;font-size:13px;padding:4px 7px;min-height:42px;white-space:normal}
@@ -130,7 +137,6 @@
       .roster-controls-grid>label,.roster-controls-grid>.sort-group{grid-column:1/-1}
       .sort-group{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
     }
-    @media(max-width:700px){#rosterHeader{display:none}}
     @media(max-width:430px){.sort-group{grid-template-columns:minmax(0,1fr)}.sort-direction button{min-height:44px}.grade-button{font-size:13px}}
 
    .analysis-panel{margin:16px 0;padding:16px;overflow:auto}.analysis-panel table{min-width:720px}.analysis-panel small{color:var(--muted)}.analysis-tags{display:flex;flex-wrap:wrap;gap:8px}.analysis-tags b{background:#eaf3f5;padding:5px 10px;border-radius:8px}.analysis-panel td{white-space:nowrap}.weak{color:#a32323;font-weight:bold}.small{color:#945e0b}.unseen,.unknown,.partial{color:#65747b}.assessed{color:#177054}
@@ -187,6 +193,8 @@
               <option value="accuracy">正答率</option>
               <option value="records">学習回数</option>
               <option value="questions">解答数</option>
+              <option value="testperfect">テスト満点回数</option>
+              <option value="practiceperfect">練習満点回数</option>
             </select></label>
             <input type="hidden" id="rosterSort" value="name" />
             <div class="sort-direction hidden" id="sortDirection" role="group" aria-label="並び順">
@@ -211,13 +219,11 @@
         <div class="panel-body" style="padding-top:9px;padding-bottom:9px"><p id="sortReadout" class="sort-readout" aria-live="polite">学年・名前順</p></div>
         <p id="rosterNote" class="roster-note">※テスト版・調整中　登録済み全生徒を学年・名前順で表示します。</p>
         <div class="table-wrap"><table><thead id="rosterHeader"><tr>
-<th><button type="button" class="sort-header" data-sort-key="name" aria-pressed="true">生徒・学年 <span class="sort-arrow" aria-hidden="true">✓</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="name" aria-pressed="true">生徒 <span class="sort-arrow" aria-hidden="true">✓</span></button></th>
 <th><button type="button" class="sort-header" data-sort-key="question" aria-pressed="false">最終解答 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
-<th><button type="button" class="sort-header" data-sort-key="game" aria-pressed="false">最終ゲーム操作 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
-<th><button type="button" class="sort-header" data-sort-key="action" aria-pressed="false">最後の行動 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
-<th><button type="button" class="sort-header" data-sort-key="records" aria-pressed="false">学習回数 <span class="sort-arrow" aria-hidden="true">↕</span></button><button type="button" class="sort-header sort-header-secondary" data-sort-key="questions" aria-pressed="false">解答数 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
-<th><button type="button" class="sort-header" data-sort-key="accuracy" aria-pressed="false">正答率 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
-</tr></thead><tbody id="studentRows"></tbody></table></div>
+<th><button type="button" class="sort-header" data-sort-key="game" aria-pressed="false">最終ゲーム <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="testperfect" aria-pressed="false">テスト<br>満点 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="practiceperfect" aria-pressed="false">練習<br>満点 <span class="sort-arrow" aria-hidden="true">↕</span></button></th></tr></thead><tbody id="studentRows"></tbody></table></div>
       </section>
       <section class="panel analysis-panel" aria-label="学習分析">
 <h3>学習分析（理科）</h3><p class="legend"><b>※テスト版・調整中</b>　新しい分析・アラート・ランキングの指標は確認・調整中です。</p><div class="analysis-tags"><label>表示 <select id="analysisView"><option value="school">塾全体</option><option value="grade">学年全体</option><option value="individual">生徒個別</option></select></label>
@@ -274,12 +280,22 @@
     const scoreClass = value => value >= 80 ? "score-good" : value >= 60 ? "score-watch" : "score-low";
 
     function recordsFor(studentId) { return state.records.filter(record => record.student_id === studentId); }
+    function modeSummary(list){
+      const out={test:{attempts:0,perfect:0,total:0,correct:0,retry:0,last:""},practice:{attempts:0,perfect:0,total:0,correct:0,retry:0,last:""},unknown:0};
+      for(const r of list){
+        const mode=r.quiz_mode,n=Number(r.total_count),c=Number(r.correct_count);
+        if(!["test","practice"].includes(mode)||r.total_count==null||r.correct_count==null||!Number.isInteger(n)||n<=0||!Number.isInteger(c)||c<0||c>n){out.unknown++;continue;}
+        const m=out[mode];m.attempts++;m.total+=n;m.correct+=c;if(c===n)m.perfect++;if(r.is_retry)m.retry++;
+        if(validTime(r.completed_at)&&(!m.last||Date.parse(r.completed_at)>Date.parse(m.last)))m.last=r.completed_at;
+      }
+      return out;
+    }
     function studentStat(studentId) {
       const list = recordsFor(studentId);
       const total = list.reduce((sum, record) => sum + Number(record.total_count || 0), 0);
       const correct = list.reduce((sum, record) => sum + Number(record.correct_count || 0), 0);
       const last = list.reduce((latest, record) => !latest || new Date(record.completed_at) > new Date(latest) ? record.completed_at : latest, "");
-      return { list, total, correct, accuracy:pct(correct, total), last };
+      return { list, total, correct, accuracy:pct(correct, total), last, modes:modeSummary(list) };
     }
     const knownTime=value=>validTime(value)?{date:jstDay(value),exact:Date.parse(value)}:null;
     function latestKnown(values){return values.filter(Boolean).sort((a,b)=>b.exact-a.exact)[0]||null;}
@@ -308,7 +324,9 @@
       action:{label:"最後の行動",first:"new",second:"old",firstLabel:"新しい順",secondLabel:"古い順"},
       accuracy:{label:"正答率",first:"low",second:"high",firstLabel:"低い順",secondLabel:"高い順"},
       records:{label:"学習回数",first:"high",second:"low",firstLabel:"多い順",secondLabel:"少ない順"},
-      questions:{label:"解答数",first:"high",second:"low",firstLabel:"多い順",secondLabel:"少ない順"}
+      questions:{label:"解答数",first:"high",second:"low",firstLabel:"多い順",secondLabel:"少ない順"},
+      testperfect:{label:"テスト満点回数",first:"high",second:"low",firstLabel:"多い順",secondLabel:"少ない順"},
+      practiceperfect:{label:"練習満点回数",first:"high",second:"low",firstLabel:"多い順",secondLabel:"少ない順"}
     };
     function currentSort(){const [key,way]=String($("rosterSort").value||"name").split("-");return {key:Object.hasOwn(sortSpecs,key)?key:"name",way};}
     function setSort(key,way){
@@ -338,6 +356,8 @@
       else if(kind==="accuracy")d=numberOrder(a.stat.total?a.stat.correct/a.stat.total:null,b.stat.total?b.stat.correct/b.stat.total:null,direction);
       else if(kind==="records")d=numberOrder(a.stat.list.length,b.stat.list.length,direction);
       else if(kind==="questions")d=numberOrder(a.stat.total,b.stat.total,direction);
+      else if(kind==="testperfect")d=numberOrder(a.stat.modes.test.perfect,b.stat.modes.test.perfect,direction);
+      else if(kind==="practiceperfect")d=numberOrder(a.stat.modes.practice.perfect,b.stat.modes.practice.perfect,direction);
       return d||nameOrder(a.profile,b.profile);
     }
     function rosterFilter(row,filter,now=Date.now()){
@@ -432,9 +452,13 @@
       const filter=$("rosterFilter").value;
       const filterNote=filter==="no-game"?"　記録機能の開始前や未同期も含みます。ゲーム未利用とは限りません。":filter==="inactive"?"　最後の解答記録がある生徒だけが対象です。時刻不明の場合は8日以上前の日付を対象とします。":filter==="no-study"?"　アプリで取得できる問題記録がない生徒（未同期を含む）です。":filter==="weak-score"?"　取得済み20問以上の全履歴による目安です。正式成績ではありません。":"";
       const unavailableFilter=(!state.activityAvailable&&["inactive","no-game","no-study"].includes(filter))||(!state.complete&&["inactive","no-study","weak-score"].includes(filter));
-      $("rosterNote").textContent=unavailableFilter?"この絞り込みの判定に必要なデータを取得できません。更新してから再確認してください。":(state.activityAvailable?"※テスト版・調整中　最終解答と理科ペットの最終操作を表示します。アプリを開いただけの行動は対象外です。未記録は末尾、旧解答記録は日付のみで比較します。":"※テスト版・調整中　最新活動の取得不可。未記録と決めつけず、過去の問題記録は日付のみ表示します。")+filterNote;
-      $("studentRows").innerHTML = rows.length ? rows.map(({profile,stat})=>{const a=activityView(profile,stat);return `<tr data-student-id="${escapeHtml(profile.id)}" tabindex="0"><td class="roster-identity"><div class="student-name">${escapeHtml(profile.display_name||"名前なし")}</div><span class="tag">${escapeHtml(profile.school_grade||"学年未登録")}</span><div class="code">${escapeHtml(profile.student_code||"")}</div></td><td class="moment" data-label="最終解答">${escapeHtml(a.question)}</td><td class="moment" data-label="最終ゲーム操作">${escapeHtml(a.game)}</td><td class="roster-action moment" data-label="最後の行動">${escapeHtml(a.last)}</td><td data-label="記録">${stat.list.length}回・${stat.total}問</td><td data-label="正答率" class="${scoreClass(stat.accuracy)}">${stat.total?stat.accuracy+"%":"—"}</td></tr>`}).join(""):`<tr><td colspan="6" class="empty-note roster-empty">条件に合う生徒はまだいません。</td></tr>`;
+      $("rosterNote").textContent=unavailableFilter?"この絞り込みの判定に必要なデータを取得できません。更新してから再確認してください。":(state.activityAvailable?"※テスト版・調整中　最終解答と理科ペットの最終操作を表示します。アプリを開いただけの行動は対象外です。未記録は末尾、旧解答記録は日付のみで比較します。満点は取得済みの過去記録を含みます。生徒名を押すと詳細が開きます。":"※テスト版・調整中　最新活動の取得不可。未記録と決めつけず、過去の問題記録は日付のみ表示します。")+filterNote;
+      $("studentRows").innerHTML = rows.length ? rows.map(({profile,stat})=>{const a=activityView(profile,stat);return `<tr data-student-id="${escapeHtml(profile.id)}" tabindex="0"><td class="roster-identity"><div class="student-name">${escapeHtml(profile.display_name||"名前なし")}</div><span class="tag">${escapeHtml(profile.school_grade||"学年未登録")}</span></td><td class="moment" data-label="最終解答">${escapeHtml(a.question)}</td><td class="moment" data-label="最終ゲーム">${escapeHtml(a.game)}</td><td class="perfect-count" data-label="テスト満点">${stat.modes.test.perfect}<small>回</small></td><td class="perfect-count practice-count" data-label="練習満点">${stat.modes.practice.perfect}<small>回</small></td></tr>`}).join(""):`<tr><td colspan="5" class="empty-note roster-empty">条件に合う生徒はまだいません。</td></tr>`;
       document.querySelectorAll("[data-student-id]").forEach(row=>{row.addEventListener("click",()=>openStudent(row.dataset.studentId));row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openStudent(row.dataset.studentId)}})});
+    }
+    function modeDetails(modes){
+      const item=(key,label)=>{const m=modes[key];return '<article class="panel-body mode-card"><h4>'+label+'</h4><div class="mode-numbers"><b>満点 '+m.perfect+'回</b><span>学習 '+m.attempts+'回</span></div><p>解答 '+m.total+'問 ／ 正答率 '+(m.total?pct(m.correct,m.total)+"%":"—")+'</p><p>解き直し '+m.retry+'回 ／ 最終記録日 '+day(m.last)+'</p></article>';};
+      return '<section><h4>モード別学習記録（過去分を含む）</h4><div class="mode-grid">'+item("test","テストモード")+item("practice","練習モード")+'</div><p class="legend">特別アイスの累計達成回数：'+Math.floor(modes.test.perfect/5)+'回（テスト満点5回ごと）。渡した数・通知の管理は別途準備中。練習満点はアイス対象外。'+(modes.unknown?" モード不明・無効 "+modes.unknown+"件は別扱いです。":"")+'</p></section>';
     }
     function openStudent(studentId) {
       if(!state.authorized)return;
@@ -451,7 +475,7 @@
       $("detailName").textContent = profile.display_name || "名前なし";
       $("detailMeta").textContent = `${profile.school_grade} / ${profile.student_code || ""}`;
       const a=activityView(profile,stat);
-      $("detailBody").innerHTML = `<section class="detail-stats"><div class="detail-stat">最終解答<b>${escapeHtml(a.question)}</b></div><div class="detail-stat">最終ゲーム操作<b>${escapeHtml(a.game)}</b></div><div class="detail-stat" style="grid-column:1/-1">最後の行動<b>${escapeHtml(a.last)}</b></div><div class="detail-stat">学習記録<b>${stat.list.length}回</b></div><div class="detail-stat">解答数<b>${stat.total}問</b></div><div class="detail-stat">正答率<b class="${scoreClass(stat.accuracy)}">${stat.total ? stat.accuracy + "%" : "-"}</b></div></section><section><h4>分野別の正答率</h4>${fieldHtml}</section><section><h4>最近の学習記録</h4><ul class="history-list">${recent.length ? recent.map(record => `<li><small>${day(record.completed_at)} / ${escapeHtml(recordType(record.activity_type))} / ${escapeHtml(record.quiz_mode === "practice" ? "練習モード" : "テストモード")}</small><span>${escapeHtml(record.unit || "学習記録")}</span><span class="history-score ${scoreClass(pct(record.correct_count,record.total_count))}">${record.correct_count}/${record.total_count}</span></li>`).join("") : "<li>まだ学習記録はありません。</li>"}</ul></section>`;
+      $("detailBody").innerHTML = `<section class="detail-stats"><div class="detail-stat">最終解答<b>${escapeHtml(a.question)}</b></div><div class="detail-stat">最終ゲーム操作<b>${escapeHtml(a.game)}</b></div><div class="detail-stat" style="grid-column:1/-1">最後の行動<b>${escapeHtml(a.last)}</b></div><div class="detail-stat">学習記録<b>${stat.list.length}回</b></div><div class="detail-stat">解答数<b>${stat.total}問</b></div><div class="detail-stat">正答率<b class="${scoreClass(stat.accuracy)}">${stat.total ? stat.accuracy + "%" : "-"}</b></div></section>${modeDetails(stat.modes)}<section><h4>分野別の正答率</h4>${fieldHtml}</section><section><h4>最近の学習記録</h4><ul class="history-list">${recent.length ? recent.map(record => `<li><small>${day(record.completed_at)} / ${escapeHtml(recordType(record.activity_type))} / ${escapeHtml(record.quiz_mode === "practice" ? "練習モード" : record.quiz_mode === "test" ? "テストモード" : "モード不明")}</small><span>${escapeHtml(record.unit || "学習記録")}</span><span class="history-score ${scoreClass(pct(record.correct_count,record.total_count))}">${record.correct_count}/${record.total_count}</span></li>`).join("") : "<li>まだ学習記録はありません。</li>"}</ul></section>`;
       const button=document.createElement("button");button.className="btn";button.textContent="この生徒の単元別分析・次の学習";button.onclick=()=>{$("studentDialog").close();$("analysisView").value="individual";$("analysisGrade").value=profile.school_grade;renderAnalysis();$("analysisPerson").value=profile.id;renderAnalysis();$("analyticsTable").scrollIntoView({behavior:"smooth"})};$("detailBody").prepend(button);
       $("studentDialog").showModal();
     }
