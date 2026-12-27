@@ -1,22 +1,35 @@
 function WrittenTraining({name,userGrade,cloudUser,onHome}){
  const W=window.RikaWritten,questions=window.RIKA_WRITTEN_BANK;
+ const [mode,setMode]=React.useState("registered");
  const [model,setModel]=React.useState(null),[error,setError]=React.useState(""),[busy,setBusy]=React.useState(false),[draft,setDraft]=React.useState(""),[historyLimit,setHistoryLimit]=React.useState(20),[problemLimit,setProblemLimit]=React.useState(30);
- const service=React.useRef(null),binding=React.useRef(""),working=React.useRef(false),alive=React.useRef(true),generation=React.useRef(0);
+ const service=React.useRef(null),binding=React.useRef(""),verifiedAccount=React.useRef(""),working=React.useRef(false),alive=React.useRef(true),generation=React.useRef(0);
  const verify=async()=>{
    const storedName=localStorage.getItem(N)||"",storedGrade=localStorage.getItem(G)||"",registered=localStorage.getItem(P)==="1";
-   if(!registered||storedName!==name||storedGrade!==userGrade)throw Error("登録情報が変わりました。理科ホームで再確認してください。");
    const scope=SCIENCE_IS_PREVIEW?"preview":"production";
+   if(mode==="guest"){
+     if(registered&&storedName&&["中1","中2","中3"].includes(storedGrade)){
+       if(storedName!==name||storedGrade!==userGrade)throw Error("登録情報が変わりました。理科ホームで再確認してください。");
+       return W.guestKey({scope,device:persistedId(DID),code:studentCode(),name:storedName,grade:storedGrade,registered:true});
+     }
+     // No profile: only this tab/session, never shared with registered or other tabs.
+     const slot=scope+":rikaWrittenGuestSessionV1";let id=sessionStorage.getItem(slot);if(!id){id=crypto.randomUUID();sessionStorage.setItem(slot,id);}
+     return W.guestKey({scope,session:id,registered:false});
+   }
+   if(!registered||storedName!==name||storedGrade!==userGrade)throw Error("登録済みの学習者情報がありません。端末だけで練習できます。");
    let account;
    if(SCIENCE_IS_PREVIEW)account="preview-local-fixture";
    else{
-     if(!sb||!cloudUser?.id)throw Error("登録済みの学習者を確認中です。ネット接続を確認して、もう一度開いてください。");
-     const {data,error}=await sb.auth.getSession();
-     if(error||data?.session?.user?.id!==cloudUser.id)throw Error("登録済みのアカウントを確認できません。先生に相談してください。");
-     account=cloudUser.id;
+     if(!sb)throw Error("登録アカウントを確認できません。端末だけで練習できます。");
+     // The app sets cloudUser only after syncing profiles and records; an existing local auth
+     // session can safely identify the same account without waiting for that unrelated sync.
+     const {data,error}=await W.withTimeout(sb.auth.getSession(),2200);
+     if(error||!data?.session?.user?.id||(cloudUser?.id&&data.session.user.id!==cloudUser.id))throw Error("登録アカウントを確認できません。端末だけで練習できます。");
+     account=data.session.user.id;
    }
+   verifiedAccount.current=account;
    return W.identityKey({scope,account,device:persistedId(DID),code:studentCode(),name:storedName,grade:storedGrade,registered});
  };
- const invalidate=()=>{generation.current++;working.current=false;const old=service.current;service.current=null;binding.current="";if(old)void old.close();};
+ const invalidate=()=>{generation.current++;working.current=false;const old=service.current;service.current=null;binding.current="";verifiedAccount.current="";if(old)void old.close();};
  const initialize=async()=>{
    const start=++generation.current;working.current=true;setBusy(true);setError("");setModel(null);setDraft("");
    try{
@@ -38,9 +51,9 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
    const storageChanged=e=>{if(e.key===null||[N,G,P,DID,SCODE].includes(e.key))conceal();};
    const checkFocus=async()=>{const key=binding.current;if(!key)return;try{if(await verify()!==key)conceal();}catch{conceal();}};
    window.addEventListener("storage",storageChanged);window.addEventListener("focus",checkFocus);
-   const subscription=!SCIENCE_IS_PREVIEW&&sb?.auth?.onAuthStateChange?.((_event,session)=>{if(binding.current&&session?.user?.id!==cloudUser?.id)conceal();});
+   const subscription=mode==="registered"&&!SCIENCE_IS_PREVIEW&&sb?.auth?.onAuthStateChange?.((event,session)=>{if(binding.current&&(event==="SIGNED_OUT"||(verifiedAccount.current&&session?.user?.id!==verifiedAccount.current)))conceal();});
    return()=>{alive.current=false;invalidate();window.removeEventListener("storage",storageChanged);window.removeEventListener("focus",checkFocus);subscription?.data?.subscription?.unsubscribe();};
- },[name,userGrade,cloudUser?.id]);
+ },[name,userGrade,mode,mode==="registered"?cloudUser?.id:null]);
  const act=async(action)=>{
    if(working.current||!service.current)return;working.current=true;setBusy(true);setError("");
    const start=generation.current,db=service.current;
@@ -59,7 +72,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
  const safelyStart=(type)=>{
    try{void act({type,newToken:token(),token:model?.active?.token});}catch(e){setError(e.message);}
  };
- if(!model)return <section className="wt-card" aria-labelledby="wt-title"><h1 id="wt-title">記述トレーニング</h1><p>学習記録は学習者別にこの端末だけに保存します。</p><p role="status">{busy?"登録情報・学習記録を確認中…":error||"学習記録を確認できません。"}</p><button className="wt-button" disabled={busy} onClick={initialize}>もう一度確認する</button><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>;
+ if(!model)return <section className="wt-card" aria-labelledby="wt-title"><h1 id="wt-title">記述トレーニング</h1><p>学習記録は学習者別にこの端末だけに保存します。</p><p role="status">{busy?"登録情報・学習記録を確認中…":error||"学習記録を確認できません。"}</p>{mode==="registered"?<><button className="wt-button wt-primary" onClick={()=>{invalidate();setModel(null);setMode("guest");}}>この端末で練習する（未登録・別履歴）</button><p className="wt-muted">通信なしでも問題を解けます。端末練習の履歴は登録済みの履歴と合算しません。</p></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setMode("registered");}}>登録済みの履歴を開く</button>}<button className="wt-button" disabled={busy} onClick={initialize}>もう一度確認する</button><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>;
  const {active,selection,events}=model;
  const available=W.filtered(questions,selection),units=W.catalogUnits(questions,selection),stat=W.stats(events),overview=W.summary(available,events),q=questions.find(x=>x.id===active?.qid);
  const revealed=active?.phase==="revealed"||active?.phase==="rated",rated=active?.phase==="rated",ratedEvent=rated?events.find(e=>e.token===active.token):null;
@@ -70,6 +83,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
    <div className="wt-head"><span>理科・記述の練習</span><span>全{questions.length}題</span></div>
    <h1 id="wt-title">記述トレーニング</h1>
    <p>まず自分の言葉で考え、模範解答と照らし合わせて自己評価します。</p>
+   {mode==="guest"?<><p className="wt-muted" role="status"><b>この端末で練習中（別履歴）</b>：登録済み履歴とは合算しません。未登録の場合はこのタブ内の履歴です。</p><button className="wt-button" onClick={()=>{invalidate();setModel(null);setMode("registered");}}>登録済みの履歴を開く</button></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setMode("guest");}}>この端末で練習する（別履歴）</button>}
    <div className="wt-selects">
     <label>学年<select aria-label="学年" value={selection.grade} disabled={busy} onChange={e=>act({type:"select",change:{grade:e.target.value,unit:"全小単元"}})}>{W.grades.map(x=><option key={x}>{x}</option>)}</select></label>
     <label>分野<select aria-label="分野" value={selection.field} disabled={busy} onChange={e=>act({type:"select",change:{field:e.target.value,unit:"全小単元"}})}>{W.fields.map(x=><option key={x}>{x}</option>)}</select></label>
@@ -107,6 +121,6 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
    </details>
    <details><summary>評価履歴（{filteredEvents.length}件）</summary>{filteredEvents.length===0?<p className="wt-muted">まだ評価がありません。</p>:<><ul className="wt-history">{filteredEvents.slice().reverse().slice(0,historyLimit).map(e=>{const item=questions.find(q=>q.id===e.qid);return <li key={e.token}><div><b>問{e.qid}　{item?.unit}</b><small>{e.day}</small></div><span className={"wt-badge wt-"+e.rating}>{W.Ratings[e.rating]}</span></li>;})}</ul>{filteredEvents.length>historyLimit&&<button className="wt-button" onClick={()=>setHistoryLimit(x=>x+20)}>さらに20件表示</button>}</>}</details>
   </section>
-  <section className="wt-card wt-note"><h2>記録の扱い</h2><p>記述の自己評価はこのブラウザ内の登録済み学習者情報にひも付きます。クラウド成績・通常の一問一答・連続学習・チケット・ペットには反映しません。バックアップ対象外で、機種変更・ブラウザ初期化・名前や学年、アカウント変更時には引き継げません。共有端末では別の生徒と同じ登録情報を共有しないでください。</p><p>苦手優先では、不明 → 曖昧 → 未着手 → 復習時期の順で、同じ練習内はなるべく未出題の問題を出します。</p><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>
+  <section className="wt-card wt-note"><h2>記録の扱い</h2><p>記述の自己評価はこのブラウザ内の学習者情報にひも付きます。端末練習の履歴は登録済み履歴から分離し、自動合算しません。未登録ではこのタブ内だけで再開でき、タブを閉じると引き継げません。クラウド成績・通常の一問一答・連続学習・チケット・ペットには反映しません。バックアップ対象外で、機種変更・ブラウザ初期化・名前や学年、アカウント変更時には引き継げません。共有端末では別の生徒と同じ登録情報を共有しないでください。</p><p>苦手優先では、不明 → 曖昧 → 未着手 → 復習時期の順で、同じ練習内はなるべく未出題の問題を出します。</p><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>
  </main>;
 }

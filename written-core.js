@@ -94,6 +94,16 @@
    return JSON.stringify([VERSION,scope,account,device,code,n,grade]);
  }
  async function identityKey(parts,cryptoImpl=globalThis.crypto){if(!cryptoImpl?.subtle)throw Error("安全な学習者識別に対応していない端末です。");const h=await cryptoImpl.subtle.digest("SHA-256",new TextEncoder().encode(identityParts(parts)));return Array.from(new Uint8Array(h),n=>n.toString(16).padStart(2,"0")).join("");}
+ async function guestKey(parts,cryptoImpl=globalThis.crypto){
+   if(!cryptoImpl?.subtle||!["preview","production"].includes(parts.scope))throw Error("安全な学習者識別に対応していない端末です。");
+   const values=parts.registered?["guest-profile",parts.scope,parts.device,parts.code,parts.name,parts.grade]:["guest-session",parts.scope,parts.session];
+   if(values.some(x=>typeof x!=="string"||!x))throw Error("端末練習の識別に失敗しました。");
+   const h=await cryptoImpl.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([VERSION,...values])));
+   return Array.from(new Uint8Array(h),n=>n.toString(16).padStart(2,"0")).join("");
+ }
+ function withTimeout(promise,ms=2200){
+   return new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error("登録確認に時間がかかっています。端末だけで練習できます。")),ms);Promise.resolve(promise).then(v=>{clearTimeout(t);resolve(v);},e=>{clearTimeout(t);reject(e);});});
+ }
  function connect(idb,key,qs,grade){
    if(!idb)throw Error("このブラウザでは学習記録を保存できません。");
    if(!/^[a-f0-9]{64}$/.test(key))throw Error("学習者を確認できません。");
@@ -122,5 +132,5 @@
    }
    return {read:()=>transact(null),apply:(a,now)=>transact(a,now),close:()=>open.then(db=>db.close()).catch(()=>{})};
  }
- return {Ratings,grades,fields,day,after,initial,filtered,catalogUnits,select,stats,summary,choose,validState,transition,identityParts,identityKey,connect};
+ return {Ratings,grades,fields,day,after,initial,filtered,catalogUnits,select,stats,summary,choose,validState,transition,identityParts,identityKey,guestKey,withTimeout,connect};
 });

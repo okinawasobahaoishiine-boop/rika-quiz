@@ -1788,7 +1788,7 @@ function ScienceApp() {
       setScr("ready");
     };
 
-  if (scr === "profile" || (!profileSaved && !["water-balance-explanation","refraction-explanation","blood-circulation-explanation","moon-phase-explanation","explanations", "metal-explanation", "density-explanation", "organic-explanation", "gases-explanation", "states-explanation", "dissolving-explanation", "solubility-explanation", "explanation-updates"].includes(scr)))
+  if (scr === "profile" || (!profileSaved && !["water-balance-explanation","refraction-explanation","blood-circulation-explanation","moon-phase-explanation","explanations", "metal-explanation", "density-explanation", "organic-explanation", "gases-explanation", "states-explanation", "dissolving-explanation", "solubility-explanation", "explanation-updates","written-training"].includes(scr)))
     return (
       <Main buddyScreen="profile">
         <C>
@@ -1823,6 +1823,7 @@ function ScienceApp() {
           <Btn onClick={register} disabled={!name.trim() || !userGrade} kind="main">
             設定を保存
           </Btn>
+          {!profileSaved&&<Btn onClick={()=>setScr("written-training")}>登録せず記述トレーニングへ</Btn>}
           {profileSaved && (
             <>
               <BackupCard cloudUser={cloudUser} />
