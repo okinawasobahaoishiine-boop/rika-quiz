@@ -2,6 +2,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome,onRated}){
  const W=window.RikaWritten,questions=window.RIKA_WRITTEN_BANK;
  const [mode,setMode]=React.useState("registered"),[hasTemporaryHistory,setHasTemporaryHistory]=React.useState(false),[practice,setPractice]=React.useState(false),[reviewOffset,setReviewOffset]=React.useState(-1);
  const exerciseBody=React.useRef(null),answerEl=React.useRef(null);
+ const [finishSummary,setFinishSummary]=React.useState(null);
  const [model,setModel]=React.useState(null),[error,setError]=React.useState(""),[busy,setBusy]=React.useState(false),[draft,setDraft]=React.useState(""),[historyLimit,setHistoryLimit]=React.useState(20),[problemLimit,setProblemLimit]=React.useState(30);
  const service=React.useRef(null),binding=React.useRef(""),verifiedAccount=React.useRef(""),working=React.useRef(false),alive=React.useRef(true),generation=React.useRef(0);
  const verify=async()=>{
@@ -34,7 +35,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome,onRated}){
  };
  const invalidate=()=>{generation.current++;working.current=false;const old=service.current;service.current=null;binding.current="";verifiedAccount.current="";if(old)void old.close();};
  const initialize=async()=>{
-   const start=++generation.current;working.current=true;setBusy(true);setError("");setModel(null);setDraft("");
+   const start=++generation.current;working.current=true;setBusy(true);setError("");setModel(null);setDraft("");setFinishSummary(null);
    try{
      const key=await verify();
      if(!alive.current||generation.current!==start)return;
@@ -74,12 +75,22 @@ function WrittenTraining({name,userGrade,cloudUser,onHome,onRated}){
    try{
      const key=await verify();if(!alive.current||generation.current!==start)return;
      if(key!==binding.current)throw Error("登録情報が変わりました。前の記録は表示・変更しません。再読み込みしてください。");
-     const m=await db.apply(action);
+     const previous=model,at=Date.now(),m=await db.apply(action,at);
      if(alive.current&&generation.current===start){
        setModel(m);
-       if(action.type==="rate"&&mode==="registered")onRated?.();
-       if(action.type==="start"||action.type==="startAll"||action.type==="next"||action.type==="select")setDraft("");
-       if(action.type==="start"||action.type==="startAll"||action.type==="next"){setPractice(!!m.active);setReviewOffset(-1);}
+       const recorded=action.type==="rateNext"&&m.events.some(e=>e.token===action.token&&e.rating===action.rating&&e.at===at);
+       if(recorded&&mode==="registered")onRated?.();
+       const advance=action.type==="start"||action.type==="startAll"||action.type==="next"||action.type==="rateNext";
+       if(advance||action.type==="select"){setDraft("");setFinishSummary(null);}
+       if(advance){
+         setPractice(!!m.active);setReviewOffset(-1);
+         if(previous?.fullRun&&!m.active&&(recorded||(action.type==="next"&&previous.active?.phase==="rated"))){
+           const counts={understood:0,uncertain:0,unknown:0,total:0};
+           const latest=new Map(m.events.map(e=>[e.qid,e]));
+           for(const id of previous.seen){const e=latest.get(id);if(e&&Object.hasOwn(W.Ratings,e.rating)){counts[e.rating]++;counts.total++;}}
+           setFinishSummary(counts);
+         }
+       }
      }
    }catch(e){if(alive.current&&generation.current===start){setError(e.message||"記録できませんでした。端末の設定を確認してください。");if(/登録|学習者|アカウント|識別/.test(e.message||"")){setModel(null);setDraft("");}}}
    finally{if(alive.current&&generation.current===start){working.current=false;setBusy(false);}}
@@ -102,6 +113,10 @@ function WrittenTraining({name,userGrade,cloudUser,onHome,onRated}){
  const token=()=>{if(!globalThis.crypto?.randomUUID)throw Error("このブラウザでは新しい学習を開始できません。");return crypto.randomUUID();};
  const safelyStart=(type)=>{
    try{void act({type,newToken:token(),token:model?.active?.token});}catch(e){setError(e.message);}
+ };
+ const safelyRate=rating=>{
+   if(working.current||!model?.active)return;
+   try{void act({type:"rateNext",rating,token:model.active.token,newToken:token()});}catch(e){setError(e.message);}
  };
  if(!model){const temporaryAllowed=mode==="registered"&&!busy&&/学習記録を読み込めませんでした。|確認に時間|登録確認に時間|登録アカウント/.test(error);
   return <section className="wt-card" aria-labelledby="wt-title"><h1 id="wt-title">記述問題</h1><p role="status">{busy?"読み込み中…":error||"学習記録を読み込めませんでした。"}</p>{temporaryAllowed&&<><button className="wt-button wt-primary" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>一時練習（通常記録とは別）</button></>}{!busy&&<button className="wt-button" onClick={initialize}>もう一度読み込む</button>}<button className="wt-button" onClick={onHome}>理科ホームへ</button></section>;
@@ -128,7 +143,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome,onRated}){
     </div>
     <footer className="wt-exercise-controls">
       {error&&<p role="alert" className="wt-error">{error}</p>}
-      {review?<><p className="wt-exercise-saved" role="status">評価済み：{W.Ratings[review.rating]}</p><div className="wt-exercise-nav"><button className="wt-button" disabled={reviewOffset+1>=prior.length} onClick={()=>setReviewOffset(x=>x+1)}>← 前の問題</button><button className="wt-button wt-primary" onClick={()=>setReviewOffset(x=>x-1)}>{reviewOffset===0?"演習に戻る":"次の問題 →"}</button></div></>:!revealed?<><button className="wt-button wt-primary" disabled={busy} onClick={()=>act({type:"reveal",token:active.token})}>回答を見る</button>{prior.length>0&&<button className="wt-exercise-back" onClick={()=>setReviewOffset(0)}>← 前の評価済み問題</button>}</>:rated?<><p className="wt-exercise-saved" role="status">評価済み：{W.Ratings[ratedEvent?.rating]}</p><div className="wt-exercise-nav">{prior.length>0&&<button className="wt-button" onClick={()=>setReviewOffset(0)}>← 前の問題</button>}<button className="wt-button wt-primary" disabled={busy} onClick={()=>safelyStart("next")}>{fullDone?"全問演習を終了":"次の問題へ →"}</button></div></>:<><div className="wt-ratings">{["understood","uncertain","unknown"].map(r=><button key={r} className={"wt-button wt-"+r} disabled={busy} onClick={()=>act({type:"rate",token:active.token,rating:r})}>{W.Ratings[r]}</button>)}</div></>}
+      {review?<><p className="wt-exercise-saved" role="status">評価済み：{W.Ratings[review.rating]}</p><div className="wt-exercise-nav"><button className="wt-button" disabled={reviewOffset+1>=prior.length} onClick={()=>setReviewOffset(x=>x+1)}>← 前の問題</button><button className="wt-button wt-primary" onClick={()=>setReviewOffset(x=>x-1)}>{reviewOffset===0?"演習に戻る":"次の問題 →"}</button></div></>:!revealed?<><button className="wt-button wt-primary" disabled={busy} onClick={()=>act({type:"reveal",token:active.token})}>回答を見る</button>{prior.length>0&&<button className="wt-exercise-back" onClick={()=>setReviewOffset(0)}>← 前の評価済み問題</button>}</>:rated?<><p className="wt-exercise-saved" role="status">評価済み：{W.Ratings[ratedEvent?.rating]}</p><div className="wt-exercise-nav">{prior.length>0&&<button className="wt-button" onClick={()=>setReviewOffset(0)}>← 前の問題</button>}<button className="wt-button wt-primary" disabled={busy} onClick={()=>safelyStart("next")}>{fullDone?"全問演習を終了":"次の問題へ →"}</button></div></>:<><div className="wt-ratings">{["understood","uncertain","unknown"].map(r=><button key={r} className={"wt-button wt-"+r} disabled={busy} onClick={()=>safelyRate(r)}>{W.Ratings[r]}</button>)}</div></>}
     </footer>
    </div>
   </main>,document.body);
@@ -137,6 +152,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome,onRated}){
    <div className="wt-head"><span>理科・記述の練習 ※テスト版・調整中</span><span>全{questions.length}題</span></div>
    <h1 id="wt-title">記述トレーニング</h1>
    <p>まず自分の言葉で考え、模範解答と照らし合わせて自己評価します。</p>
+   {finishSummary&&<section className="wt-unit" role="status" aria-label="全問演習の結果"><h2>全問演習 完了！</h2><p>{finishSummary.total}題の評価を保存しました。</p><div className="wt-metrics">{[["理解できていた",finishSummary.understood,"understood"],["曖昧",finishSummary.uncertain,"uncertain"],["全くわからなかった",finishSummary.unknown,"unknown"]].map(([label,n,style])=><div key={label} className={"wt-metric wt-"+style}><span>{label}</span><strong>{n}</strong></div>)}</div></section>}
    {mode==="guest"&&<p className="wt-muted"><b>一時練習中</b><button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("registered");}}>通常の練習に戻る</button></p>}
    <section aria-label="学年・分野別の全問演習" className="wt-groups"><h2>学年・分野別 全問演習</h2><p className="wt-muted">番号順に1題ずつ、選んだ分野の最後まで進みます。</p>{["中1","中2","中3"].map(g=><div key={g}><b className="wt-group-grade">{g}</b><div className="wt-group-grid">{["生物","化学","物理","地学"].map(f=>{const n=W.filtered(questions,{grade:g,field:f,unit:"全小単元"}).length;return <button key={f} className="wt-button" disabled={busy||!n} aria-label={g+f+" 全"+n+"題を練習"} onClick={()=>{try{void act({type:"startAll",grade:g,field:f,newToken:token()});}catch(e){setError(e.message);}}}><strong>{f}</strong><small>{n}題</small></button>})}</div></div>)}</section>
    <h2>小単元・復習を選ぶ</h2>

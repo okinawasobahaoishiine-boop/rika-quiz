@@ -72,6 +72,12 @@
      const reset={...s,selection,active:null,seen:[],fullRun:true};
      return transition(reset,{type:"start",newToken:a.newToken},qs,now);
    }
+   if(a.type==="rateNext"){
+     // One IndexedDB transaction: save the rating and advance together.
+     const rated=transition(s,{type:"rate",token:a.token,rating:a.rating},qs,now);
+     if(rated===s)return s; // duplicate click / stale tab never advances
+     return transition(rated,{type:"next",token:a.token,newToken:a.newToken},qs,now);
+   }
    if(a.type==="start"||a.type==="next"){
      if(a.type==="start"&&s.active)return s;
      if(a.type==="next"&&(!s.active||s.active.token!==a.token||s.active.phase!=="rated"))return s;
