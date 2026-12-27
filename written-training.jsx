@@ -104,7 +104,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
  if(exerciseOpen&&shown)return ReactDOM.createPortal(
   <main className="wt-exercise" aria-label="記述演習">
    <div className="wt-exercise-inner">
-    <header className="wt-exercise-header"><div className="wt-exercise-label"><small>{review?"評価済みの問題":(mode==="guest"?"端末練習":"記述演習")}</small><b>問{shown.id}　{shown.field}｜{shown.unit}</b>{model.fullRun&&!review&&<small>{model.seen.length} / {available.length} 題</small>}</div><button className="wt-button wt-exercise-exit" onClick={leavePractice}>練習を終了</button></header>
+    <header className="wt-exercise-header"><div className="wt-exercise-label"><small>{review?"評価済みの問題":(mode==="guest"?"端末練習":"記述演習")}・テスト版</small><b>問{shown.id}　{shown.field}｜{shown.unit}</b>{model.fullRun&&!review&&<small>{model.seen.length} / {available.length} 題</small>}</div><button className="wt-button wt-exercise-exit" onClick={leavePractice}>練習を終了</button></header>
     <div className="wt-exercise-body" ref={exerciseBody} tabIndex={0} aria-label="問題と解答・必要な場合だけスクロール">
       <section className="wt-exercise-question" aria-label="問題"><p>{shown.question}</p>
       {shown.table?.length>0&&<div className="wt-table-wrap"><table className="wt-table"><thead><tr>{shown.table[0].map((v,i)=><th key={i} scope="col">{v}</th>)}</tr></thead><tbody>{shown.table.slice(1).map((row,i)=><tr key={i}>{row.map((v,j)=>j===0?<th key={j} scope="row">{v}</th>:<td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}</section>
@@ -118,7 +118,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
   </main>,document.body);
  return <main className="wt-wrap" aria-label="記述トレーニング">
   <section className="wt-card">
-   <div className="wt-head"><span>理科・記述の練習</span><span>全{questions.length}題</span></div>
+   <div className="wt-head"><span>理科・記述の練習 ※テスト版・調整中</span><span>全{questions.length}題</span></div>
    <h1 id="wt-title">記述トレーニング</h1>
    <p>まず自分の言葉で考え、模範解答と照らし合わせて自己評価します。</p>
    {mode==="guest"?<><p className="wt-muted" role="status"><b>この端末で練習中（別履歴）</b>：登録済み履歴とは合算しません。未登録の場合はこのタブ内の履歴です。</p><button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("registered");}}>登録済みの履歴を開く</button></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>この端末で練習する（別履歴）</button>}
