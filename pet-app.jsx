@@ -36,17 +36,91 @@ function StudyLog({records,grade,setGrade,streak,onPractice,onChoose,home}){
  </div>
 }
 
-function BackupCard() {
+function BackupCard({cloudUser}) {
+  const [password,setPassword] = useState(""), [again,setAgain] = useState(""),
+    [file,setFile] = useState(null), [restorePassword,setRestorePassword] = useState(""),
+    [report,setReport] = useState(null), [busy,setBusy] = useState(false),
+    [message,setMessage] = useState(""), [failed,setFailed] = useState(false);
+  const working=React.useRef(false);
+  const scope=SCIENCE_IS_PREVIEW?"preview":"production";
+  const [confirmed,setConfirmed]=useState(false);
+  const dismiss=()=>{RikaSecureBackup.cancel(report);setReport(null);setConfirmed(false)};
+  const getAccount=async()=>{
+    if(SCIENCE_IS_PREVIEW)return "preview-local-fixture";
+    if(!sb||!cloudUser?.id)throw new Error("登録済みアカウントを確認できません。先生に相談してください。");
+    const {data,error}=await sb.auth.getSession();
+    if(error||data?.session?.user?.id!==cloudUser.id)throw new Error("登録済みアカウントを確認できません。先生に相談してください。");
+    return cloudUser.id;
+  };
+  const notify=(text,error=false)=>{setMessage(text);setFailed(error)};
+  const execute=async work=>{
+    if(working.current)return;
+    working.current=true;setBusy(true);dismiss();
+    try{await work()}catch(error){notify(error?.message||"処理できませんでした。既存の記録は変更していません。",true)}
+    finally{setPassword("");setAgain("");setRestorePassword("");working.current=false;setBusy(false)}
+  };
   return (
     <Box className="backup-card">
-      <h2 className="text-lg font-bold">学習記録を手元に残す</h2>
-      <p className="text-sm text-slate-600">
-        この端末の名前・学習記録・連続学習・ベストタイムの控えを保存できます。
-      </p>
-      <Btn onClick={exportLearningBackup}>学習記録をバックアップ</Btn>
-      <p className="text-xs text-slate-500">
-        保存したファイルは大切に保管してください。復元や別端末への引き継ぎは先生に相談してください。
-      </p>
+      <h2 className="text-lg font-bold">学習・ペットのバックアップ</h2>
+      <p className="text-sm text-slate-600">学習履歴・連続学習・ベストタイムと、ペット・図鑑・チケット等の控えを、自分で決めたパスワードで暗号化して保存します。</p>
+      <div className="rounded-xl border p-3 text-sm">
+        <b>使い方</b>
+        <p>① 自分でパスワードを決めて2回入力 → 保存を押す。</p>
+        <p>② ダウンロードしたファイルとパスワードは別々に安全に保管する。サイトへのアップロードは不要。</p>
+        <p>③ 同じ登録済み生徒・端末・アカウントでファイルを選び、保存時のパスワードを入力する。</p>
+        <p>④ 内容を確認し、同意して復元する。履歴は追加のみ、既存のペット等は上書きしない。</p>
+        <p>端末変更・ブラウザ初期化・アカウント変更は先生へ相談。クラウド成績は別管理です。</p>
+      </div>
+      <p className="text-sm font-bold text-amber-800">パスワードを忘れるとファイルを開けません。ログイン用とは別の長く推測されにくいパスワードを使い、ファイルとは別に安全に管理してください。</p>
+      <label className="block text-sm font-bold">保存用パスワード（12文字以上）
+        <input type="password" autoComplete="new-password" maxLength={256} value={password}
+          disabled={busy} onChange={e=>{setPassword(e.target.value);dismiss()}} className="w-full rounded-xl border px-3 py-2" />
+      </label>
+      <label className="block text-sm font-bold">確認のため再入力
+        <input type="password" autoComplete="new-password" maxLength={256} value={again}
+          disabled={busy} onChange={e=>{setAgain(e.target.value);dismiss()}} className="w-full rounded-xl border px-3 py-2" />
+      </label>
+      <Btn disabled={busy||!password||!again} onClick={()=>execute(async()=>{
+        if(password!==again)throw new Error("確認用パスワードが一致しません。");
+        notify("端末内で暗号化しています…");
+        await exportLearningBackup(password,await getAccount());
+        notify("暗号化ファイルのダウンロードを開始しました。保存先をご確認ください。");
+      })}>パスワード付きバックアップを保存</Btn>
+      <hr/>
+      <h3 className="font-bold">復元する（確認してから）</h3>
+      <p className="text-xs text-slate-600">同じ端末・生徒のファイルのみ内容を確認できます。認証情報、テスト回数の管理情報、クラウドの成績は移行されません。追加できる履歴・未設定項目だけを復元します。復元した履歴はこの端末だけに保存し、既存のクラウド成績は変更しません。端末変更は先生に相談してください。</p>
+      <label className="block text-sm font-bold">暗号化ファイル
+        <input type="file" accept=".rikabak,application/json" disabled={busy} onChange={e=>{
+          setFile(e.target.files?.[0]||null);dismiss();setRestorePassword("");notify("");
+        }} className="w-full rounded-xl border px-3 py-2" />
+      </label>
+      <label className="block text-sm font-bold">保存したときのパスワード
+        <input type="password" autoComplete="off" maxLength={256} value={restorePassword} disabled={busy}
+          onChange={e=>{setRestorePassword(e.target.value);dismiss()}} className="w-full rounded-xl border px-3 py-2" />
+      </label>
+      <Btn disabled={busy||!file||!restorePassword} onClick={()=>execute(async()=>{
+        if(file.size>RikaSecureBackup.maxFile)throw new Error("ファイルのサイズが大きすぎます。");
+        notify("端末内で復元内容を確認しています…");
+        const result=await RikaSecureBackup.preview(localStorage,scienceStorageKey,scope,await file.text(),restorePassword,await getAccount());
+        setReport(result);notify("内容確認のみ完了しました。既存の記録は変更していません。");
+      })}>復元内容を確認</Btn>
+      {report&&<div className="rounded-xl border p-3 mt-2" aria-label="復元内容の確認結果">
+        <b>保存日時：{new Date(report.createdAt).toLocaleString("ja-JP")}</b>
+        <p>現在の学習履歴：{report.records.existing}件 / ファイル：{report.records.incoming}件</p>
+        <p>同じ記録：{report.records.identical}件 / 追加候補：{report.records.added}件</p>
+        <p>ペット：{report.pet}</p><p>連続学習：{report.streak}</p><p>ベストタイム：{report.best}</p>
+        <p className="text-sm font-bold text-amber-800">既存の記録とペットは上書きしません。</p>
+        {report.writeAllowed&&<label className="block"><input type="checkbox" checked={confirmed} disabled={busy} onChange={e=>setConfirmed(e.target.checked)}/> 内容を確認し、追加・未設定項目だけ復元する</label>}
+        <Btn disabled={busy||!report.writeAllowed||!confirmed} onClick={async()=>{
+          if(working.current)return;working.current=true;setBusy(true);
+          try{await RikaSecureBackup.restore(report,localStorage,scienceStorageKey,scope,await getAccount());notify("復元しました。画面を再読み込みします。");window.location.reload()}
+          catch(error){notify(error?.message||"復元できませんでした。",true);dismiss()}
+          finally{working.current=false;setBusy(false)}
+        }}>確認して復元</Btn>
+        <Btn disabled={busy} onClick={()=>{dismiss();notify("確認を閉じました。記録は変更していません。")}}>キャンセル</Btn>
+      </div>}
+      {message&&<p role={failed?"alert":"status"} className={failed?"font-bold text-red-700":"text-sm text-sky-700"}>{message}</p>}
+      <p className="text-xs text-slate-500">旧形式の暗号化されていないバックアップは取り込めません。大切に保管し、先生へ相談してください。</p>
     </Box>
   );
 }
@@ -1276,6 +1350,10 @@ function ScienceApp() {
   };
   const syncRecords = async (user, list) => {
     if (!sb || !user || !list.length) return;
+    // Restored records are intentionally local-only. Existing cloud records must never be overwritten by an imported backup.
+    const imported=RikaSecureBackup.locallyRestoredIds(localStorage,scienceStorageKey);
+    list=list.filter(r=>!imported.has(String(r.id)));
+    if(!list.length)return;
     const { error } = await sb.from("learning_records").upsert(
       list.map((r) => cloudRecord(r, user.id)),
       { onConflict: "client_record_id" },
@@ -1746,7 +1824,7 @@ function ScienceApp() {
           </Btn>
           {profileSaved && (
             <>
-              <BackupCard />
+              <BackupCard cloudUser={cloudUser} />
               <Btn onClick={home}>保存せずにホームへ戻る</Btn>
             </>
           )}

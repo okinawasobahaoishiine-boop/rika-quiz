@@ -358,29 +358,14 @@ function mergeRecords(record, memoryRecords) {
   return [...byId.values()].sort((a, b) => Number(b.id) - Number(a.id));
 }
 
-// Only learning data is exported. Authentication sessions/tokens are excluded.
-function exportLearningBackup() {
-  try {
-    const values = Object.fromEntries(
-      [S, N, G, P, T, BT, DID, SCODE].map((key) => [key, localStorage.getItem(key)]),
-    );
-    const payload = {
-      format: "rika-quiz-backup",
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      values,
-    };
-    const url = URL.createObjectURL(
-      new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }),
-    );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "rika-learning-backup-" + dk() + ".json";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  } catch (error) {
-    alert("バックアップを作成できませんでした。履歴は変更していません。");
-  }
+// Password-protected export only. Never writes local storage or transmits values.
+async function exportLearningBackup(password,account) {
+ const scope=SCIENCE_IS_PREVIEW?"preview":"production";
+ const encrypted=await RikaSecureBackup.backup(localStorage,scienceStorageKey,scope,password,account);
+ const url=URL.createObjectURL(new Blob([encrypted],{type:"application/json"}));
+ try{
+  const link=document.createElement("a");
+  link.href=url;link.download="rika-learning-backup-"+dk()+".rikabak";
+  document.body.appendChild(link);link.click();link.remove();
+ }finally{setTimeout(()=>URL.revokeObjectURL(url),1000)}
 }
