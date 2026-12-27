@@ -1,6 +1,7 @@
 function WrittenTraining({name,userGrade,cloudUser,onHome}){
  const W=window.RikaWritten,questions=window.RIKA_WRITTEN_BANK;
- const [mode,setMode]=React.useState("registered");
+ const [mode,setMode]=React.useState("registered"),[practice,setPractice]=React.useState(false),[reviewOffset,setReviewOffset]=React.useState(-1);
+ const exerciseBody=React.useRef(null),answerEl=React.useRef(null);
  const [model,setModel]=React.useState(null),[error,setError]=React.useState(""),[busy,setBusy]=React.useState(false),[draft,setDraft]=React.useState(""),[historyLimit,setHistoryLimit]=React.useState(20),[problemLimit,setProblemLimit]=React.useState(30);
  const service=React.useRef(null),binding=React.useRef(""),verifiedAccount=React.useRef(""),working=React.useRef(false),alive=React.useRef(true),generation=React.useRef(0);
  const verify=async()=>{
@@ -64,26 +65,62 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
      if(alive.current&&generation.current===start){
        setModel(m);
        if(action.type==="start"||action.type==="next"||action.type==="select")setDraft("");
+       if(action.type==="start"||action.type==="next"){setPractice(true);setReviewOffset(-1);}
      }
    }catch(e){if(alive.current&&generation.current===start){setError(e.message||"記録できませんでした。端末の設定を確認してください。");if(/登録|学習者|アカウント|識別/.test(e.message||"")){setModel(null);setDraft("");}}}
    finally{if(alive.current&&generation.current===start){working.current=false;setBusy(false);}}
  };
+ const exerciseOpen=!!(practice&&model?.active);
+ React.useEffect(()=>{
+   if(!exerciseOpen)return;
+   document.body.classList.add("wt-exercise-open");
+   return()=>document.body.classList.remove("wt-exercise-open");
+ },[exerciseOpen]);
+ React.useLayoutEffect(()=>{
+   if(!exerciseOpen||!exerciseBody.current)return;
+   exerciseBody.current.scrollTop=0;
+ },[exerciseOpen,model?.active?.token,reviewOffset]);
+ React.useLayoutEffect(()=>{
+   if(!exerciseOpen||!answerEl.current||!exerciseBody.current)return;
+   const elem=answerEl.current,box=exerciseBody.current;
+   if(elem.getBoundingClientRect().bottom>box.getBoundingClientRect().bottom)box.scrollTop=Math.max(0,box.scrollTop+elem.getBoundingClientRect().top-box.getBoundingClientRect().top-8);
+ },[exerciseOpen,model?.active?.phase,reviewOffset]);
  const token=()=>{if(!globalThis.crypto?.randomUUID)throw Error("このブラウザでは新しい学習を開始できません。");return crypto.randomUUID();};
  const safelyStart=(type)=>{
    try{void act({type,newToken:token(),token:model?.active?.token});}catch(e){setError(e.message);}
  };
- if(!model)return <section className="wt-card" aria-labelledby="wt-title"><h1 id="wt-title">記述トレーニング</h1><p>学習記録は学習者別にこの端末だけに保存します。</p><p role="status">{busy?"登録情報・学習記録を確認中…":error||"学習記録を確認できません。"}</p>{mode==="registered"?<><button className="wt-button wt-primary" onClick={()=>{invalidate();setModel(null);setMode("guest");}}>この端末で練習する（未登録・別履歴）</button><p className="wt-muted">通信なしでも問題を解けます。端末練習の履歴は登録済みの履歴と合算しません。</p></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setMode("registered");}}>登録済みの履歴を開く</button>}<button className="wt-button" disabled={busy} onClick={initialize}>もう一度確認する</button><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>;
+ if(!model)return <section className="wt-card" aria-labelledby="wt-title"><h1 id="wt-title">記述トレーニング</h1><p>学習記録は学習者別にこの端末だけに保存します。</p><p role="status">{busy?"登録情報・学習記録を確認中…":error||"学習記録を確認できません。"}</p>{mode==="registered"?<><button className="wt-button wt-primary" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>この端末で練習する（未登録・別履歴）</button><p className="wt-muted">通信なしでも問題を解けます。端末練習の履歴は登録済みの履歴と合算しません。</p></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("registered");}}>登録済みの履歴を開く</button>}<button className="wt-button" disabled={busy} onClick={initialize}>もう一度確認する</button><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>;
  const {active,selection,events}=model;
  const available=W.filtered(questions,selection),units=W.catalogUnits(questions,selection),stat=W.stats(events),overview=W.summary(available,events),q=questions.find(x=>x.id===active?.qid);
  const revealed=active?.phase==="revealed"||active?.phase==="rated",rated=active?.phase==="rated",ratedEvent=rated?events.find(e=>e.token===active.token):null;
  const grouped=new Map();for(const question of available){const key=question.field+"｜"+question.unit;if(!grouped.has(key))grouped.set(key,[]);grouped.get(key).push(question);}
  const filteredEvents=events.filter(e=>available.some(q=>q.id===e.qid));
+ const prior=filteredEvents.filter(e=>e.token!==active?.token).slice().reverse();
+ const review=reviewOffset>=0?prior[reviewOffset]:null;
+ const shown=review?questions.find(x=>x.id===review.qid):q;
+ const showAnswer=!!review||revealed;
+ const leavePractice=()=>{setPractice(false);setReviewOffset(-1);setDraft("");};
+ if(exerciseOpen&&shown)return ReactDOM.createPortal(
+  <main className="wt-exercise" aria-label="記述演習">
+   <div className="wt-exercise-inner">
+    <header className="wt-exercise-header"><div className="wt-exercise-label"><small>{review?"評価済みの問題":(mode==="guest"?"端末練習":"記述演習")}</small><b>問{shown.id}　{shown.field}｜{shown.unit}</b></div><button className="wt-button wt-exercise-exit" onClick={leavePractice}>練習を終了</button></header>
+    <div className="wt-exercise-body" ref={exerciseBody} tabIndex={0} aria-label="問題と解答・必要な場合だけスクロール">
+      <section className="wt-exercise-question" aria-label="問題"><p>{shown.question}</p>
+      {shown.table?.length>0&&<div className="wt-table-wrap"><table className="wt-table"><thead><tr>{shown.table[0].map((v,i)=><th key={i} scope="col">{v}</th>)}</tr></thead><tbody>{shown.table.slice(1).map((row,i)=><tr key={i}>{row.map((v,j)=>j===0?<th key={j} scope="row">{v}</th>:<td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}</section>
+      {showAnswer&&<section className="wt-exercise-answer" aria-label="模範解答" ref={answerEl}><h2>模範解答</h2><p>{shown.answer}</p>{shown.points&&<p className="wt-exercise-points"><b>ポイント：</b>{shown.points}</p>}<details><summary>出典・補足</summary><p>出典：{shown.source}</p><p>由来：{shown.origin}</p>{shown.verified&&<p>照合：{shown.verified}</p>}{shown.note&&<p>補足：{shown.note}</p>}</details></section>}
+    </div>
+    <footer className="wt-exercise-controls">
+      {error&&<p role="alert" className="wt-error">{error}</p>}
+      {review?<><p className="wt-exercise-saved" role="status">評価済み：{W.Ratings[review.rating]}</p><div className="wt-exercise-nav"><button className="wt-button" disabled={reviewOffset+1>=prior.length} onClick={()=>setReviewOffset(x=>x+1)}>← 前の問題</button><button className="wt-button wt-primary" onClick={()=>setReviewOffset(x=>x-1)}>{reviewOffset===0?"演習に戻る":"次の問題 →"}</button></div></>:!revealed?<><button className="wt-button wt-primary" disabled={busy} onClick={()=>act({type:"reveal",token:active.token})}>回答を見る</button>{prior.length>0&&<button className="wt-exercise-back" onClick={()=>setReviewOffset(0)}>← 前の評価済み問題</button>}</>:rated?<><p className="wt-exercise-saved" role="status">評価済み：{W.Ratings[ratedEvent?.rating]}</p><div className="wt-exercise-nav">{prior.length>0&&<button className="wt-button" onClick={()=>setReviewOffset(0)}>← 前の問題</button>}<button className="wt-button wt-primary" disabled={busy} onClick={()=>safelyStart("next")}>次の問題へ →</button></div></>:<><div className="wt-ratings">{["understood","uncertain","unknown"].map(r=><button key={r} className={"wt-button wt-"+r} disabled={busy} onClick={()=>act({type:"rate",token:active.token,rating:r})}>{W.Ratings[r]}</button>)}</div></>}
+    </footer>
+   </div>
+  </main>,document.body);
  return <main className="wt-wrap" aria-label="記述トレーニング">
   <section className="wt-card">
    <div className="wt-head"><span>理科・記述の練習</span><span>全{questions.length}題</span></div>
    <h1 id="wt-title">記述トレーニング</h1>
    <p>まず自分の言葉で考え、模範解答と照らし合わせて自己評価します。</p>
-   {mode==="guest"?<><p className="wt-muted" role="status"><b>この端末で練習中（別履歴）</b>：登録済み履歴とは合算しません。未登録の場合はこのタブ内の履歴です。</p><button className="wt-button" onClick={()=>{invalidate();setModel(null);setMode("registered");}}>登録済みの履歴を開く</button></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setMode("guest");}}>この端末で練習する（別履歴）</button>}
+   {mode==="guest"?<><p className="wt-muted" role="status"><b>この端末で練習中（別履歴）</b>：登録済み履歴とは合算しません。未登録の場合はこのタブ内の履歴です。</p><button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("registered");}}>登録済みの履歴を開く</button></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>この端末で練習する（別履歴）</button>}
    <div className="wt-selects">
     <label>学年<select aria-label="学年" value={selection.grade} disabled={busy} onChange={e=>act({type:"select",change:{grade:e.target.value,unit:"全小単元"}})}>{W.grades.map(x=><option key={x}>{x}</option>)}</select></label>
     <label>分野<select aria-label="分野" value={selection.field} disabled={busy} onChange={e=>act({type:"select",change:{field:e.target.value,unit:"全小単元"}})}>{W.fields.map(x=><option key={x}>{x}</option>)}</select></label>
@@ -91,24 +128,9 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
     <label>出題順<select aria-label="出題順" value={selection.mode} disabled={busy} onChange={e=>act({type:"select",change:{mode:e.target.value}})}><option value="priority">苦手優先</option><option value="number">番号順</option></select></label>
    </div>
    <div className="wt-count"><b>{available.length}題</b> <span>この範囲が出題されます。範囲変更時は途中の問題を終了します。</span></div>
-   {!active&&<button className="wt-button wt-primary" disabled={busy||!available.length} onClick={()=>safelyStart("start")}>{selection.mode==="priority"?"苦手から練習を始める":"番号順に練習を始める"}</button>}
+   {active?<button className="wt-button wt-primary" disabled={busy} onClick={()=>{setPractice(true);setReviewOffset(-1);}}>前回の練習を続ける</button>:<button className="wt-button wt-primary" disabled={busy||!available.length} onClick={()=>safelyStart("start")}>{selection.mode==="priority"?"苦手から練習を始める":"番号順に練習を始める"}</button>}
    {error&&<p className="wt-error" role="alert">{error}</p>}
   </section>
-  {q&&<section className="wt-card wt-problem" key={active.token} aria-labelledby="wt-question">
-   <div className="wt-problem-tag"><span>{q.field}｜{q.unit}</span><b>問{q.id}</b></div>
-   <h2 id="wt-question">自分で考えよう</h2>
-   <p className="wt-question-text">{q.question}</p>
-   {q.table?.length>0&&<div className="wt-table-wrap"><table className="wt-table"><thead><tr>{q.table[0].map((v,i)=><th key={i} scope="col">{v}</th>)}</tr></thead><tbody>{q.table.slice(1).map((row,i)=><tr key={i}>{row.map((v,j)=>j===0?<th key={j} scope="row">{v}</th>:<td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}
-   <label className="wt-draft">自分の答え（任意・記録には保存しません）<textarea aria-label="自分の答え" rows={3} value={draft} disabled={rated||busy} onChange={e=>setDraft(e.target.value)} placeholder="頭の中で考える、またはここ・ノートに書こう" /></label>
-   {!revealed?<button className="wt-button wt-primary" disabled={busy} onClick={()=>act({type:"reveal",token:active.token})}>回答を見る</button>:<>
-    <section className="wt-answer" aria-label="模範解答"><h3>模範解答</h3><p>{q.answer}</p><h4>採点ポイント</h4><p>{q.points}</p>
-      <details><summary>出典・補足を確認</summary><p>出典：{q.source}</p><p>由来：{q.origin}</p>{q.verified&&<p>照合：{q.verified}</p>}{q.note&&<p>補足：{q.note}</p>}</details>
-    </section>
-    <h3>自分でどのくらい説明できた？</h3>
-    {rated?<><p className="wt-saved" role="status">今回の評価を保存しました：<strong>{W.Ratings[ratedEvent?.rating]}</strong>（評価済み）</p><button className="wt-button wt-primary" disabled={busy} onClick={()=>safelyStart("next")}>次の問題へ</button></>:<div className="wt-ratings">{["understood","uncertain","unknown"].map(r=><button key={r} className={"wt-button wt-"+r} disabled={busy} onClick={()=>act({type:"rate",token:active.token,rating:r})}>{W.Ratings[r]}</button>)}</div>}
-   </>}
-   <p className="wt-muted">{stat.get(q.id)?("累計 "+stat.get(q.id).count+"回｜連続理解 "+stat.get(q.id).streak+"日分"+(stat.get(q.id).mastered?"｜習得目安に到達":"")):"この問題は未評価です。"}</p>
-  </section>}
   <section className="wt-card" aria-labelledby="wt-summary">
    <h2 id="wt-summary">理解度マップ（選んだ範囲）</h2>
    <p className="wt-muted">自己評価をもとにした学習の目安です。正答率・テスト成績ではありません。</p>

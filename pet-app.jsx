@@ -341,6 +341,7 @@ function Notices({ grade }) {
   );
 }
 function Catalog({
+  onWritten,
   quizType,
   setQuizType,
   solveMode,
@@ -401,41 +402,12 @@ function Catalog({
       </div>
       <div>
         <b>問題タイプ</b>
-        <div className="quiz-type-options grid grid-cols-3 gap-2 mt-2">
-          <Btn
-            kind={quizType === "一問一答" ? "main" : ""}
-            onClick={() => {
-              setQuizType("一問一答");
-              setField("");
-              setLevel("");
-              setDescLevels([]);
-            }}
-          >
-            一問一答
-          </Btn>
-          <Btn
-            kind={quizType === "記述対策" ? "main" : ""}
-            onClick={() => {
-              setQuizType("記述対策");
-              setField("");
-              setLevel("");
-              setDescLevels([]);
-            }}
-          >
-            記述
-          </Btn>
-          <Btn
-            kind={quizType === "練習問題" ? "main" : ""}
-            onClick={() => {
-              setQuizType("練習問題");
-              setGrade("中1");
-              setField("");
-              setLevel("");
-            }}
-          >
-            練習
-          </Btn>
+        <div className="wt-purpose-options">
+          <Btn kind={quizType==="一問一答"?"main":""} onClick={()=>{setQuizType("一問一答");setField("");setLevel("");setDescLevels([]);}}>一問一答｜覚える</Btn>
+          <Btn kind={quizType==="記述対策"?"main":""} onClick={()=>{setQuizType("記述対策");setField("");setLevel("");setDescLevels([]);}}>考察問題｜理解する</Btn>
+          <Btn onClick={onWritten}>記述問題｜説明する</Btn>
         </div>
+        <Btn kind={quizType==="練習問題"?"main":""} onClick={()=>{setQuizType("練習問題");setGrade("中1");setField("");setLevel("");}}>従来の練習問題</Btn>
       </div>
       {quizType !== "一問一答" && <SolveModeOptions solveMode={solveMode} setSolveMode={setSolveMode} />}
       {quizType === "一問一答" ? (
@@ -459,7 +431,7 @@ function Catalog({
       ) : quizType === "記述対策" ? (
         <div className="rounded-2xl border border-amber-800/20 bg-white/70 p-3 text-left space-y-3 shadow-sm">
           <div>
-            <div className="text-lg font-black text-amber-700">記述</div>
+            <div className="text-lg font-black text-amber-700">考察問題（選択式）</div>
             <div className="text-xs text-slate-500">
               学年、主要4単元、小単元の順に選べます。小単元は複数選択できます。
             </div>
@@ -908,7 +880,7 @@ function ReadyInfo({
           {dailyMode
             ? "今日の5問"
             : quizType === "記述対策"
-              ? "理科 記述"
+              ? "理科 考察問題"
               : quizType === "練習問題"
                 ? "理科 練習"
                 : "理科 一問一答"}
@@ -1960,11 +1932,14 @@ function ScienceApp() {
           <section className="reef"><div className="who"><b>{userGrade}・{name}さん</b><span>連続学習 <strong>{streak.current}日</strong></span></div>
 <ScienceBuddyWelcome onDaily={startDaily} onRoom={()=>setScr("buddy-room")} />
 </section>
-<nav className="paths wt-home-paths" aria-label="学習メニュー">
-<button onClick={()=>setScr("questions")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 16L16 4Q18 2 20 4T20 8L8 20L3 21Z M14 6L18 10M4 16L8 20"/></svg><strong>問題を解く</strong><small>単元別・テスト</small></button>
-<button onClick={()=>setScr("explanations")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg><strong>解説を読む</strong><small>図解・動画</small></button>
-<button onClick={()=>setScr("records")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M3 21H21M5 17V11H8V17ZM11 17V4H14V17ZM17 17V8H20V17Z"/></svg><strong>学習記録</strong><small>成績・進捗</small></button>
-<button onClick={()=>setScr("written-training")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3H17L21 7V21H3V3Z M7 12H17 M7 16H15 M17 3V7H21"/></svg><strong>記述トレーニング</strong><small>考える・自己評価</small></button></nav>
+<nav className="paths wt-purpose-home" aria-label="学習メニュー">
+<button onClick={()=>{setQuizType("一問一答");setField("");setLevel("");setDescLevels([]);setScr("questions");}}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 16L16 4Q18 2 20 4T20 8L8 20L3 21Z M14 6L18 10M4 16L8 20"/></svg><strong>一問一答</strong><small>覚える</small></button>
+<button onClick={()=>{setQuizType("記述対策");setField("");setLevel("");setDescLevels([]);setScr("questions");}}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18H15M10 22H14M8 16Q3 10 7 5Q12 1 17 5Q21 10 16 16"/></svg><strong>考察問題</strong><small>理解する</small></button>
+<button onClick={()=>setScr("written-training")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3H17L21 7V21H3V3Z M7 12H17 M7 16H15 M17 3V7H21"/></svg><strong>記述問題</strong><small>説明する</small></button></nav>
+<nav className="paths wt-secondary-home" aria-label="その他の学習メニュー">
+<button onClick={()=>setScr("explanations")}><strong>解説を読む</strong><small>図解・動画</small></button>
+<button onClick={()=>setScr("records")}><strong>学習記録</strong><small>成績・進捗</small></button>
+<button onClick={()=>{setQuizType("練習問題");setGrade("中1");setField("");setLevel("");setScr("questions");}}><strong>従来の練習問題</strong><small>応用練習</small></button></nav>
 <ScienceBuddyLearningCard advice={buddyLearningAdvice(records,name,userGrade)} onReview={openBuddyReview} />
 <section className="home-explanation-updates" aria-labelledby="home-updates-heading">
             <div className="home-updates-heading"><h2 id="home-updates-heading">サイトの更新情報</h2><button onClick={() => setScr("explanation-updates")}>一覧を見る →</button></div>
@@ -1978,8 +1953,8 @@ function ScienceApp() {
               <p>{cloud.detail}</p>
             </div>
           </div>
-          {scr === "questions" && <button className="wt-button wt-entry-button" onClick={()=>setScr("written-training")}>選択肢なしの記述トレーニングへ</button>}
           {scr === "questions" && <Catalog
+            onWritten={()=>setScr("written-training")}
             quizType={quizType}
             setQuizType={setQuizType}
             solveMode={solveMode}
@@ -2083,7 +2058,7 @@ function ScienceApp() {
                 {dailyMode
                   ? "今日の5問"
                   : quizType === "記述対策"
-                    ? "理科 記述"
+                    ? "理科 考察問題"
                     : quizType === "練習問題"
                       ? "理科 練習"
                       : "理科 一問一答"}
@@ -2092,7 +2067,7 @@ function ScienceApp() {
                 {dailyMode
                   ? "弱点優先・5問・練習モード"
                   : quizType === "記述対策"
-                    ? `${grade || "中1"}・${field || "未選択"}・記述・${solveMode}・${descLevels.join(" / ")}`
+                    ? `${grade || "中1"}・${field || "未選択"}・考察問題・${solveMode}・${descLevels.join(" / ")}`
                     : quizType === "練習問題"
                       ? `${grade || "中1"}・${field || "未選択"}・練習・${solveMode}・${level || "未選択"}`
                       : `${grade}・${field}・${level}問題・${solveMode}`}
