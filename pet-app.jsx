@@ -1147,7 +1147,7 @@ const SCIENCE_LESSON_TOPICS = {
 };
 const SCIENCE_ATTEMPT_SCREENS = new Set(["ready","quiz","result"]);
 const SCIENCE_SCREEN_SET = new Set([
-  "home","questions","profile","soon","records","explanations","explanation-updates","buddy-room",
+  "home","questions","profile","soon","records","explanations","explanation-updates","buddy-room","written-training",
   ...Object.keys(SCIENCE_LESSON_TOPICS),
 ]);
 const validScienceScreen = screen => SCIENCE_SCREEN_SET.has(screen) || SCIENCE_ATTEMPT_SCREENS.has(screen);
@@ -1943,6 +1943,7 @@ function ScienceApp() {
       </Main>
     );
   if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom onDaily={startDaily} /></C></Main>;
+  if (scr === "written-training") return <Main><C><WrittenTraining name={name} userGrade={userGrade} cloudUser={cloudUser} onHome={home} /></C></Main>;
   if (scr === "home" || scr === "questions")
     return (
       <Main>
@@ -1958,10 +1959,11 @@ function ScienceApp() {
           <section className="reef"><div className="who"><b>{userGrade}・{name}さん</b><span>連続学習 <strong>{streak.current}日</strong></span></div>
 <ScienceBuddyWelcome onDaily={startDaily} onRoom={()=>setScr("buddy-room")} />
 </section>
-<nav className="paths" aria-label="学習メニュー">
+<nav className="paths wt-home-paths" aria-label="学習メニュー">
 <button onClick={()=>setScr("questions")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 16L16 4Q18 2 20 4T20 8L8 20L3 21Z M14 6L18 10M4 16L8 20"/></svg><strong>問題を解く</strong><small>単元別・テスト</small></button>
 <button onClick={()=>setScr("explanations")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"/></svg><strong>解説を読む</strong><small>図解・動画</small></button>
-<button onClick={()=>setScr("records")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M3 21H21M5 17V11H8V17ZM11 17V4H14V17ZM17 17V8H20V17Z"/></svg><strong>学習記録</strong><small>成績・進捗</small></button></nav>
+<button onClick={()=>setScr("records")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M3 21H21M5 17V11H8V17ZM11 17V4H14V17ZM17 17V8H20V17Z"/></svg><strong>学習記録</strong><small>成績・進捗</small></button>
+<button onClick={()=>setScr("written-training")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3H17L21 7V21H3V3Z M7 12H17 M7 16H15 M17 3V7H21"/></svg><strong>記述トレーニング</strong><small>考える・自己評価</small></button></nav>
 <ScienceBuddyLearningCard advice={buddyLearningAdvice(records,name,userGrade)} onReview={openBuddyReview} />
 <section className="home-explanation-updates" aria-labelledby="home-updates-heading">
             <div className="home-updates-heading"><h2 id="home-updates-heading">サイトの更新情報</h2><button onClick={() => setScr("explanation-updates")}>一覧を見る →</button></div>
@@ -1975,6 +1977,7 @@ function ScienceApp() {
               <p>{cloud.detail}</p>
             </div>
           </div>
+          {scr === "questions" && <button className="wt-button wt-entry-button" onClick={()=>setScr("written-training")}>選択肢なしの記述トレーニングへ</button>}
           {scr === "questions" && <Catalog
             quizType={quizType}
             setQuizType={setQuizType}
