@@ -347,7 +347,6 @@ function RikaUpcomingFeatures(){
 }
 function Catalog({
   onBuzz,
-  onWritten,
   quizType,
   setQuizType,
   solveMode,
@@ -403,17 +402,8 @@ function Catalog({
       <div id="questions" className="scroll-mt-4">
         <b>問題を選ぶ</b>
         <p className="text-xs text-slate-500">
-          {quizType === "一問一答" ? "問題を選び、その下で解き方を決めて始めます。" : "問題タイプと解き方を選び、解く分野を決めてから始めます。"}
+          {quizType === "一問一答" ? "問題を選び、その下で解き方を決めて始めます。" : "学年・分野と解き方を選んで始めます。"}
         </p>
-      </div>
-      <div>
-        <b>問題タイプ</b>
-        <div className="wt-purpose-options">
-          <Btn kind={quizType==="一問一答"?"main":""} onClick={()=>{setQuizType("一問一答");setField("");setLevel("");setDescLevels([]);}}>一問一答｜覚える</Btn>
-          <Btn kind={quizType==="記述対策"?"main":""} onClick={()=>{setQuizType("記述対策");setField("");setLevel("");setDescLevels([]);}}>考察問題｜理解する</Btn>
-          <Btn onClick={onWritten}>記述問題｜説明する</Btn>
-        </div>
-        <Btn kind={quizType==="練習問題"?"main":""} onClick={()=>{setQuizType("練習問題");setGrade("中1");setField("");setLevel("");}}>従来の練習問題</Btn>
       </div>
       {quizType !== "一問一答" && <SolveModeOptions solveMode={solveMode} setSolveMode={setSolveMode} />}
       {quizType === "一問一答" ? (
@@ -1125,8 +1115,9 @@ const SCIENCE_LESSON_TOPICS = {
   "organic-explanation":"organic-inorganic","gases-explanation":"gases","metal-explanation":"metal-nonmetal",
 };
 const SCIENCE_ATTEMPT_SCREENS = new Set(["ready","quiz","result"]);
+const SCIENCE_QUESTION_ROUTE = Object.freeze({"questions":"一問一答","consideration-questions":"記述対策","practice-questions":"練習問題"});
 const SCIENCE_SCREEN_SET = new Set([
-  "home","questions","profile","soon","records","explanations","explanation-updates","buddy-room","written-training","buzz-training",
+  "home","study-menu","ranking-coming-soon","upcoming-features","review-plans","weak-practice","questions","consideration-questions","practice-questions","profile","soon","records","explanations","explanation-updates","buddy-room","written-training","buzz-training",
   ...Object.keys(SCIENCE_LESSON_TOPICS),
 ]);
 const validScienceScreen = screen => SCIENCE_SCREEN_SET.has(screen) || SCIENCE_ATTEMPT_SCREENS.has(screen);
@@ -1280,6 +1271,10 @@ function ScienceApp() {
       label: "クラウド保存を準備中",
       detail: "この端末の履歴もそのまま保存されます。",
     });
+  const questionRouteType=SCIENCE_QUESTION_ROUTE[scr]||null;
+  React.useLayoutEffect(()=>{
+    if(questionRouteType&&quizType!==questionRouteType){setQuizType(questionRouteType);setField("");setLevel("");setDescLevels([]);}
+  },[questionRouteType,quizType]);
   const reviewAlerts=useRikaReviewAlerts({name,grade:userGrade,profileSaved,screen:scr});
   const reviewAlertReplay=React.useRef(restored?.reviewAlertReplay||null);
   const [storageWarning, setStorageWarning] = useState("");
@@ -1782,7 +1777,7 @@ function ScienceApp() {
       setScr("ready");
     };
 
-  if (scr === "profile" || (!profileSaved && !["water-balance-explanation","refraction-explanation","blood-circulation-explanation","moon-phase-explanation","explanations", "metal-explanation", "density-explanation", "organic-explanation", "gases-explanation", "states-explanation", "dissolving-explanation", "solubility-explanation", "explanation-updates","written-training"].includes(scr)))
+  if (scr === "profile" || (!profileSaved && !["water-balance-explanation","refraction-explanation","blood-circulation-explanation","moon-phase-explanation","explanations", "metal-explanation", "density-explanation", "organic-explanation", "gases-explanation", "states-explanation", "dissolving-explanation", "solubility-explanation", "explanation-updates"].includes(scr)))
     return (
       <Main buddyScreen="profile">
         <C>
@@ -1817,7 +1812,6 @@ function ScienceApp() {
           <Btn onClick={register} disabled={!name.trim() || !userGrade} kind="main">
             設定を保存
           </Btn>
-          {!profileSaved&&<Btn onClick={()=>setScr("written-training")}>登録せず記述トレーニングへ</Btn>}
           {profileSaved && (
             <>
               <BackupCard cloudUser={cloudUser} />
@@ -1874,6 +1868,8 @@ function ScienceApp() {
       </Main>
     );
   const latestScienceUpdates = [
+    {iso:"2026-12-27",type:"使いやすさ",title:"ホームのメニューを整理",description:"覚える・理解する・説明する問題と、弱点・復習を選べるようにしました。",screen:"study-menu",action:"問題を解く"},
+    {iso:"2026-12-27",type:"テスト版・調整中",title:"早押し・考察・記述・復習予約",description:"一問一答の早押し、考察問題、記述問題、復習予定を試せます。",screen:"study-menu",action:"問題を解く"},
     {iso:"2026-12-23",type:"相棒の新機能",title:"中2理科マスター限定のレア相棒",description:"生物・化学・物理・地学のA・B全問テスト8区分を満点にすると、ひみつのレア相棒を解放。図鑑に残り次の育成で迎えられます。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-23",type:"相棒の改善",title:"進化した姿の背景と秘密の図鑑を改善",description:"成長イラストの背景を透過。進化先は育て方で決まり、運動系の6競技はランダムに発見するまで秘密です。満点記録や購入品は維持します。",screen:"buddy-room",action:"相棒のすみかへ"},
     {iso:"2026-12-23",type:"相棒の改善",title:"相棒の散歩や住処での動きを改善",description:"相棒が歩いたり、遊びや勉強に向かったりする姿を楽しめます。これまでの満点やチケット、買ったものはそのままです。",screen:"buddy-room",action:"相棒のすみかへ"},
@@ -1908,7 +1904,6 @@ function ScienceApp() {
             <h2 className="font-bold">新しくできるようになったこと</h2>
             {latestUpdateCards()}
           </section>
-          <RikaUpcomingFeatures />
           <section className="explanation-status-list" aria-label="これまでの解説の更新・制作状況">
             <h2 className="font-bold">これまでの解説の更新・制作状況</h2>
             <article><h2>海陸風と季節風 <span className="explanation-state">動画・公開中</span></h2><p>昼夜・季節によって風向が変わる理由を、温度差と気圧配置から解説します。</p><a href="./weather-winds.html">海陸風と季節風の動画を見る</a></article>
@@ -1941,48 +1936,46 @@ function ScienceApp() {
   if (scr === "buddy-room") return <Main><C><ScienceBuddyRoom onDaily={startDaily} /></C></Main>;
   if (scr === "buzz-training") return <Main><C><BuzzTraining initialGrade={grade} initialField={field} initialLevel={level} onExit={()=>setScr("questions")} /></C></Main>;
   if (scr === "written-training") return <Main><C><WrittenTraining name={name} userGrade={userGrade} cloudUser={cloudUser} onHome={home} /></C></Main>;
-  if (scr === "home" || scr === "questions")
-    return (
-      <Main>
-        <C>
-          <header className="student-header">
-            <div>
-              <span className="eyebrow">おくぽんの理科学習</span>
-              <h1>{scr === "questions" ? "問題を選ぼう" : "理科ホーム"}</h1>
-            </div>
-            <Btn onClick={() => setScr("profile")}>設定</Btn>
-          </header>
-          {scr === "home" && <>
-          <section className="reef"><div className="who"><b>{userGrade}・{name}さん</b><span>連続学習 <strong>{streak.current}日</strong></span></div>
-<ScienceBuddyWelcome onDaily={startDaily} onRoom={()=>setScr("buddy-room")} />
-</section>
+  if (scr === "home") return <Main className="rika-hub-screen"><C>
+    <header className="student-header"><div><span className="eyebrow">おくぽんの理科学習</span><h1>理科ホーム</h1></div><button className="rika-hub-setting" aria-label="設定" onClick={()=>setScr("profile")}>⚙</button></header>
+    <div className="rika-hub-who"><strong>{userGrade}・{name}さん</strong><span>連続学習 {streak.current}日</span></div>
+    <nav className="rika-hub-grid" aria-label="メインメニュー">
+      {[["study-menu","問題を解く","✎","覚える・理解する・説明する"],["buddy-room","ペットを見る","♡","相棒のすみか"],["ranking-coming-soon","ランキングを見る","🏆","準備中"],["explanation-updates","更新情報を見る","↻","新しい機能"],["upcoming-features","更新予定情報を見る","☆","これからの機能"]].map(([screen,title,icon,sub])=><button key={screen} onClick={()=>setScr(screen)}><span aria-hidden="true" className="rika-hub-icon">{icon}</span><strong>{title}</strong><small>{sub}</small></button>)}
+    </nav>
+    <nav className="rika-hub-footer" aria-label="ほかのアプリ"><a href={okuponHomeUrl}>オクポンHP</a><a href={mathHomeUrl}>数学</a><a href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site">オクポンツクール</a></nav>
+    <RikaReviewHome alerts={reviewAlerts} onStart={openReviewAlert} showPlans={false}/>
+  </C></Main>;
+  if (scr === "study-menu") return <Main><C><header className="student-header"><div><span className="eyebrow">学習メニュー</span><h1>問題を解く</h1></div></header>
 <nav className="paths wt-purpose-home" aria-label="学習メニュー">
 <button onClick={()=>{setQuizType("一問一答");setField("");setLevel("");setDescLevels([]);setScr("questions");}}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"><path d="M4 16L16 4Q18 2 20 4T20 8L8 20L3 21Z M14 6L18 10M4 16L8 20"/></svg><strong>一問一答</strong><small>覚える</small></button>
-<button onClick={()=>{setQuizType("記述対策");setField("");setLevel("");setDescLevels([]);setScr("questions");}}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18H15M10 22H14M8 16Q3 10 7 5Q12 1 17 5Q21 10 16 16"/></svg><strong>考察問題</strong><small>理解する</small><small>※テスト版・調整中</small></button>
+<button onClick={()=>{setQuizType("記述対策");setField("");setLevel("");setDescLevels([]);setScr("consideration-questions");}}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18H15M10 22H14M8 16Q3 10 7 5Q12 1 17 5Q21 10 16 16"/></svg><strong>考察問題</strong><small>理解する</small><small>※テスト版・調整中</small></button>
 <button onClick={()=>setScr("written-training")}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 3H17L21 7V21H3V3Z M7 12H17 M7 16H15 M17 3V7H21"/></svg><strong>記述問題</strong><small>説明する</small><small>※テスト版・調整中</small></button></nav>
+
+    <nav className="paths wt-secondary-home rika-study-priority" aria-label="弱点・復習">
+    <button onClick={()=>setScr("weak-practice")}><strong>弱点を解く</strong><small>苦手な単元</small></button>
+    <button onClick={()=>setScr("review-plans")}><strong>復習する</strong><small>今日の5問・復習予定</small></button>
+    </nav>
 <nav className="paths wt-secondary-home" aria-label="その他の学習メニュー">
 <button onClick={()=>setScr("explanations")}><strong>解説を読む</strong><small>図解・動画</small></button>
 <button onClick={()=>setScr("records")}><strong>学習記録</strong><small>成績・進捗</small></button>
-<button onClick={()=>{setQuizType("練習問題");setGrade("中1");setField("");setLevel("");setScr("questions");}}><strong>従来の練習問題</strong><small>応用練習</small></button></nav>
-<RikaReviewHome alerts={reviewAlerts} onStart={openReviewAlert} />
-<ScienceBuddyLearningCard advice={buddyLearningAdvice(records,name,userGrade)} onReview={openBuddyReview} />
-<section className="home-explanation-updates" aria-labelledby="home-updates-heading">
-            <div className="home-updates-heading"><h2 id="home-updates-heading">サイトの更新情報</h2><button onClick={() => setScr("explanation-updates")}>一覧を見る →</button></div>
-            {latestUpdateCards(true)}
-          </section>
-          <RikaUpcomingFeatures />
-          </>}
-          <div className="save-status" role="status">
-            <span aria-hidden="true">●</span>
-            <div>
-              <b>{cloud.label}</b>
-              <p>{cloud.detail}</p>
-            </div>
-          </div>
-          {scr === "questions" && <Catalog
+<button onClick={()=>{setQuizType("練習問題");setGrade("中1");setField("");setLevel("");setScr("practice-questions");}}><strong>従来の練習問題</strong><small>応用練習</small></button></nav>
+
+  <details className="home-details" id="notices"><summary>先生からのお知らせ</summary><Notices grade={userGrade}/></details>
+  </C></Main>;
+  if (scr === "weak-practice") {
+    const advice=buddyLearningAdvice(records,name,userGrade);
+    return <Main><C><h1 className="text-2xl font-black">弱点を解く</h1>
+      {advice.weak?<><p>{buddyUnitLabel(advice.weak.unit)}{advice.weak.topic?"・"+advice.weak.topic:""}：{advice.weak.score}/{advice.weak.total}問</p><Btn onClick={()=>openBuddyReview(advice.weak)}>この単元を解く</Btn></>:<p>まだ弱点として判定できる単元はありません。</p>}
+      <Btn onClick={()=>setScr("records")}>学習記録を見る</Btn>
+    </C></Main>;
+  }
+  if (scr === "review-plans") return <Main><C><h1 className="text-2xl font-black">復習する</h1>{wrongs.length>0&&<Btn onClick={review}>直前に間違えた問題を解く（{wrongs.length}問）</Btn>}<Btn onClick={startDaily}>今日の5問を解く</Btn><RikaReviewHome alerts={reviewAlerts} onStart={openReviewAlert}/></C></Main>;
+  if (scr === "ranking-coming-soon") return <Main><C><h1 className="text-2xl font-black">ランキング</h1><p>準備中です。</p></C></Main>;
+  if (scr === "upcoming-features") return <Main><C><RikaUpcomingFeatures/></C></Main>;
+  if (questionRouteType) return <Main><C><header className="student-header"><div><span className="eyebrow">学習メニュー</span><h1>{questionRouteType==="一問一答"?"一問一答｜覚える":questionRouteType==="記述対策"?"考察問題｜理解する":"従来の練習問題"}</h1></div></header>
+<Catalog
             onBuzz={()=>setScr("buzz-training")}
-            onWritten={()=>setScr("written-training")}
-            quizType={quizType}
+            quizType={questionRouteType}
             setQuizType={setQuizType}
             solveMode={solveMode}
             testQuota={testQuota}
@@ -2000,31 +1993,9 @@ function ScienceApp() {
             order={order}
             setOrder={setOrder}
             begin={begin}
-          />}
-          <details className="home-details">
-            <summary>得意・苦手とがんばりを見る</summary>
-            <HomeMotivation
-              onSelectQuestions={() => setScr("questions")}
-              records={records}
-              streak={streak}
-              userGrade={userGrade}
-              startDaily={startDaily}
-              setQuizType={setQuizType}
-              setSolveMode={setSolveMode}
-              setGrade={setGrade}
-              setField={setField}
-              setLevel={setLevel}
-              setDescLevels={setDescLevels}
-            />
-          </details>
-          <details className="home-details" id="notices">
-            <summary>先生からのお知らせ</summary>
-            <Notices grade={userGrade} />
-          </details>
-          <HomeLinks home={home} />
-        </C>
-      </Main>
-    );
+          />
+    <HomeLinks home={home}/>
+  </C></Main>;
   if (scr === "soon")
     return (
       <Main>
@@ -2248,16 +2219,8 @@ function ScienceApp() {
                 ? "この結果はまだ保存されていません"
                 : result?.saved === false
                   ? "この結果はまだ保存されていません"
-                  : "結果はこの端末に保存済み"}
+                  : "学習記録を保存しました"}
             </div>
-            {result?.saved !== false && (
-              <div
-                className={`mt-2 rounded-xl px-3 py-2 text-xs font-bold ${cloud.label.includes("端末") ? "bg-amber-50 text-amber-800" : "bg-sky-50 text-sky-800"}`}
-              >
-                <div>{cloud.label}</div>
-                <div className="mt-1 font-normal">{cloud.detail}</div>
-              </div>
-            )}
           </Box>
           {!result?.saveFailed&&<RikaReviewBooking snapshot={result?.reviewSnapshot||null} alerts={reviewAlerts}/>}
           {quizType==="一問一答"&&hist.length>0&&<ScienceBuddyResultCard summary={buddyResultAdvice(hist)} onReview={!result?.saveFailed&&wrongs.length?review:null}/>}
@@ -2312,6 +2275,7 @@ function ScienceApp() {
     return (
       <Main>
         <C>
+          <ScienceBuddyLearningCard advice={buddyLearningAdvice(records,name,userGrade)} onReview={openBuddyReview} />
           <StudyLog key={rg} records={records} grade={rg} setGrade={setRg} streak={streak} onPractice={openBuddyReview} onChoose={()=>{if(rg!=="全学年")setGrade(rg);setScr("questions")}} home={home}/>
 </C>
       </Main>

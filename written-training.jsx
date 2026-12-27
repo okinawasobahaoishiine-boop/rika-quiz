@@ -1,6 +1,6 @@
 function WrittenTraining({name,userGrade,cloudUser,onHome}){
  const W=window.RikaWritten,questions=window.RIKA_WRITTEN_BANK;
- const [mode,setMode]=React.useState("registered"),[practice,setPractice]=React.useState(false),[reviewOffset,setReviewOffset]=React.useState(-1);
+ const [mode,setMode]=React.useState("registered"),[hasTemporaryHistory,setHasTemporaryHistory]=React.useState(false),[practice,setPractice]=React.useState(false),[reviewOffset,setReviewOffset]=React.useState(-1);
  const exerciseBody=React.useRef(null),answerEl=React.useRef(null);
  const [model,setModel]=React.useState(null),[error,setError]=React.useState(""),[busy,setBusy]=React.useState(false),[draft,setDraft]=React.useState(""),[historyLimit,setHistoryLimit]=React.useState(20),[problemLimit,setProblemLimit]=React.useState(30);
  const service=React.useRef(null),binding=React.useRef(""),verifiedAccount=React.useRef(""),working=React.useRef(false),alive=React.useRef(true),generation=React.useRef(0);
@@ -16,16 +16,18 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
      const slot=scope+":rikaWrittenGuestSessionV1";let id=sessionStorage.getItem(slot);if(!id){id=crypto.randomUUID();sessionStorage.setItem(slot,id);}
      return W.guestKey({scope,session:id,registered:false});
    }
-   if(!registered||storedName!==name||storedGrade!==userGrade)throw Error("登録済みの学習者情報がありません。端末だけで練習できます。");
+   if(!registered||storedName!==name||storedGrade!==userGrade)throw Error("理科ホームの設定で名前と学年を登録してください。");
    let account;
    if(SCIENCE_IS_PREVIEW)account="preview-local-fixture";
    else{
-     if(!sb)throw Error("登録アカウントを確認できません。端末だけで練習できます。");
+     if(!sb)throw Error("学習記録を読み込めませんでした。");
      // The app sets cloudUser only after syncing profiles and records; an existing local auth
      // session can safely identify the same account without waiting for that unrelated sync.
-     const {data,error}=await W.withTimeout(sb.auth.getSession(),2200);
-     if(error||!data?.session?.user?.id||(cloudUser?.id&&data.session.user.id!==cloudUser.id))throw Error("登録アカウントを確認できません。端末だけで練習できます。");
-     account=data.session.user.id;
+     let session;
+     try{session=await W.withTimeout(sb.auth.getSession(),2200);}
+     catch{throw Error("学習記録を読み込めませんでした。");}
+     if(session?.error||!session?.data?.session?.user?.id||(cloudUser?.id&&session.data.session.user.id!==cloudUser.id))throw Error("学習記録を読み込めませんでした。");
+     account=session.data.session.user.id;
    }
    verifiedAccount.current=account;
    return W.identityKey({scope,account,device:persistedId(DID),code:studentCode(),name:storedName,grade:storedGrade,registered});
@@ -40,6 +42,17 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
      const db=W.connect(indexedDB,key,questions,userGrade);service.current=db;binding.current=key;
      const m=await db.read();
      if(alive.current&&generation.current===start)setModel(m);
+     if(mode==="registered"){
+       // Earlier temporary practice is not merged. Offer access only when it exists,
+       // and only inside the collapsed record explanation.
+       setHasTemporaryHistory(false);
+       void (async()=>{let other;try{
+         const key2=await W.guestKey({scope:SCIENCE_IS_PREVIEW?"preview":"production",device:persistedId(DID),code:studentCode(),name:localStorage.getItem(N)||"",grade:localStorage.getItem(G)||"",registered:true});
+         if(!alive.current||generation.current!==start)return;
+         other=W.connect(indexedDB,key2,questions,userGrade);const temp=await other.read();
+         if(alive.current&&generation.current===start)setHasTemporaryHistory(!!(temp.events.length||temp.active));
+       }catch{}finally{if(other)void other.close();}})();
+     }
    }catch(e){if(alive.current&&generation.current===start)setError(e.message||"記述記録を読み込めませんでした。");}
    finally{if(alive.current&&generation.current===start){working.current=false;setBusy(false);}}
  };
@@ -89,7 +102,9 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
  const safelyStart=(type)=>{
    try{void act({type,newToken:token(),token:model?.active?.token});}catch(e){setError(e.message);}
  };
- if(!model)return <section className="wt-card" aria-labelledby="wt-title"><h1 id="wt-title">記述トレーニング</h1><p>学習記録は学習者別にこの端末だけに保存します。</p><p role="status">{busy?"登録情報・学習記録を確認中…":error||"学習記録を確認できません。"}</p>{mode==="registered"?<><button className="wt-button wt-primary" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>この端末で練習する（未登録・別履歴）</button><p className="wt-muted">通信なしでも問題を解けます。端末練習の履歴は登録済みの履歴と合算しません。</p></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("registered");}}>登録済みの履歴を開く</button>}<button className="wt-button" disabled={busy} onClick={initialize}>もう一度確認する</button><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>;
+ if(!model){const temporaryAllowed=mode==="registered"&&!busy&&/学習記録を読み込めませんでした。|確認に時間|登録確認に時間|登録アカウント/.test(error);
+  return <section className="wt-card" aria-labelledby="wt-title"><h1 id="wt-title">記述問題</h1><p role="status">{busy?"読み込み中…":error||"学習記録を読み込めませんでした。"}</p>{temporaryAllowed&&<><button className="wt-button wt-primary" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>一時練習（通常記録とは別）</button></>}{!busy&&<button className="wt-button" onClick={initialize}>もう一度読み込む</button>}<button className="wt-button" onClick={onHome}>理科ホームへ</button></section>;
+ }
  const {active,selection,events}=model;
  const available=W.filtered(questions,selection),units=W.catalogUnits(questions,selection),stat=W.stats(events),overview=W.summary(available,events),q=questions.find(x=>x.id===active?.qid);
  const revealed=active?.phase==="revealed"||active?.phase==="rated",rated=active?.phase==="rated",ratedEvent=rated?events.find(e=>e.token===active.token):null;
@@ -104,7 +119,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
  if(exerciseOpen&&shown)return ReactDOM.createPortal(
   <main className="wt-exercise" aria-label="記述演習">
    <div className="wt-exercise-inner">
-    <header className="wt-exercise-header"><div className="wt-exercise-label"><small>{review?"評価済みの問題":(mode==="guest"?"端末練習":"記述演習")}・テスト版</small><b>問{shown.id}　{shown.field}｜{shown.unit}</b>{model.fullRun&&!review&&<small>{model.seen.length} / {available.length} 題</small>}</div><button className="wt-button wt-exercise-exit" onClick={leavePractice}>練習を終了</button></header>
+    <header className="wt-exercise-header"><div className="wt-exercise-label"><small>{review?"評価済みの問題":(mode==="guest"?"一時練習":"記述演習")}・テスト版</small><b>問{shown.id}　{shown.field}｜{shown.unit}</b>{model.fullRun&&!review&&<small>{model.seen.length} / {available.length} 題</small>}</div><button className="wt-button wt-exercise-exit" onClick={leavePractice}>練習を終了</button></header>
     <div className="wt-exercise-body" ref={exerciseBody} tabIndex={0} aria-label="問題と解答・必要な場合だけスクロール">
       <section className="wt-exercise-question" aria-label="問題"><p>{shown.question}</p>
       {shown.table?.length>0&&<div className="wt-table-wrap"><table className="wt-table"><thead><tr>{shown.table[0].map((v,i)=><th key={i} scope="col">{v}</th>)}</tr></thead><tbody>{shown.table.slice(1).map((row,i)=><tr key={i}>{row.map((v,j)=>j===0?<th key={j} scope="row">{v}</th>:<td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}</section>
@@ -121,7 +136,7 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
    <div className="wt-head"><span>理科・記述の練習 ※テスト版・調整中</span><span>全{questions.length}題</span></div>
    <h1 id="wt-title">記述トレーニング</h1>
    <p>まず自分の言葉で考え、模範解答と照らし合わせて自己評価します。</p>
-   {mode==="guest"?<><p className="wt-muted" role="status"><b>この端末で練習中（別履歴）</b>：登録済み履歴とは合算しません。未登録の場合はこのタブ内の履歴です。</p><button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("registered");}}>登録済みの履歴を開く</button></>:<button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>この端末で練習する（別履歴）</button>}
+   {mode==="guest"&&<p className="wt-muted"><b>一時練習中</b><button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("registered");}}>通常の練習に戻る</button></p>}
    <section aria-label="学年・分野別の全問演習" className="wt-groups"><h2>学年・分野別 全問演習</h2><p className="wt-muted">番号順に1題ずつ、選んだ分野の最後まで進みます。</p>{["中1","中2","中3"].map(g=><div key={g}><b className="wt-group-grade">{g}</b><div className="wt-group-grid">{["生物","化学","物理","地学"].map(f=>{const n=W.filtered(questions,{grade:g,field:f,unit:"全小単元"}).length;return <button key={f} className="wt-button" disabled={busy||!n} aria-label={g+f+" 全"+n+"題を練習"} onClick={()=>{try{void act({type:"startAll",grade:g,field:f,newToken:token()});}catch(e){setError(e.message);}}}><strong>{f}</strong><small>{n}題</small></button>})}</div></div>)}</section>
    <h2>小単元・復習を選ぶ</h2>
    <div className="wt-selects">
@@ -144,8 +159,8 @@ function WrittenTraining({name,userGrade,cloudUser,onHome}){
    <details><summary>問題別・最新評価（{available.length}題）</summary>
     {available.length===0?<p className="wt-muted">この条件に該当する問題はありません。</p>:<><ul className="wt-history">{available.slice(0,problemLimit).map(item=>{const a=stat.get(item.id);return <li key={item.id}><div><b>問{item.id}　{item.unit}</b><small>{a?("評価 "+a.count+"回・連続理解 "+a.streak+"日分"+(a.mastered?"・習得":"")+"｜次の復習 "+a.due):"まだ評価していません。"}</small></div><span className={"wt-badge wt-"+(a?.latest||"unseen")}>{a?W.Ratings[a.latest]:"未着手"}</span></li>;})}</ul>{available.length>problemLimit&&<button className="wt-button" onClick={()=>setProblemLimit(x=>x+30)}>さらに30題表示</button>}</>}
    </details>
-   <details><summary>評価履歴（{filteredEvents.length}件）</summary>{filteredEvents.length===0?<p className="wt-muted">まだ評価がありません。</p>:<><ul className="wt-history">{filteredEvents.slice().reverse().slice(0,historyLimit).map(e=>{const item=questions.find(q=>q.id===e.qid);return <li key={e.token}><div><b>問{e.qid}　{item?.unit}</b><small>{e.day}</small></div><span className={"wt-badge wt-"+e.rating}>{W.Ratings[e.rating]}</span></li>;})}</ul>{filteredEvents.length>historyLimit&&<button className="wt-button" onClick={()=>setHistoryLimit(x=>x+20)}>さらに20件表示</button>}</>}</details>
+   <details><summary>評価履歴（{filteredEvents.length}件）</summary>{filteredEvents.length===0?<p className="wt-muted">まだ評価がありません。</p>:<><ul className="wt-history">{filteredEvents.slice().reverse().slice(0,historyLimit).map(e=>{const item=questions.find(q=>q.id===e.qid);return <li key={e.token}><div><b>問{e.qid}　{item?.unit}</b><small>{e.day}</small></div><span className={"wt-badge wt-"+e.rating}>{W.Ratings[e.rating]}</span></li>;})}</ul>{filteredEvents.length>historyLimit&&<button className="wt-button" onClick={()=>setHistoryLimit(x=>x+20)}>さらに20件表示</button>}</>}{mode==="registered"&&hasTemporaryHistory&&<button className="wt-button" onClick={()=>{invalidate();setModel(null);setPractice(false);setMode("guest");}}>以前の一時練習の記録を見る</button>}</details>
   </section>
-  <section className="wt-card wt-note"><h2>記録の扱い</h2><p>記述の自己評価はこのブラウザ内の学習者情報にひも付きます。端末練習の履歴は登録済み履歴から分離し、自動合算しません。未登録ではこのタブ内だけで再開でき、タブを閉じると引き継げません。クラウド成績・通常の一問一答・連続学習・チケット・ペットには反映しません。バックアップ対象外で、機種変更・ブラウザ初期化・名前や学年、アカウント変更時には引き継げません。共有端末では別の生徒と同じ登録情報を共有しないでください。</p><p>苦手優先では、不明 → 曖昧 → 未着手 → 復習時期の順で、同じ練習内はなるべく未出題の問題を出します。</p><button className="wt-button" onClick={onHome}>理科ホームへ</button></section>
+  <button className="wt-button" onClick={onHome}>理科ホームへ</button>
  </main>;
 }
