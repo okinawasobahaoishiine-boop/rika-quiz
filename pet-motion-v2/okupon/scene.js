@@ -969,7 +969,7 @@ class Foundation{
   if(this.raf)return
   let last=0,start=0,count=0
   const play=t=>{
-   if(!document.hidden){
+   if(!document.hidden&&this.screenVisible!==false){
     this.tick(last?Math.min(60,t-last):0)
     if(this.drawn!==this.serial||this.loaded!==this.bank.images.size){this.render();this.drawn=this.serial;this.loaded=this.bank.images.size}
     if(!start)start=t
@@ -1003,11 +1003,14 @@ CATALOG.stage.items=CATALOG.stage.items.filter(i=>(i.id==='ball'&&hasBall)||(i.i
 // Study always renders its temporary desk, even when no desk furniture is placed.
 CATALOG.auto.actions=['walk','walk','wave','sit','rest','study',...(hasBall?['play']:[]),'cheer','eat'];
 const app=new Foundation(canvas,CATALOG);
+let viewportObserver=null;
+if(typeof IntersectionObserver==='function'){viewportObserver=new IntersectionObserver(entries=>{app.screenVisible=entries.some(e=>e.isIntersecting)},{threshold:0});viewportObserver.observe(canvas)}
 let ready=false,dead=false,pendingSeq=null;
 function finish(type){if(pendingSeq!==null){emit(type,{seq:pendingSeq});pendingSeq=null}}
 function start(goal,seq=null){if(!actions.includes(goal)){if(seq!==null)emit('unsupported',{seq});return}
  if(pendingSeq!==null&&pendingSeq!==seq)finish('unsupported');pendingSeq=seq;
  const k=goal==='ball'?'play':goal;
+ app.wall='';
  if(k==='stop'){app.auto=false;app.request('stop');finish('arrived');emit('auto',{enabled:false});return}
  let result;
  if(k==='play'||k==='rest'&&hasBed){const item=app.room.items.find(i=>i.action===k);if(item){result=app.visit(item); // undefined is a successful deferred visit
@@ -1017,6 +1020,19 @@ function start(goal,seq=null){if(!actions.includes(goal)){if(seq!==null)emit('un
  if(!result)finish('unsupported');
 }
 let busy=false;
+function directControls(){
+ if(parent!==window)return;
+ document.documentElement.classList.add('preview-direct');
+ document.body.classList.add('preview-direct');
+ const panel=document.getElementById('preview-controls');
+ panel.hidden=false;
+ const names={walk:'散歩',run:'走る',sit:'座る',wave:'手を振る',cheer:'喜ぶ',eat:'食事',rest:'眠る',study:'机で勉強',ball:'ボール遊び',demo:'食事・睡眠',stop:'停止'};
+ const box=document.getElementById('preview-buttons');
+ const add=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',fn);box.appendChild(b);return b};
+ const auto=add('自由行動 ON',()=>{app.auto=!app.auto;if(!app.auto)app.request('stop');auto.textContent='自由行動 '+(app.auto?'ON':'OFF')});
+ for(const k of actions)add(names[k],()=>{start(k);auto.textContent='自由行動 '+(app.auto?'ON':'OFF')});
+}
+
 function update(s){
  canvas.dataset.motion=s.clip||'';canvas.dataset.action=s.action||'';canvas.dataset.ready='1';canvas.dataset.x=String(s.x);canvas.dataset.fps=String(s.fps);
  if(s.error){if(s.paused){emit('failed');dispose()}return}
@@ -1024,7 +1040,7 @@ function update(s){
  if(s.action!=='idle'||app.pending||app.queue.length)busy=true;
  else if(busy){busy=false;finish('arrived')}
 }
-function dispose(){if(dead)return;dead=true;app.dispose()}
+function dispose(){if(dead)return;dead=true;viewportObserver?.disconnect();app.dispose()}
 window.addEventListener('message',e=>{if(!ready||dead||e.source!==parent||e.origin!==origin||e.data?.channel!==channel)return;
  const d=e.data;
  if(d.type==='hello')emit('ready',{actions,auto:app.auto});
@@ -1038,5 +1054,5 @@ window.addEventListener('pagehide',dispose,{once:true});
  const skin=new URLSearchParams(location.search).get('outfit')==='suit'?'suit':'basic';
  if(!await app.select('okupon',skin))throw Error('not ready');
  if(dead)return;
- ready=true;app.auto=true;app.render();update(app.status());emit('ready',{actions,auto:true});app.run(update)}
+ ready=true;app.auto=true;directControls();app.render();update(app.status());emit('ready',{actions,auto:true});app.run(update)}
  catch(e){emit('failed');dispose()}})();
