@@ -121,6 +121,9 @@
     .roster-panel .moment{word-break:normal;overflow-wrap:anywhere}
     .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.mode-card{border:1px solid var(--line);border-radius:6px;background:#f7f9fa}.mode-card h4{margin:0 0 8px}.mode-card p{font-size:12px;margin:6px 0;color:var(--muted)}.mode-numbers{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}.mode-numbers b{color:var(--teal);font-size:17px}.mode-numbers span{font-size:12px}
     @media(max-width:700px){.roster-panel th,.roster-panel td{padding:7px 4px;font-size:12px}.roster-panel .sort-header{font-size:10px;line-height:1.25;padding:4px 0;gap:2px;min-height:36px;white-space:normal}.roster-panel .sort-header .sort-arrow{font-size:9px}.roster-panel .moment{font-size:11px;line-height:1.4}.roster-panel .student-name{font-size:12px}.roster-panel .tag{padding:1px 4px;font-size:10px}.roster-panel .perfect-count{font-size:15px}.roster-panel .perfect-count small{font-size:9px}}
+    .reward-panel{margin-bottom:16px;border-top:3px solid var(--teal)}.reward-summary{padding:12px 15px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}.reward-summary b{color:var(--teal);font-size:17px}.reward-summary small{color:var(--muted)}
+    .reward-panel details{padding:0 15px 11px}.reward-panel summary{font-size:14px;font-weight:800;cursor:pointer;padding:8px 0}.reward-panel table{min-width:315px;table-layout:fixed}.reward-panel td,.reward-panel th{padding:8px 5px;white-space:normal;overflow-wrap:anywhere}.reward-panel th:first-child{width:30%}.reward-panel th:nth-child(2),.reward-panel th:nth-child(3){width:25%}.reward-cell{display:grid;gap:5px}.reward-cell .btn{padding:4px 5px;min-height:36px;font-size:12px}.reward-pending{font-weight:850}.reward-note{margin:0;padding:0 15px 10px;color:var(--muted);font-size:12px}.reward-history{list-style:none;margin:0;padding:0}.reward-history li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:8px 0;font-size:12px}.reward-history .btn{font-size:11px;min-height:32px;padding:0 6px}
+    @media(max-width:430px){.reward-panel .panel-body{padding:8px}.reward-panel .reward-summary{padding:10px 12px;gap:7px}.reward-panel details{padding:0 8px 8px}.reward-panel td,.reward-panel th{padding:6px 3px;font-size:11px}.reward-cell .btn{font-size:11px}}
     .sort-group{display:grid;gap:6px;min-width:0}
     .sort-direction{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
     .sort-direction button{border:1px solid #b8c4cb;border-radius:6px;background:#fff;color:var(--ink);font-weight:750;font-size:13px;padding:4px 7px;min-height:42px;white-space:normal}
@@ -174,6 +177,13 @@
         <article class="stat"><div class="stat-label">今日学習した生徒</div><div id="todayCount" class="stat-value">-</div><div class="stat-sub">日本時間で集計</div></article>
       </section>
 
+      <section class="panel reward-panel" aria-label="アイスごほうび">
+        <div class="panel-head"><h3>アイスごほうび</h3><button id="rewardRefresh" class="btn" type="button">更新</button></div>
+        <div id="rewardSummary" class="reward-summary" aria-live="polite">読み込み中…</div>
+        <p id="rewardNote" class="reward-note">テストモード満点5回ごとに特別なアイス。練習は対象外です。</p>
+        <details id="rewardDetails"><summary>未渡し一覧を開く</summary><div class="table-wrap"><table><thead><tr><th>生徒</th><th>通常</th><th>特別</th><th>要確認</th></tr></thead><tbody id="rewardRows"></tbody></table></div></details>
+        <details><summary>渡し済み履歴・取り消し</summary><ul id="rewardHistory" class="reward-history"></ul><button id="rewardMore" class="btn hidden" type="button">さらに表示</button></details>
+      </section>
       <section class="panel roster-controls" aria-label="生徒一覧の表示条件">
         <div class="grade-buttons" id="gradeButtons" role="group" aria-label="学年で絞り込む">
           <button type="button" class="grade-button" data-grade="all" aria-pressed="true">全学年 <small>—</small></button>
@@ -252,7 +262,7 @@
     const SUPABASE_KEY = "sb_publishable_8vQ2_xzJyaIP96JedzK06w_HRBV6Es1";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
     const fields = ["生物", "化学", "物理", "地学"];
-    const state = { profiles: [], records: [], session: null, loading: false, authorized:false, generation:0, complete:false, analysisAvailable:false, activityAvailable:false, activities:new Map() };
+    const state = { profiles: [], records: [], session: null, loading: false, authorized:false, generation:0, complete:false, analysisAvailable:false, activityAvailable:false, activities:new Map(), rewards:[], rewardLoaded:false,rewardComplete:false,rewardLoading:false,rewardMutating:false,rewardError:"",rewardHistoryLimit:30 };
     const $ = id => document.getElementById(id);
     const escapeHtml = value => String(value ?? "").replace(/[&<>'"]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", "'":"&#39;", "\"":"&quot;" })[char]);
     const validTime=value=>typeof value==="string"&&value.trim()&&Number.isFinite(Date.parse(value));
@@ -458,7 +468,7 @@
     }
     function modeDetails(modes){
       const item=(key,label)=>{const m=modes[key];return '<article class="panel-body mode-card"><h4>'+label+'</h4><div class="mode-numbers"><b>満点 '+m.perfect+'回</b><span>学習 '+m.attempts+'回</span></div><p>解答 '+m.total+'問 ／ 正答率 '+(m.total?pct(m.correct,m.total)+"%":"—")+'</p><p>解き直し '+m.retry+'回 ／ 最終記録日 '+day(m.last)+'</p></article>';};
-      return '<section><h4>モード別学習記録（過去分を含む）</h4><div class="mode-grid">'+item("test","テストモード")+item("practice","練習モード")+'</div><p class="legend">特別アイスの累計達成回数：'+Math.floor(modes.test.perfect/5)+'回（テスト満点5回ごと）。渡した数・通知の管理は別途準備中。練習満点はアイス対象外。'+(modes.unknown?" モード不明・無効 "+modes.unknown+"件は別扱いです。":"")+'</p></section>';
+      return '<section><h4>モード別学習記録（過去分を含む）</h4><div class="mode-grid">'+item("test","テストモード")+item("practice","練習モード")+'</div><p class="legend">現行テスト履歴から見た特別アイスの達成回数：'+Math.floor(modes.test.perfect/5)+'回（テスト満点5回ごと）。渡し済みは先生用ページ上部のアイスごほうび欄で確認できます。練習満点はアイス対象外。'+(modes.unknown?" モード不明・無効 "+modes.unknown+"件は別扱いです。":"")+'</p></section>';
     }
     function openStudent(studentId) {
       if(!state.authorized)return;
@@ -485,7 +495,68 @@
       for(let i=0;i<125;i++){if(generation!==state.generation||!state.authorized||!state.session)throw Error("認証状態が変わりました");const {data,error}=await query(i*pageSize,(i+1)*pageSize-1);if(error)throw error;if(!Array.isArray(data))throw Error("取得形式が不正です");all.push(...data);if(data.length<pageSize)return {rows:all,complete:true}}
       return {rows:all,complete:false};
     }
-    async function loadData() {
+    function rewardGroups(events,profiles){
+      const profileMap=new Map(profiles.map(p=>[p.id,p])), groups=new Map();
+      for(const e of events){
+        const p=profileMap.get(e.student_id);if(!p)continue;
+        const g=groups.get(e.student_id)||{profile:p,normal:[],special:[],invalid:[],delivered:[]};
+        if(e.delivered_at)g.delivered.push(e);
+        else if(e.source_valid!==true)g.invalid.push(e);
+        else if(e.kind==="normal"||e.kind==="special")g[e.kind].push(e);
+        groups.set(e.student_id,g);
+      }
+      return [...groups.values()].sort((a,b)=>nameOrder(a.profile,b.profile));
+    }
+    function renderRewards(){
+      if(!state.authorized)return;
+      const usable=state.rewardLoaded&&state.rewardComplete&&!state.rewardError;
+      $("rewardRefresh").disabled=state.rewardLoading||state.rewardMutating;
+      if(!usable){
+        $("rewardSummary").textContent=state.rewardLoading?"読み込み中…":state.rewardError||"集計中";
+        $("rewardNote").textContent="取得できない場合は未渡し数を確定しません。";
+        $("rewardRows").replaceChildren();$("rewardHistory").replaceChildren();$("rewardMore").classList.add("hidden");return;
+      }
+      const groups=rewardGroups(state.rewards,state.profiles);
+      const normal=groups.reduce((n,g)=>n+g.normal.length,0),special=groups.reduce((n,g)=>n+g.special.length,0),invalid=groups.reduce((n,g)=>n+g.invalid.length,0);
+      $("rewardSummary").innerHTML='<b>通常 未渡し '+normal+'個</b><b>特別 未渡し '+special+'個</b><small>渡し済み '+groups.reduce((n,g)=>n+g.delivered.length,0)+'個'+(invalid?' ／ 要確認 '+invalid+'件':'')+'</small>';
+      $("rewardNote").textContent="過去のテスト満点も含み、1〜4回目は通常、5回目ごとに特別。練習満点は対象外。成績記録が変更された項目は要確認です。";
+      const busy=state.rewardLoading||state.rewardMutating, label=g=>escapeHtml(g.profile.display_name||"名前なし")+' <span class="tag">'+escapeHtml(g.profile.school_grade)+'</span>';
+      const kindCell=arr=>'<div class="reward-cell"><span class="reward-pending">'+arr.length+'個</span>'+(arr.length?'<button type="button" class="btn" data-reward-mark="'+escapeHtml(arr[0].reward_id)+'" data-received="true" '+(busy?'disabled':'')+'>1個渡した</button>':'')+'</div>';
+      const pending=groups.filter(g=>g.normal.length||g.special.length||g.invalid.length);
+      $("rewardRows").innerHTML=pending.length?pending.map(g=>'<tr><td>'+label(g)+'</td><td>'+kindCell(g.normal)+'</td><td>'+kindCell(g.special)+'</td><td>'+(g.invalid.length?g.invalid.length+'件':'—')+'</td></tr>').join(""):'<tr><td colspan="4" class="empty-note">未渡しのアイスはありません。</td></tr>';
+      const history=groups.flatMap(g=>g.delivered.map(e=>({e,g}))).sort((a,b)=>Date.parse(b.e.delivered_at)-Date.parse(a.e.delivered_at));
+      $("rewardHistory").innerHTML=history.length?history.slice(0,state.rewardHistoryLimit).map(({e,g})=>'<li><span>'+label(g)+'　'+(e.kind==="special"?"特別":"通常")+'（満点'+e.ordinal+'回目）<br>渡した日時：'+moment(e.delivered_at)+'</span><button class="btn" type="button" data-reward-mark="'+escapeHtml(e.reward_id)+'" data-received="false" '+(busy?'disabled':'')+'>取り消す</button></li>').join(""):'<li>渡し済み記録なし</li>';
+      $("rewardMore").classList.toggle("hidden",history.length<=state.rewardHistoryLimit);
+    }
+    async function loadRewards(generation=state.generation,sync=true){
+      if(!state.authorized||!state.session||state.rewardLoading||generation!==state.generation)return;
+      state.rewardLoading=true;state.rewardError="";renderRewards();
+      try{
+        if(sync){const r=await db.rpc("teacher_refresh_science_rewards");if(r.error)throw r.error;}
+        if(generation!==state.generation||!state.authorized)return;
+        const result=await paged((a,b)=>db.rpc("teacher_science_reward_list").order("reward_id",{ascending:true}).range(a,b),generation);
+        if(generation!==state.generation||!state.authorized)return;
+        state.rewards=result.rows.filter(r=>r&&typeof r.student_id==="string"&&["normal","special"].includes(r.kind)&&/^\d+$/.test(String(r.reward_id)));
+        state.rewardComplete=result.complete&&state.complete;state.rewardLoaded=true;
+        if(!state.rewardComplete)state.rewardError="取得範囲が不完全です。更新して確認してください。";
+      }catch(e){if(generation===state.generation){state.rewardLoaded=false;state.rewards=[];state.rewardError="アイスの集計を取得できません。更新してください。";}}
+      finally{if(generation===state.generation){state.rewardLoading=false;renderRewards();}}
+    }
+    async function markReward(id,received){
+      if(!state.authorized||!state.rewardLoaded||!state.rewardComplete||state.rewardLoading||state.rewardMutating||state.rewardError)return;
+      const e=state.rewards.find(r=>String(r.reward_id)===id);
+      if(!e||received===!!e.delivered_at||(received&&e.source_valid!==true))return;
+      const generation=state.generation;state.rewardMutating=true;renderRewards();
+      try{
+        const n=Number(id);if(!Number.isSafeInteger(n)||n<=0)throw Error("invalid reward id");
+        const result=await db.rpc("teacher_mark_science_reward",{p_reward_id:n,p_received:received});
+        if(result.error||result.data!==true)throw Error("mark failed");
+        if(generation!==state.generation||!state.authorized)return;
+        await loadRewards(generation,false);
+      }catch(e){if(generation===state.generation){state.rewardLoaded=false;state.rewardError="変更結果を確認できません。更新してから再確認してください。";}}
+      finally{if(generation===state.generation){state.rewardMutating=false;renderRewards();}}
+    }
+    async function loadData(forceRewards=false) {
       if (state.loading||!state.authorized||!state.session) return;
       const generation=state.generation;
       state.loading = true; message("学習記録を読み込んでいます。"); $("refresh").disabled = true;
@@ -512,6 +583,7 @@
         message(state.complete?"":"取得上限に達したため未学習・苦手は確定しません。");
         if(state.complete&&state.profiles.length)$("loadMessage").classList.add("hidden");
         renderDashboard();
+        if(forceRewards===true||!state.rewardLoaded)await loadRewards(generation,true);else renderRewards();
       } catch (error) {if(generation===state.generation){
         if(["401","403","42501","PGRST301","PGRST302","PGRST303"].includes(String(error?.code))||[401,403].includes(error?.status)){await showForSession(null);await db.auth.signOut();$("loginMessage").textContent="閲覧権限を確認できません。先生のアカウントで再ログインしてください。";return;}
         state.complete=false;renderDashboard();message("読み込みに失敗しました。表示中のデータは最新ではありません。保存データは変更していません。",true);
@@ -520,7 +592,7 @@
     }
     async function showForSession(session) {
       const generation=++state.generation;state.session=session;state.authorized=false;state.loading=false;state.complete=false;state.analysisAvailable=false;
-      state.profiles=[];state.records=[];state.activityAvailable=false;state.activities=new Map();$("rosterNote").textContent="";$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();$("analyticsStatus").textContent="";$("studentRows").replaceChildren();$("fieldStats").replaceChildren();$("detailBody").replaceChildren();$("detailName").textContent="";$("detailMeta").textContent="";$("analysisPerson").replaceChildren();if($("studentDialog").open)$("studentDialog").close();
+      state.profiles=[];state.records=[];state.activityAvailable=false;state.activities=new Map();state.rewards=[];state.rewardLoaded=false;state.rewardComplete=false;state.rewardLoading=false;state.rewardMutating=false;state.rewardError="";state.rewardHistoryLimit=30;$("rewardSummary").textContent="読み込み中…";$("rewardRows").replaceChildren();$("rewardHistory").replaceChildren();$("rewardDetails").open=false;$("rewardMore").classList.add("hidden");$("rosterNote").textContent="";$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();$("analyticsStatus").textContent="";$("studentRows").replaceChildren();$("fieldStats").replaceChildren();$("detailBody").replaceChildren();$("detailName").textContent="";$("detailMeta").textContent="";$("analysisPerson").replaceChildren();if($("studentDialog").open)$("studentDialog").close();
       $("dashboardView").classList.add("hidden");$("account").classList.add("hidden");$("accountName").textContent="";$("loginView").classList.remove("hidden");for(const id of ["studentCount","recordCount","accuracy","todayCount","shownCount","updatedAt"])$(id).textContent="—";$("loadMessage").textContent="";
       if (!session) { $("gradeFilter").value="all";$("search").value="";$("rosterSort").value="name";$("rosterFilter").value="all";renderGradeButtons();renderSortControls();$("refresh").disabled=false;$("account").classList.add("hidden"); $("dashboardView").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
       const { data: permitted, error } = await db.rpc("is_science_teacher");
@@ -547,7 +619,10 @@
     });
     for(const id of ["analysisView","analysisGrade","analysisPerson","rankUnit"])$(id).addEventListener("change",renderAnalysis);
     $("signOut").addEventListener("click", async()=>{await showForSession(null);await db.auth.signOut();});
-    $("refresh").addEventListener("click", loadData);
+    $("refresh").addEventListener("click",()=>loadData(true));
+    $("rewardRefresh").addEventListener("click",()=>loadData(true));
+    $("rewardMore").addEventListener("click",()=>{state.rewardHistoryLimit+=30;renderRewards()});
+    for(const id of ["rewardRows","rewardHistory"])$(id).addEventListener("click",e=>{const b=e.target.closest("[data-reward-mark]");if(b&&!b.disabled)void markReward(b.dataset.rewardMark,b.dataset.received==="true");});
     $("gradeFilter").addEventListener("change",renderRoster);
     $("gradeButtons").addEventListener("click",e=>{const b=e.target.closest("[data-grade]");if(!b||!["all","中1","中2","中3"].includes(b.dataset.grade))return;$("gradeFilter").value=b.dataset.grade;renderRoster();});
     $("search").addEventListener("input",renderRoster);
