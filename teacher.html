@@ -114,8 +114,25 @@
     .roster-controls-grid select,.roster-controls-grid input{min-width:0}
     .roster-controls .btn{white-space:nowrap}
     .roster-controls-grid button{min-height:42px}
-    @media(max-width:850px){.roster-controls-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.roster-controls-grid label:first-child{grid-column:1/-1}}
-    @media(max-width:360px){.roster-controls-grid{grid-template-columns:minmax(0,1fr);gap:7px}.roster-controls-grid label:first-child{grid-column:auto}.grade-button{font-size:13px}}
+    .sort-group{display:grid;gap:6px;min-width:0}
+    .sort-direction{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+    .sort-direction button{border:1px solid #b8c4cb;border-radius:6px;background:#fff;color:var(--ink);font-weight:750;font-size:13px;padding:4px 7px;min-height:42px;white-space:normal}
+    .sort-direction button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+    .sort-header{border:0;background:transparent;text-align:left;color:inherit;font:inherit;font-weight:800;display:inline-flex;gap:4px;align-items:center;padding:5px 2px;min-height:31px}
+    .sort-header[aria-pressed="true"]{color:var(--teal)}
+    .sort-header .sort-arrow{font-size:12px;color:#859099;line-height:1}
+    .sort-header[aria-pressed="true"] .sort-arrow{color:var(--teal)}
+    .sort-header:focus-visible,.sort-direction button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+    .sort-header-secondary{display:block;font-size:10px}
+    .sort-readout{font-size:12px;font-weight:800;color:var(--teal);margin:0}
+    @media(max-width:850px){
+      .roster-controls-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+      .roster-controls-grid>label,.roster-controls-grid>.sort-group{grid-column:1/-1}
+      .sort-group{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+    }
+    @media(max-width:700px){#rosterHeader{display:none}}
+    @media(max-width:430px){.sort-group{grid-template-columns:minmax(0,1fr)}.sort-direction button{min-height:44px}.grade-button{font-size:13px}}
+
    .analysis-panel{margin:16px 0;padding:16px;overflow:auto}.analysis-panel table{min-width:720px}.analysis-panel small{color:var(--muted)}.analysis-tags{display:flex;flex-wrap:wrap;gap:8px}.analysis-tags b{background:#eaf3f5;padding:5px 10px;border-radius:8px}.analysis-panel td{white-space:nowrap}.weak{color:#a32323;font-weight:bold}.small{color:#945e0b}.unseen,.unknown,.partial{color:#65747b}.assessed{color:#177054}
 </style>
 </head>
@@ -161,23 +178,24 @@
         <input id="gradeFilter" type="hidden" value="all" />
         <div class="roster-controls-grid">
           <label>生徒検索<input id="search" type="search" placeholder="名前・生徒コード" aria-label="名前・生徒コードで検索" /></label>
-          <label>並び替え<select id="rosterSort" aria-label="生徒の並び替え">
-            <option value="name">学年・名前順（標準）</option>
-            <optgroup label="最終ログイン・アクセス">
-              <option value="access-new">最終アクセス：新しい順</option><option value="access-old">最終アクセス：古い順</option>
-              <option value="login-new">最終ログイン：新しい順</option><option value="login-old">最終ログイン：古い順</option>
-            </optgroup>
-            <optgroup label="最終活動">
-              <option value="question-new">最終問題：新しい順</option><option value="question-old">最終問題：古い順</option>
-              <option value="game-new">最終ゲーム：新しい順</option><option value="game-old">最終ゲーム：古い順</option>
-              <option value="action-new">最後の行動：新しい順</option><option value="action-old">最後の行動：古い順</option>
-            </optgroup>
-            <optgroup label="学習状況">
-              <option value="accuracy-high">正答率：高い順</option><option value="accuracy-low">正答率：低い順</option>
-              <option value="records-high">学習回数：多い順</option><option value="records-low">学習回数：少ない順</option>
-              <option value="questions-high">解答数：多い順</option><option value="questions-low">解答数：少ない順</option>
-            </optgroup>
-          </select></label>
+          <div class="sort-group" aria-label="並び替え">
+            <label>並び替える項目<select id="rosterSortKey" aria-label="並び替える項目">
+              <option value="name">学年・名前（標準）</option>
+              <option value="access">最終アクセス</option>
+              <option value="question">最終問題</option>
+              <option value="game">最終ゲーム</option>
+              <option value="action">最後の行動</option>
+              <option value="accuracy">正答率</option>
+              <option value="records">学習回数</option>
+              <option value="questions">解答数</option>
+              <option value="login">認証ログイン</option>
+            </select></label>
+            <input type="hidden" id="rosterSort" value="name" />
+            <div class="sort-direction hidden" id="sortDirection" role="group" aria-label="並び順">
+              <button id="sortFirst" type="button" aria-pressed="false"></button>
+              <button id="sortSecond" type="button" aria-pressed="false"></button>
+            </div>
+          </div>
           <label>絞り込み<select id="rosterFilter" aria-label="活動・学習状況で絞り込む">
             <option value="all">全員</option><option value="inactive">7日以上アクセスなし（記録あり）</option>
             <option value="unknown-access">アクセス日時未記録</option><option value="no-study">問題記録なし</option>
@@ -192,8 +210,17 @@
 
       <section class="panel roster-panel" aria-label="全生徒の最終行動">
         <div class="panel-head"><h3>生徒一覧・最終行動</h3><span id="shownCount" class="legend"></span></div>
+        <div class="panel-body" style="padding-top:9px;padding-bottom:9px"><p id="sortReadout" class="sort-readout" aria-live="polite">学年・名前順</p></div>
         <p id="rosterNote" class="roster-note">※テスト版・調整中　登録済み全生徒を学年・名前順で表示します。</p>
-        <div class="table-wrap"><table><thead><tr><th>生徒・学年</th><th>最終ログイン／アクセス</th><th>最終問題</th><th>最終ゲーム</th><th>最後の行動</th><th>記録</th><th>正答率</th></tr></thead><tbody id="studentRows"></tbody></table></div>
+        <div class="table-wrap"><table><thead id="rosterHeader"><tr>
+<th><button type="button" class="sort-header" data-sort-key="name" aria-pressed="true">生徒・学年 <span class="sort-arrow" aria-hidden="true">✓</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="access" aria-pressed="false">最終アクセス <span class="sort-arrow" aria-hidden="true">↕</span></button><button type="button" class="sort-header sort-header-secondary" data-sort-key="login" aria-pressed="false">認証ログイン <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="question" aria-pressed="false">最終問題 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="game" aria-pressed="false">最終ゲーム <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="action" aria-pressed="false">最後の行動 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="records" aria-pressed="false">学習回数 <span class="sort-arrow" aria-hidden="true">↕</span></button><button type="button" class="sort-header sort-header-secondary" data-sort-key="questions" aria-pressed="false">解答数 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+<th><button type="button" class="sort-header" data-sort-key="accuracy" aria-pressed="false">正答率 <span class="sort-arrow" aria-hidden="true">↕</span></button></th>
+</tr></thead><tbody id="studentRows"></tbody></table></div>
       </section>
       <section class="panel analysis-panel" aria-label="学習分析">
 <h3>学習分析（理科）</h3><p class="legend"><b>※テスト版・調整中</b>　新しい分析・アラート・ランキングの指標は確認・調整中です。</p><div class="analysis-tags"><label>表示 <select id="analysisView"><option value="school">塾全体</option><option value="grade">学年全体</option><option value="individual">生徒個別</option></select></label>
@@ -277,6 +304,37 @@
       return direction*(a.exact-b.exact);
     }
     function numberOrder(a,b,direction){if(a===null&&b===null)return 0;if(a===null)return 1;if(b===null)return -1;return direction*(a-b);}
+    const sortSpecs={
+      name:{label:"学年・名前順"},
+      access:{label:"最終アクセス",first:"new",second:"old",firstLabel:"新しい順",secondLabel:"古い順"},
+      login:{label:"認証ログイン",first:"new",second:"old",firstLabel:"新しい順",secondLabel:"古い順"},
+      question:{label:"最終問題",first:"new",second:"old",firstLabel:"新しい順",secondLabel:"古い順"},
+      game:{label:"最終ゲーム",first:"new",second:"old",firstLabel:"新しい順",secondLabel:"古い順"},
+      action:{label:"最後の行動",first:"new",second:"old",firstLabel:"新しい順",secondLabel:"古い順"},
+      accuracy:{label:"正答率",first:"low",second:"high",firstLabel:"低い順",secondLabel:"高い順"},
+      records:{label:"学習回数",first:"high",second:"low",firstLabel:"多い順",secondLabel:"少ない順"},
+      questions:{label:"解答数",first:"high",second:"low",firstLabel:"多い順",secondLabel:"少ない順"}
+    };
+    function currentSort(){const [key,way]=String($("rosterSort").value||"name").split("-");return {key:Object.hasOwn(sortSpecs,key)?key:"name",way};}
+    function setSort(key,way){
+      const spec=Object.hasOwn(sortSpecs,key)?sortSpecs[key]:sortSpecs.name;
+      $("rosterSort").value=spec===sortSpecs.name?"name":key+"-"+([spec.first,spec.second].includes(way)?way:spec.first);
+      renderRoster();
+    }
+    function renderSortControls(){
+      const {key,way}=currentSort(),spec=sortSpecs[key];
+      $("rosterSortKey").value=key;
+      $("sortDirection").classList.toggle("hidden",key==="name");
+      const readout=key==="name"?spec.label:spec.label+"： "+(way===spec.second?spec.secondLabel:spec.firstLabel);if($("sortReadout").textContent!==readout)$("sortReadout").textContent=readout;
+      for(const [id,direction,label] of [["sortFirst",spec.first,spec.firstLabel],["sortSecond",spec.second,spec.secondLabel]]){
+        $(id).textContent=label||"";$(id).setAttribute("aria-pressed",String(key!=="name"&&way===direction));$(id).disabled=key==="name";
+      }
+      for(const b of $("rosterHeader").querySelectorAll("[data-sort-key]")){
+        const active=b.dataset.sortKey===key;
+        b.setAttribute("aria-pressed",String(active));
+        b.querySelector(".sort-arrow").textContent=active?(key==="name"?"✓":way==="new"||way==="high"?"↓":"↑"):"↕";
+      }
+    }
     function rosterCompare(a,b,sort){
       if(sort==="name")return nameOrder(a.profile,b.profile);
       const [kind,way]=String(sort||"name").split("-"),direction=way==="new"||way==="high"?-1:1;
@@ -358,8 +416,11 @@
     }
     function renderDashboard() {
       if(!state.authorized)return;
-      renderAnalysis();
-      renderGradeButtons();
+      renderAnalysis();renderRoster();
+    }
+    function renderRoster(){
+      if(!state.authorized)return;
+      renderGradeButtons();renderSortControls();
       const candidates=visibleProfiles().map(profile=>{const stat=studentStat(profile.id);return {profile,stat,times:rosterTimes(profile,stat)}});
       const rows=candidates.filter(row=>rosterFilter(row,$("rosterFilter").value)).sort((a,b)=>rosterCompare(a,b,$("rosterSort").value));
       const profiles=rows.map(row=>row.profile);
@@ -442,7 +503,7 @@
       const generation=++state.generation;state.session=session;state.authorized=false;state.loading=false;state.complete=false;state.analysisAvailable=false;
       state.profiles=[];state.records=[];state.activityAvailable=false;state.activities=new Map();$("rosterNote").textContent="";$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();$("analyticsStatus").textContent="";$("studentRows").replaceChildren();$("fieldStats").replaceChildren();$("detailBody").replaceChildren();$("detailName").textContent="";$("detailMeta").textContent="";$("analysisPerson").replaceChildren();if($("studentDialog").open)$("studentDialog").close();
       $("dashboardView").classList.add("hidden");$("account").classList.add("hidden");$("accountName").textContent="";$("loginView").classList.remove("hidden");for(const id of ["studentCount","recordCount","accuracy","todayCount","shownCount","updatedAt"])$(id).textContent="—";$("loadMessage").textContent="";
-      if (!session) { $("gradeFilter").value="all";$("search").value="";$("rosterSort").value="name";$("rosterFilter").value="all";renderGradeButtons();$("refresh").disabled=false;$("account").classList.add("hidden"); $("dashboardView").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
+      if (!session) { $("gradeFilter").value="all";$("search").value="";$("rosterSort").value="name";$("rosterFilter").value="all";renderGradeButtons();renderSortControls();$("refresh").disabled=false;$("account").classList.add("hidden"); $("dashboardView").classList.add("hidden"); $("loginView").classList.remove("hidden"); return; }
       const { data: permitted, error } = await db.rpc("is_science_teacher");
       if(generation!==state.generation)return;
       if (error || permitted!==true) {
@@ -468,12 +529,19 @@
     for(const id of ["analysisView","analysisGrade","analysisPerson","rankUnit"])$(id).addEventListener("change",renderAnalysis);
     $("signOut").addEventListener("click", async()=>{await showForSession(null);await db.auth.signOut();});
     $("refresh").addEventListener("click", loadData);
-    $("gradeFilter").addEventListener("change", renderDashboard);
-    $("gradeButtons").addEventListener("click",e=>{const b=e.target.closest("[data-grade]");if(!b||!["all","中1","中2","中3"].includes(b.dataset.grade))return;$("gradeFilter").value=b.dataset.grade;renderDashboard();});
-    $("search").addEventListener("input", renderDashboard);
-    $("rosterSort").addEventListener("change",renderDashboard);
-    $("rosterFilter").addEventListener("change",renderDashboard);
-    $("resetRoster").addEventListener("click",()=>{$("gradeFilter").value="all";$("search").value="";$("rosterSort").value="name";$("rosterFilter").value="all";renderDashboard();});
+    $("gradeFilter").addEventListener("change",renderRoster);
+    $("gradeButtons").addEventListener("click",e=>{const b=e.target.closest("[data-grade]");if(!b||!["all","中1","中2","中3"].includes(b.dataset.grade))return;$("gradeFilter").value=b.dataset.grade;renderRoster();});
+    $("search").addEventListener("input",renderRoster);
+    $("rosterSortKey").addEventListener("change",()=>setSort($("rosterSortKey").value));
+    $("sortFirst").addEventListener("click",()=>{const {key}=currentSort();if(key!=="name")setSort(key,sortSpecs[key].first);});
+    $("sortSecond").addEventListener("click",()=>{const {key}=currentSort();if(key!=="name")setSort(key,sortSpecs[key].second);});
+    $("rosterHeader").addEventListener("click",e=>{
+      const b=e.target.closest("[data-sort-key]");if(!b||!Object.hasOwn(sortSpecs,b.dataset.sortKey))return;
+      const key=b.dataset.sortKey,spec=sortSpecs[key],current=currentSort();
+      setSort(key,current.key===key&&current.way===spec.first?spec.second:spec.first);
+    });
+    $("rosterFilter").addEventListener("change",renderRoster);
+    $("resetRoster").addEventListener("click",()=>{$("gradeFilter").value="all";$("search").value="";$("rosterSort").value="name";$("rosterFilter").value="all";renderRoster();});
     $("closeDialog").addEventListener("click", () => $("studentDialog").close());
     db.auth.onAuthStateChange((_event, session) => { window.setTimeout(() => showForSession(session), 0); });
     db.auth.getSession().then(({ data }) => showForSession(data.session));
