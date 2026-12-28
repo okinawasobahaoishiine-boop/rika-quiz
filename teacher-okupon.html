@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>先生専用・塾生オクポンツクール</title>
+<style>body{font-family:system-ui,sans-serif;background:#eef3f2;color:#163746;margin:0;padding:14px}main{max-width:900px;margin:auto;background:#fff;padding:18px;border-radius:16px}h1{font-size:22px;margin:0 0 9px}.muted{font-size:13px;color:#566b6d}.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}button,select{font:inherit;padding:9px 10px;border:1px solid #b4c9c5;background:#f5fbf8;border-radius:8px}a{color:#006d61}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #e0eae6;vertical-align:middle}th{background:#f3faf7}.wrap{overflow:auto}.score{text-align:right;white-space:nowrap}[hidden]{display:none!important}.error{color:#96382a}</style></head><body><main>
+<h1>オクポンツクール・塾生順位（先生専用）</h1><a href="teacher.html">先生用ページに戻る</a>
+<p class="muted">※ テスト運用。登録済みニックネームと学年、塾生版の最高スコアを表示します。公開版は別集計。未プレイは「—」です。点数は端末計算の参考値で、厳密な改ざん検証は未実装です。</p>
+<p id="status" role="status">先生の権限を確認しています…</p><section id="panel" hidden>
+<div class="controls"><label>学年 <select id="grade"><option value="all">全学年</option><option>中1</option><option>中2</option><option>中3</option></select></label><button id="refresh" type="button">更新</button><a href="school-okupon.html">先生として遊ぶ</a></div>
+<p id="teacherScore"></p><p><span id="counts"></span></p>
+<div class="wrap"><table><thead><tr><th>順位</th><th>登録ニックネーム</th><th>学年</th><th>最高点</th><th>ランキング表示</th><th>状態</th></tr></thead><tbody id="people"></tbody></table></div>
+</section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app-config.js"></script><script src="school-okupon-rank.js?v=1"></script>
+<script>"use strict";(async()=>{
+const $=id=>document.getElementById(id), status=$("status"), panel=$("panel"), rows=$("people"), grade=$("grade");
+let schoolConnection,seq=0,busy=false;
+function deny(msg){seq++;rows.replaceChildren();$("teacherScore").replaceChildren();$("counts").replaceChildren();panel.hidden=true;status.textContent=msg;status.className="error";}
+try{schoolConnection=await SchoolOkuponRanking.open(typeof sb!=="undefined"?sb:null,()=>deny("ログインが変更されました。先生用ページで再ログインしてください。"));}
+catch(e){deny("学校ランキングを利用できません。先生用ページでログイン状態を確認してください。");return;}
+if(schoolConnection.kind!=="ready"||schoolConnection.status.role!=="teacher"){deny("先生としてログインしたアカウントだけがこの一覧を見ることができます。");return;}
+const fmt=n=>Number(n).toLocaleString(),cell=(value,cls)=>{const el=document.createElement("td");el.textContent=String(value??"—");if(cls)el.className=cls;return el;};
+async function refresh(){
+ const thisSeq=++seq;rows.replaceChildren();status.textContent="読み込み中…";
+ try{
+  const result=await schoolConnection.teacherList(grade.value);
+  if(thisSeq!==seq||!schoolConnection.isActive())return;
+  $("teacherScore").textContent="オクポン（先生）："+(result.teacher_best==null?"記録なし":fmt(result.teacher_best)+"点（順位外）");
+  $("counts").textContent="対象 "+result.people.length+"人 ・ 記録あり "+result.people.filter(p=>Number(p.score)>0).length+"人";
+  for(const p of result.people){
+   const tr=document.createElement("tr");
+   tr.append(cell(p.rank==null?"—":p.rank+"位"),cell(p.nickname||"未設定"),cell(p.grade),cell(p.score==null?"—":fmt(p.score)+"点","score"),cell(!p.enrolled?"未登録":p.mode==="anonymous"?"匿名":p.alias||"匿名"));
+   const action=cell(p.enrolled?(p.score==null?"未プレイ":"記録あり"):"追加待ち");
+   if(!p.enrolled){
+    const b=document.createElement("button");b.type="button";b.textContent="塾生順位に追加";
+    b.addEventListener("click",async()=>{
+     if(busy||!schoolConnection.isActive()||!window.confirm("登録ニックネーム「"+(p.nickname||"未設定")+"」を塾生ランキングに追加しますか？"))return;
+     busy=true;b.disabled=true;
+     try{await schoolConnection.teacherAdd(p.student_id);await refresh();}
+     catch(e){status.textContent="追加できませんでした。更新して再確認してください。";b.disabled=false;}finally{busy=false;}
+    });action.append(document.createElement("br"),b);
+   }
+   tr.append(action);rows.append(tr);
+  }
+  panel.hidden=false;status.textContent="取得済み（全ステージ共通、先生の記録は別）";status.className="";
+ }catch(e){if(thisSeq===seq)deny("取得できません。先生の権限と接続状態をご確認ください。");}
+}
+$("refresh").onclick=()=>void refresh();grade.onchange=()=>void refresh();await refresh();
+})();</script></body></html>
