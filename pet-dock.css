@@ -210,3 +210,12 @@
 .buddy-beach-actor .buddy-dressed-art:has(>.buddy-baby-animation[data-ready="1"]){background-size:0!important}
 .buddy-baby-animation{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .buddy-baby-animation[data-ready="1"]{opacity:1}
+
+/* Actual, original adult basketball clip opens inside the existing habitat.
+   Assets load only on explicit use of an installed ball; no new save state. */
+.buddy-basket-stage{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+.buddy-basket-stage[data-basket-playback="playing"]{background:#335c6a;pointer-events:auto}
+.buddy-basket-court{position:absolute;inset:0;opacity:0}
+.buddy-basket-stage[data-basket-playback="playing"] .buddy-basket-court{opacity:1}
+.buddy-basket-court-art,.buddy-basket-animation{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.buddy-basket-label{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);color:#214d44;background:#fff8ed;border-radius:10px;padding:4px 8px;font:700 12px/1.5 system-ui,sans-serif}
