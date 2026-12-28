@@ -263,7 +263,12 @@ function BuddyEvoCutoutPortrait({src}){
  </span>;
 }
 
-function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance=null}) {
+function BuddyBabyAnimation({spec}){
+ const ref=React.useRef(null);
+ React.useEffect(()=>{if(!ref.current||!spec)return;return window.RikaBabyMotion.mount(ref.current,spec)},[spec.look]);
+ return <canvas ref={ref} aria-hidden="true" className="buddy-baby-animation" width="160" height="160" data-ready="0" data-baby-look={spec.look}/>;
+}
+function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance=null,babyMotion=null}) {
  if(!id)return <span className="buddy-egg" aria-hidden="true">🥚</span>;
  const pet=buddyInfo(id);
  if(appearance)return <BuddyEvoCutoutPortrait src={appearance}/>;
@@ -272,7 +277,8 @@ function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance
  return <span aria-hidden="true" className={"buddy-dressed-art"+(animate?" buddy-room-react":"")} data-pet-look={id+":"+outfit+":"+age} style={{
    backgroundImage:"url(pet-assets/"+pet.id+".webp?v=20261222-closet1)",
    backgroundPosition:(age*50)+"% "+(row*20)+"%"
- }}>{parts&&<BuddyParts id={id} age={age} parts={parts}/>}</span>;
+ }}>{parts&&<BuddyParts id={id} age={age} parts={parts}/>}
+ {babyMotion&&<BuddyBabyAnimation key={babyMotion.look} spec={babyMotion}/>}</span>;
 }
 function ScienceBuddy({screen}) {
   const state=useBuddyState(),id=state.starter;
@@ -356,6 +362,8 @@ function BuddyStudyTools(){
 function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,onArrive,onPat,reaction=0,action=null}){
  const ref=React.useRef(null),lift=React.useRef(null),shadow=React.useRef(null);
  const input=React.useRef({}),pauseUntil=React.useRef(0);
+ const babyMotion=window.RikaBabyMotion?.select({id,outfit,parts,age,appearance});
+ const isBaby=age===0;
  input.current={task,onArrive};
  React.useEffect(()=>{if(reaction)pauseUntil.current=performance.now()+2000;},[reaction]);
  React.useEffect(()=>{
@@ -375,13 +383,20 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
   function tick(now){
    raf=0;const dt=t0===null?0:Math.min(32,now-t0);t0=now;
    const current=input.current.task;
-   if(current?.seq && current.seq!==seenTask){seenTask=current.seq;pending=current;hold=0;waiting=0;}
+   if(current?.seq&&current.seq!==seenTask){
+     seenTask=current.seq;pending=current;hold=0;waiting=0;
+     // Do not keep moving towards an obsolete furniture request.
+     if(move?.target&&move.target.seq!==current.seq){move=null;actor.dataset.travel="planted"}
+   }else if(!current?.seq){
+     pending=null;
+     if(move?.target){move=null;actor.dataset.travel="planted";waiting=980}
+   }
    if(media.matches){
     if(pending){const spot=BUDDY_BEACH_SPOTS[pending.kind];if(spot)[x,y]=spot;input.current.onArrive?.(pending);pending=null;}
     move=null;actor.dataset.travel="planted";draw();start();return;
    }
    if(!move && (pending||now>=pauseUntil.current)){
-    if(pending||((hold=Math.max(0,hold-dt))===0&&(waiting=Math.max(0,waiting-dt))===0)){
+    if(pending||((!isBaby||actor.dataset.localMotion==="ready")&&(hold=Math.max(0,hold-dt))===0&&(waiting=Math.max(0,waiting-dt))===0)){
       const target=pending, [tx,ty]=target?BUDDY_BEACH_SPOTS[target.kind]:route[next++%route.length];
       const dist=Math.hypot((tx-x)*w,(ty-y)*h);
       const hops=Math.max(1,Math.ceil(dist/(lane?16:18)));
@@ -391,9 +406,10 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    if(move){
     move.ms=Math.min(move.duration,move.ms+dt);const p=move.ms/move.duration;
     const piece=p*move.hops, completed=Math.floor(piece), phase=piece-completed, air=Math.min(1,Math.max(0,(phase-.09)/.82));
-    const smooth=air*air*(3-2*air), pos=Math.min(1,(completed+smooth)/move.hops);
+    const smooth=air*air*(3-2*air),pos=isBaby?p*p*(3-2*p):Math.min(1,(completed+smooth)/move.hops);
     x=move.x+(move.tx-move.x)*pos;y=move.y+(move.ty-move.y)*pos;
-    const hop=Math.sin(Math.PI*air);draw(hop*(appearance?2:lane?5:8),appearance?0:Math.sign(move.tx-move.x)*hop*2.4);
+    // A baby may shuffle while its limbs move, but never bob the whole illustration.
+    const hop=isBaby?0:Math.sin(Math.PI*air);draw(hop*(appearance?2:lane?5:8),isBaby||appearance?0:Math.sign(move.tx-move.x)*hop*2.4);
     if(!move.target&&now<pauseUntil.current&&(air===1||p===1)){move=null;actor.dataset.travel="planted";waiting=980;draw();start();return;}
     if(p===1){
      if(move.target&&!pending){input.current.onArrive?.(move.target);hold=move.target.kind==="study"?6800:4700;}
@@ -405,14 +421,14 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
   actor.style.opacity="1";actor.dataset.travel="planted";draw();resize.observe(scene);observer.observe(scene);
   document.addEventListener("visibilitychange",start);start();
   return()=>{stop();resize.disconnect();observer.disconnect();document.removeEventListener("visibilitychange",start);};
- },[id,lane,appearance]);
+ },[id,lane,appearance,isBaby,babyMotion?.look]);
  return <div className={"buddy-beach-actor lane-"+lane} ref={ref} data-roam-actor={id}>
    <span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
-    {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat} data-action={action||"idle"}>
-      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance}/>
+    {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat} data-action={action||"idle"} data-motion-nonce={reaction}>
+      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance} babyMotion={babyMotion}/>
       <BuddyActionArt action={action} nonce={reaction}/>
-    </button>:<BuddyPortrait id={id} outfit={outfit} parts={parts} age={age}/>}
+    </button>:<BuddyPortrait id={id} outfit={outfit} parts={parts} age={age} babyMotion={babyMotion}/>}
    </div>
  </div>;
 }
@@ -420,12 +436,25 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
   const {goBack}=React.useContext(ScienceNavigation);
   React.useLayoutEffect(()=>{window.scrollTo(0,0);},[]);
   const s=useBuddyState(),id=s.starter,pet=buddyInfo(id),age=buddyShownAge(s),realAge=buddyAge(s),balance=buddyBalance(s);
+  const placedProp=s.props.includes(s.prop)&&BUDDY_PROPS.some(o=>o[0]===s.prop)?s.prop:null;
+  const roomLookKey=buddyLookKey(s);
+  const frontWave=window.RikaBabyMotion?.select(buddyActiveLook(s))?.look==="deforme:basic:0";
   const [tab,setTab]=useState("すみか"),[pending,setPending]=useState(null);
   const [wardrobeMode,setWardrobeMode]=useState(s.partsMode?"parts":"set");
   const [fitting,setFitting]=useState(null),[status,setStatus]=useState({n:0,line:"来てくれてうれしい！"});
   const [beachTask,setBeachTask]=useState(null),[behavior,setBehavior]=useState(null),[hasStudy,setHasStudy]=useState(false);
   const requestNo=React.useRef(0), behaviorTimer=React.useRef(null), careTimer=React.useRef(null), beachScene=React.useRef(null);
   React.useEffect(()=>()=>{clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current)},[]);
+  const previousRoomLook=React.useRef(roomLookKey);
+  React.useLayoutEffect(()=>{
+    if(previousRoomLook.current===roomLookKey)return;
+    previousRoomLook.current=roomLookKey;
+    // A care gesture belongs to the exact selected look. A change of species,
+    // outfit, or growth stage cancels both its timer and any furniture task.
+    clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);
+    requestNo.current++;setBeachTask(null);setBehavior(null);setHasStudy(false);
+    setStatus(v=>({...v,action:null,override:false,lookKey:roomLookKey}));
+  },[roomLookKey]);
   const dispatchGame=a=>{
     const before=JSON.stringify(buddyCurrent()),next=buddyDispatch(a);
     if(!a.type.startsWith("test-")&&JSON.stringify(next)!==before)onGameAction?.();
@@ -437,11 +466,13 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
  clearTimeout(careTimer.current);clearTimeout(behaviorTimer.current);
  if(action){requestNo.current++;setBeachTask(null);}
  setBehavior(null);
- setStatus(v=>({n:v.n+1,line,action,override:true}));
+ setStatus(v=>({n:v.n+1,line,action,override:true,lookKey:roomLookKey}));
  careTimer.current=setTimeout(()=>setStatus(v=>({...v,action:null,override:false})),2100);
  };
   const changeTab=t=>{if(t==="着せ替え")setWardrobeMode(s.partsMode?"parts":"set");setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setStatus(v=>({...v,action:null,override:false}));setTab(t);};
   const beachAction=kind=>{
+    // Furniture is shared ownership, but it must be both owned and currently placed.
+    if(kind!=="study"&&kind!==placedProp)return;
     if(kind==="study")setHasStudy(true);
     if(kind===behavior)return;
     onGameAction?.();
@@ -453,9 +484,9 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
     setStatus(v=>({...v,action:null,override:true,line:buddyActionSay(id,"going",kind==="study"?"勉強する場所に行くね。":"あっちに行ってみるね。")}));
   };
   const arrived=task=>{
-    if(task.seq!==requestNo.current)return;
+    if(task.seq!==requestNo.current||task.kind!=="study"&&task.kind!==placedProp)return;
     setBehavior(task.kind);
-    setStatus(v=>({...v,action:task.kind,override:true,line:buddyActionSay(id,task.kind,BUDDY_BEACH_LINES[task.kind])}));
+    setStatus(v=>({...v,action:task.kind,override:true,lookKey:roomLookKey,line:buddyActionSay(id,task.kind,BUDDY_BEACH_LINES[task.kind])}));
     behaviorTimer.current=setTimeout(()=>{
       setBehavior(null);setBeachTask(null);
       setStatus(v=>({...v,action:null,override:false,line:buddyActionSay(id,"walk","もう少し、すみかを散歩しようかな。")}));
@@ -486,19 +517,20 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
       <ScienceBuddyEvolutionProgress s={s} onChanged={react}/>
       <BuddyIdentityRoomScene s={s} id={id} beachScene={beachScene} beachTask={beachTask} arrived={arrived} status={status} react={react} beachAction={beachAction}><div className="buddy-room-scene" ref={beachScene}>
         <img className="buddy-room-bg" src="pet-habitat.jpg?v=20261222-guide" alt="" width="650" height="433" />
-        {s.prop&&<button type="button" className={"buddy-beach-prop prop-"+s.prop+(behavior===s.prop?" is-playing":"")} aria-label={BUDDY_PROPS.find(o=>o[0]===s.prop)[1]+"で遊ぶ"} onClick={()=>beachAction(s.prop)}><BuddyFurnitureArt id={s.prop}/></button>}
+        {placedProp&&<button type="button" className={"buddy-beach-prop prop-"+placedProp+(behavior===placedProp?" is-playing":"")} aria-label={BUDDY_PROPS.find(o=>o[0]===placedProp)[1]+"で遊ぶ"} onClick={()=>beachAction(placedProp)}><BuddyFurnitureArt id={placedProp}/></button>}
         {behavior==="study"&&<div className="buddy-beach-book"><BuddyStudyTools/></div>}
         
         {[...new Set(s.friends.map(buddySpecies))].filter(f=>f!==id).slice(0,2).map((f,i)=><BuddyBeachActor id={f} outfit="basic" age={0} lane={i+1} key={f}/>)}
-        <BuddyBeachActor {...buddyActiveLook(s)} task={beachTask} onArrive={arrived} onPat={()=>react(buddyActionSay(id,"pat","なでてくれてありがとう！"),"pat")} reaction={status.n} action={status.action}/>
+        <BuddyBeachActor {...buddyActiveLook(s)} task={beachTask} onArrive={arrived} onPat={()=>react(buddyActionSay(id,"pat","なでてくれてありがとう！"),"pat")} reaction={status.n} action={status.lookKey===roomLookKey?status.action:null}/>
       </div></BuddyIdentityRoomScene>
       <p role="status" className="buddy-room-message"><b>{buddyActiveName(s)}</b>「{status.override||beachTask?status.line:starterLine||status.line}」</p>
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
         <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
+        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>正面で手を振る</button>}
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
-        <button type="button" onClick={()=>s.prop?beachAction(s.prop):changeTab("家具")}>{s.prop?"家具で遊ぶ":"家具を置く"}</button>
+        <button type="button" onClick={()=>placedProp?beachAction(placedProp):changeTab("家具")}>{placedProp?"家具で遊ぶ":"家具を置く"}</button>
         <button type="button" onClick={()=>beachAction("study")}>いっしょに勉強</button>
       </div>
       {hasStudy&&<button type="button" onClick={onDaily}>今日の5問に進む</button>}
