@@ -499,8 +499,8 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
     </>}
     </>}
     {tab==="家具"&&<>
-      <p>家具を1つ選んで、砂浜に置けます。置いた家具はすみかに表示されます。</p>
-      <div className="buddy-items">{BUDDY_PROPS.map(([k,label,cost])=><div key={k}><BuddyFurnitureArt id={k}/><b>{label}</b><button type="button" disabled={s.prop===k||(!s.props.includes(k)&&balance<cost)} onClick={()=>{dispatchGame({type:"place",id:k});changeTab("すみか");}}>{s.prop===k?"配置中":s.props.includes(k)?"置く":"1枚で手に入れて置く"}</button></div>)}</div>
+      <p>家具は相棒全員で共通です。一度手に入れれば、どの相棒でも無料で置けます。</p>
+      <div className="buddy-items">{BUDDY_PROPS.map(([k,label,cost])=><div key={k}><BuddyFurnitureArt id={k}/><b>{label}</b><button type="button" disabled={s.prop===k||(!s.props.includes(k)&&balance<cost)} onClick={()=>{dispatchGame({type:"place",id:k});changeTab("すみか");}}>{s.prop===k?"配置中":s.props.includes(k)||cost===0?"無料で置く":cost+"枚で手に入れて置く"}</button></div>)}</div>
       {s.prop&&<button type="button" onClick={()=>dispatchGame({type:"place",id:null})}>置いた家具を片づける</button>}
     </>}
     {tab==="仲間"&&<>
