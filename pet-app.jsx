@@ -1231,6 +1231,17 @@ function App() {
   );
 }
 
+// Grade-targeted notices are authorized by the server, not the local grade value.
+function RikaGradeAnnouncementBox({cloudUser,profileSaved,allowPopup=true,onStudy,onWritten}){
+  const host=React.useRef(null), callbacks=React.useRef({onStudy,onWritten});
+  callbacks.current={onStudy,onWritten};
+  const userId=profileSaved?cloudUser?.id:null;
+  React.useEffect(()=>{
+    if(!host.current||!window.RikaGradeAnnouncement)return;
+    return window.RikaGradeAnnouncement.student(host.current,{db:sb,userId,preview:SCIENCE_IS_PREVIEW,allowPopup,onStudy:()=>callbacks.current.onStudy?.(),onWritten:()=>callbacks.current.onWritten?.()});
+  },[userId,allowPopup]);
+  return <div ref={host} aria-label="先生からのお知らせ">先生からのお知らせ</div>;
+}
 function ScienceApp() {
   const { scr, setScr } = React.useContext(ScienceNavigation);
   const restored = INITIAL_QUIZ_SESSION;
@@ -1973,6 +1984,7 @@ function ScienceApp() {
   if (scr === "home") return <Main className="rika-hub-screen"><C>
     <header className="student-header"><div><span className="eyebrow">おくぽんの理科学習</span><h1>理科ホーム</h1></div><button className="rika-hub-setting" aria-label="設定" onClick={()=>setScr("profile")}>⚙</button></header>
     <div className="rika-hub-who"><strong>{userGrade}・{name}さん</strong><span>連続学習 {streak.current}日</span></div>
+    <RikaGradeAnnouncementBox cloudUser={cloudUser} profileSaved={profileSaved} allowPopup={true} onStudy={()=>{setQuizType("一問一答");setField("");setLevel("");setDescLevels([]);setScr("questions");}} onWritten={()=>setScr("written-training")}/>
     <nav className="rika-hub-grid" aria-label="メインメニュー">
       {[["study-menu","問題を解く","✎","覚える・理解する・説明する"],["buddy-room","ペットを見る","♡","相棒のすみか"],["ranking-coming-soon","ランキングを見る","🏆","準備中"],["explanation-updates","更新情報を見る","↻","新しい機能"],["upcoming-features","更新予定情報を見る","☆","これからの機能"]].map(([screen,title,icon,sub])=><button key={screen} onClick={()=>setScr(screen)}><span aria-hidden="true" className="rika-hub-icon">{icon}</span><strong>{title}</strong><small>{sub}</small></button>)}
     </nav>
@@ -1994,7 +2006,7 @@ function ScienceApp() {
 <button onClick={()=>setScr("records")}><strong>学習記録</strong><small>成績・進捗</small></button>
 <button onClick={()=>{setQuizType("練習問題");setGrade("中1");setField("");setLevel("");setScr("practice-questions");}}><strong>従来の練習問題</strong><small>応用練習</small></button></nav>
 
-  <details className="home-details" id="notices"><summary>先生からのお知らせ</summary><Notices grade={userGrade}/></details>
+  <RikaGradeAnnouncementBox cloudUser={cloudUser} profileSaved={profileSaved} allowPopup={false} onStudy={()=>{setQuizType("一問一答");setField("");setLevel("");setDescLevels([]);setScr("questions");}} onWritten={()=>setScr("written-training")}/>
   </C></Main>;
   if (scr === "weak-practice") {
     const advice=buddyLearningAdvice(records,name,userGrade);

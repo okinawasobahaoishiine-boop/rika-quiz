@@ -1,0 +1,12 @@
+.ga-panel{margin:12px 0;padding:12px;border:1px solid #b8d5da;border-radius:12px;background:#fff;color:#173b40;min-width:0;text-align:left}
+.ga-panel h2,.ga-panel h3,.ga-popup h3{font-weight:800;margin:0 0 8px;line-height:1.4}
+.ga-panel h2{font-size:1.15rem}.ga-panel h3{font-size:1rem}.ga-status{margin:4px 0 8px;font-size:.86rem;color:#456269}
+.ga-list{display:grid;gap:7px}.ga-notice{border:1px solid #d2e3e6;background:#f5fbfb;border-radius:9px;padding:9px;min-width:0}
+.ga-notice-title{display:block;min-height:42px;width:100%;font-weight:750;text-align:left;overflow-wrap:anywhere;border:0;background:transparent;color:#145d65;padding:4px}
+.ga-notice small,.ga-field small,.ga-confirm small{display:block;color:#546d71;font-size:.78rem}.ga-detail,.ga-popup-copy{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.96rem;line-height:1.65;color:#183d43;margin:8px 0}
+.ga-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ga-btn{min-height:44px;padding:7px 12px;border:1px solid #8ab7bd;border-radius:8px;background:#ecf7f7;color:#155963;font-weight:750;max-width:100%;white-space:normal;overflow-wrap:anywhere}.ga-btn:disabled{opacity:.5}
+.ga-popup{max-width:min(440px,calc(100vw - 24px));width:100%;padding:16px;border:1px solid #7caab1;border-radius:14px;background:#fff;color:#173b40;box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto}.ga-popup::backdrop{background:rgba(18,43,49,.55)}
+.ga-popup h3{font-size:1.14rem}.ga-popup-body{min-width:0}
+.ga-panel form{display:grid;gap:9px;margin:0 0 14px}.ga-field{display:grid;gap:4px;min-width:0}.ga-field input,.ga-field textarea,.ga-field select{width:100%;box-sizing:border-box;min-height:42px;border:1px solid #aec7ca;border-radius:8px;font:inherit;padding:7px 9px;background:#fff;color:#173b40;min-width:0}.ga-field textarea{resize:vertical}
+.ga-confirm{display:grid;gap:8px;background:#eef9f0;border:1px solid #9dc8a5;border-radius:9px;padding:10px;margin:8px 0 12px}.ga-confirm[hidden]{display:none}.ga-confirm>*{margin:0}
+@media(max-width:360px){.ga-panel{padding:8px}.ga-btn{padding:6px 8px}.ga-popup{padding:12px}.ga-actions>*{flex:1 1 120px}}

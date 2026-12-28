@@ -145,6 +145,7 @@
    .analysis-panel{margin:16px 0;padding:16px;overflow:auto}.analysis-panel table{min-width:720px}.analysis-panel small{color:var(--muted)}.analysis-tags{display:flex;flex-wrap:wrap;gap:8px}.analysis-tags b{background:#eaf3f5;padding:5px 10px;border-radius:8px}.analysis-panel td{white-space:nowrap}.weak{color:#a32323;font-weight:bold}.small{color:#945e0b}.unseen,.unknown,.partial{color:#65747b}.assessed{color:#177054}
 .petqa-grid{display:grid;grid-template-columns:minmax(150px,1fr) minmax(180px,1fr);gap:16px;align-items:start}.petqa-controls{display:grid;gap:10px}.petqa-controls .field[hidden]{display:none!important}.petqa-art{background:#f6f2eb;border-radius:16px;padding:12px}.petqa-picture{width:100%;max-width:270px;aspect-ratio:1;margin:auto}.petqa-picture img{width:100%;height:100%;object-fit:contain}.petqa-desc{font-weight:700;text-align:center;margin:6px 0}.petqa-hint{color:#666;font-size:13px;margin:0;text-align:center}.petqa-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.petqa-note{font-size:13px;color:#655c50;margin:0 0 12px}@media(max-width:540px){.petqa-grid{grid-template-columns:1fr}.petqa-picture{max-width:220px}}
 </style>
+  <link rel="stylesheet" href="grade-announcement.css?v=20261229-grade1" />
 </head>
 <body>
   <header class="topbar">
@@ -171,6 +172,7 @@
         <span id="updatedAt" class="updated">読み込み中</span>
       </section>
 
+      <section class="panel" id="teacherAnnouncement" aria-label="先生のお知らせ配信"></section>
       <section class="panel" aria-label="ペット進化確認">
         <div class="panel-head"><h3>ペット進化確認（先生専用）</h3><button id="petPreviewToggle" class="btn" type="button" aria-expanded="false" aria-controls="petPreviewBody">開く</button></div>
         <p class="petqa-note">※ テスト版・確認用です。実際の育成、チケット、図鑑、学習記録には反映されません。</p>
@@ -266,6 +268,7 @@
   <script src="pet-grade-mastery.js"></script>
   <script src="pet-evolution.js"></script>
   <script src="teacher-pet-preview.js"></script>
+  <script src="grade-announcement.js?v=20261229-grade1"></script>
   <script>
     const SUPABASE_URL = "https://kjlmgrnrhzfwcpuytxdm.supabase.co";
     const SUPABASE_KEY = "sb_publishable_8vQ2_xzJyaIP96JedzK06w_HRBV6Es1";
@@ -620,7 +623,9 @@
       finally{if(request===petPreviewRequest)$("petPreviewToggle").disabled=false;}
     }
     $("petPreviewToggle").addEventListener("click",openPetPreview);
+    let gradeAnnouncementCleanup=()=>{};
     async function showForSession(session) {
+      gradeAnnouncementCleanup();gradeAnnouncementCleanup=()=>{};
       closePetPreview();
       const generation=++state.generation;state.session=session;state.authorized=false;state.loading=false;state.complete=false;state.analysisAvailable=false;
       state.profiles=[];state.records=[];state.activityAvailable=false;state.activities=new Map();state.rewards=[];state.rewardLoaded=false;state.rewardComplete=false;state.rewardLoading=false;state.rewardMutating=false;state.rewardError="";state.rewardHistoryLimit=30;$("rewardSummary").textContent="読み込み中…";$("rewardRows").replaceChildren();$("rewardHistory").replaceChildren();$("rewardDetails").open=false;$("rewardMore").classList.add("hidden");$("rosterNote").textContent="";$("analyticsTable").replaceChildren();$("teacherAlerts").replaceChildren();$("ranks").replaceChildren();$("analyticsStatus").textContent="";$("studentRows").replaceChildren();$("fieldStats").replaceChildren();$("detailBody").replaceChildren();$("detailName").textContent="";$("detailMeta").textContent="";$("analysisPerson").replaceChildren();if($("studentDialog").open)$("studentDialog").close();
@@ -635,6 +640,7 @@
         return;
       }
       state.authorized=true;
+      if(window.RikaGradeAnnouncement)gradeAnnouncementCleanup=window.RikaGradeAnnouncement.teacher($("teacherAnnouncement"),{db,userId:session.user.id});
       $("accountName").textContent = session.user.email || "先生アカウント";
       $("account").classList.remove("hidden"); $("loginView").classList.add("hidden"); $("dashboardView").classList.remove("hidden");
       await loadData();
