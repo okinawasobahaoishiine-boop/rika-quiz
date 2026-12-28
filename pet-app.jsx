@@ -845,7 +845,7 @@ function HomeLinks({ home }) {
       <LinkBtn href={okuponHomeUrl}>オクポンホーム</LinkBtn>
       <Btn onClick={home}>理科ホーム</Btn>
       <LinkBtn href={mathHomeUrl}>数学ホーム</LinkBtn>
-      <LinkBtn href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site" className="game-link">オクポンツクール</LinkBtn>
+      <LinkBtn href={SCIENCE_IS_PREVIEW?"https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site":"./school-okupon.html"} className="game-link">オクポンツクール</LinkBtn>
     </nav>
   );
 }
@@ -1988,7 +1988,7 @@ function ScienceApp() {
     <nav className="rika-hub-grid" aria-label="メインメニュー">
       {[["study-menu","問題を解く","✎","覚える・理解する・説明する"],["buddy-room","ペットを見る","♡","相棒のすみか"],["ranking-coming-soon","ランキングを見る","🏆","準備中"],["explanation-updates","更新情報を見る","↻","新しい機能"],["upcoming-features","更新予定情報を見る","☆","これからの機能"]].map(([screen,title,icon,sub])=><button key={screen} onClick={()=>setScr(screen)}><span aria-hidden="true" className="rika-hub-icon">{icon}</span><strong>{title}</strong><small>{sub}</small></button>)}
     </nav>
-    <nav className="rika-hub-footer" aria-label="ほかのアプリ"><a href={okuponHomeUrl}>オクポンHP</a><a href={mathHomeUrl}>数学</a><a href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site">オクポンツクール</a></nav>
+    <nav className="rika-hub-footer" aria-label="ほかのアプリ"><a href={okuponHomeUrl}>オクポンHP</a><a href={mathHomeUrl}>数学</a><a href={SCIENCE_IS_PREVIEW?"https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site":"./school-okupon.html"}>オクポンツクール</a></nav>
     <RikaReviewHome alerts={reviewAlerts} onStart={openReviewAlert} showPlans={false}/>
   </C></Main>;
   if (scr === "study-menu") return <Main><C><header className="student-header"><div><span className="eyebrow">学習メニュー</span><h1>問題を解く</h1></div></header>
