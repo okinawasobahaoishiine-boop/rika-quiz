@@ -1,7 +1,7 @@
 /* Teacher-only visual QA. All choices are ephemeral synthetic fixture data.
  * No student state, browser storage, score sync or ticket/reward mutation. */
 const TeacherPetPreview=(()=>{
- const species=[["deforme","オクポン"],["dragon","ドラゴン"],["cat","ねこ"],["dog","いぬ"],["shisa","シーサー"],["robot","ロボ"],...BUDDY_GRADE_RARES.map(r=>["rare:"+r.id,r.name])];
+ const species=[["deforme","オクポン"],["dragon","ドラゴン"],["cat","猫"],["dog","犬"],["shisa","シーサー"],["robot","ロボ"],...BUDDY_GRADE_RARES.map(r=>["rare:"+r.id,r.name])];
  const costumes=[["basic","いつもの姿"],["hoodie","星のパーカー"],["suit","おめかしスーツ"],["gyaru","黒ギャルコーデ"],["science","理科コーデ"],["shisa","シーサーコーデ"]];
  const levels=[[0,"赤ちゃん"],[1,"幼児期"],[2,"子ども（前半）"],[3,"子ども（後半）"],[4,"思春期（前半）"],[5,"思春期（後半）"],[6,"大人"]];
  const routes=Object.entries(BUDDY_EVO_ROUTES).map(([id,r])=>[id,r.name]);
