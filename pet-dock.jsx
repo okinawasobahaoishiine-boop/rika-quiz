@@ -248,7 +248,7 @@ function BuddyWardrobeParts({s,id,age,balance,dispatchGame=buddyDispatch}){
  const models=slot==="top"&&!["deforme","real"].includes(id)?group.items.map(([k,label,price])=>[k,k==="sea"?"海色のケープ":"夕焼けのケープ",price]):slot==="pants"&&!["deforme","real"].includes(id) ? group.items.map(([k,label,price])=>[k,id==="dragon"&&age===0?(k==="sand"?"砂色のたまごカバー":"青のたまごカバー"):(k==="sand"?"砂色の足カバー":"青の足カバー"),price]):group.items;
  const cost=preview&&!(s.partOwned||[]).includes(slot+":"+preview)?group.items.find(i=>i[0]===preview)?.[2]||0:0;
  return <section className="buddy-part-shop">
- <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit="basic" parts={shown} age={age}/><p role="status">{preview===undefined?"体型に合わせたアイテムを組み合わせられます。":"試着中。チケットはまだ使いません。"}</p></div>
+ <div className="buddy-wardrobe-portrait">{preview===undefined?<BuddyPortrait {...buddyActiveLook(s)}/>:<BuddyPortrait id={id} outfit="basic" parts={shown} age={age}/>}<p role="status">{preview===undefined?"体型に合わせたアイテムを組み合わせられます。":"試着中。チケットはまだ使いません。"}</p></div>
  <div className="buddy-part-tabs" role="group" aria-label="着せ替える部位">{Object.keys(BUDDY_PARTS).map(k=><button type="button" key={k} aria-pressed={slot===k} onClick={()=>{setSlot(k);setPreview(undefined)}}>{BUDDY_PARTS[k].name}</button>)}</div>
  <div className="buddy-part-options" role="group" aria-label={group.name+"の試着"}>{[[null,"外す",0],...models].map(([k,label,price])=><button type="button" key={k||"off"} aria-pressed={(preview===undefined?current:preview)===k} onClick={()=>setPreview(k)}><b>{label}</b><small>{current===k?(k?"着用中":"つけていない"):!k||!price?"無料":(s.partOwned||[]).includes(slot+":"+k)?"持っている":"チケット"+price+"枚"}</small></button>)}</div>
  {preview!==undefined&&<div className="buddy-confirm"><button type="button" disabled={cost>balance} onClick={()=>{dispatchGame({type:"wear-part",slot,id:preview});setPreview(undefined)}}>{!preview?"外す":cost?"チケット1枚で手に入れて着る":"この部位を着替える"}</button><button type="button" onClick={()=>setPreview(undefined)}>試着をやめる</button></div>}
@@ -421,7 +421,7 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
   React.useLayoutEffect(()=>{window.scrollTo(0,0);},[]);
   const s=useBuddyState(),id=s.starter,pet=buddyInfo(id),age=buddyShownAge(s),realAge=buddyAge(s),balance=buddyBalance(s);
   const [tab,setTab]=useState("すみか"),[pending,setPending]=useState(null);
-  const [wardrobeMode,setWardrobeMode]=useState("parts");
+  const [wardrobeMode,setWardrobeMode]=useState(s.partsMode?"parts":"set");
   const [fitting,setFitting]=useState(null),[status,setStatus]=useState({n:0,line:"来てくれてうれしい！"});
   const [beachTask,setBeachTask]=useState(null),[behavior,setBehavior]=useState(null),[hasStudy,setHasStudy]=useState(false);
   const requestNo=React.useRef(0), behaviorTimer=React.useRef(null), careTimer=React.useRef(null), beachScene=React.useRef(null);
@@ -440,7 +440,7 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
  setStatus(v=>({n:v.n+1,line,action,override:true}));
  careTimer.current=setTimeout(()=>setStatus(v=>({...v,action:null,override:false})),2100);
  };
-  const changeTab=t=>{setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setStatus(v=>({...v,action:null,override:false}));setTab(t);};
+  const changeTab=t=>{if(t==="着せ替え")setWardrobeMode(s.partsMode?"parts":"set");setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setStatus(v=>({...v,action:null,override:false}));setTab(t);};
   const beachAction=kind=>{
     if(kind==="study")setHasStudy(true);
     if(kind===behavior)return;
@@ -518,9 +518,9 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
     {buddyIsOku(s)&&<button type="button" onClick={()=>{dispatchGame({type:"evo-basic"});changeTab("すみか")}}>進化の姿に戻る（購入品はそのまま）</button>}
     <div className="buddy-part-tabs" role="group" aria-label="衣装の選び方"><button type="button" aria-pressed={wardrobeMode==="parts"} onClick={()=>setWardrobeMode("parts")}>部位ごとに選ぶ</button><button type="button" aria-pressed={wardrobeMode==="set"} onClick={()=>setWardrobeMode("set")}>全身コーデ</button></div>
     {wardrobeMode==="parts"?<BuddyWardrobeParts s={s} id={id} age={age} balance={balance} dispatchGame={dispatchGame}/>:<>
-      <div className="buddy-wardrobe-portrait"><BuddyPortrait id={id} outfit={fitting||s.outfit} age={age}/><p>{fitting?"試着中。まだチケットは使いません。":"今の服： "+BUDDY_CLOTHES.find(o=>o[0]===s.outfit)?.[1]}</p></div>
+      <div className="buddy-wardrobe-portrait">{fitting?<BuddyPortrait id={id} outfit={fitting} age={age}/>:<BuddyPortrait {...buddyActiveLook(s)}/>}<p>{fitting?"試着中。まだチケットは使いません。":s.partsMode?"現在は部位ごとの衣装を着用中。":"今の服： "+BUDDY_CLOTHES.find(o=>o[0]===s.outfit)?.[1]}</p></div>
       <div className="buddy-wardrobe-grid" role="group" aria-label="衣装を試着">
-        {BUDDY_CLOTHES.map(([key,label,cost])=><button type="button" key={key} aria-pressed={(fitting||s.outfit)===key} onClick={()=>setFitting(key)}><BuddyPortrait id={id} outfit={key} age={age}/><b>{label}</b><small>{s.outfit===key?"着用中":s.clothes.includes(key)?"持っている":cost+"枚"}</small></button>)}
+        {BUDDY_CLOTHES.map(([key,label,cost])=><button type="button" key={key} aria-pressed={(fitting||(!s.partsMode?s.outfit:null))===key} onClick={()=>setFitting(key)}><BuddyPortrait id={id} outfit={key} age={age}/><b>{label}</b><small>{!s.partsMode&&s.outfit===key?"着用中":s.clothes.includes(key)?"持っている":cost+"枚"}</small></button>)}
       </div>
       {fitting&&(s.partsMode||fitting!==s.outfit)&&<div className="buddy-confirm"><button type="button" disabled={!s.clothes.includes(fitting)&&balance<1} onClick={()=>{dispatchGame({type:"wear",id:fitting});setFitting(null);}}>{s.clothes.includes(fitting)?"この服に着替える":"チケット1枚で手に入れて着る"}</button>
       <button type="button" onClick={()=>setFitting(null)}>試着をやめる</button></div>}
