@@ -269,10 +269,12 @@
   <script src="pet-evolution.js"></script>
   <script src="teacher-pet-preview.js"></script>
   <script src="grade-announcement.js?v=20261229-grade1"></script>
+  <script src="class-push.js?v=20261229-class1"></script>
   <script>
     const SUPABASE_URL = "https://kjlmgrnrhzfwcpuytxdm.supabase.co";
     const SUPABASE_KEY = "sb_publishable_8vQ2_xzJyaIP96JedzK06w_HRBV6Es1";
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    window.RikaClassPush?.guard(db);
     const fields = ["生物", "化学", "物理", "地学"];
     const state = { profiles: [], records: [], session: null, loading: false, authorized:false, generation:0, complete:false, analysisAvailable:false, activityAvailable:false, activities:new Map(), rewards:[], rewardLoaded:false,rewardComplete:false,rewardLoading:false,rewardMutating:false,rewardError:"",rewardHistoryLimit:30 };
     const $ = id => document.getElementById(id);

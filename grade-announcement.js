@@ -14,6 +14,15 @@ function student(host,{db,userId,preview=false,allowPopup=true,onStudy=()=>{},on
  host.replaceChildren();host.classList.add("ga-panel");
  const heading=el("h2","先生からのお知らせ"),msg=el("p",preview?"テスト版：本番のお知らせは取得しません。":"お知らせを確認中…",{class:"ga-status",role:"status"}),list=el("div",null,{class:"ga-list"}),content=el("div",null,{class:"ga-popup-body"});
  dialog.append(content);host.append(heading,msg,list,dialog);
+ let pushCleanup=null;
+ // Optional settings, entirely independent of the daily study reminder switch.
+ // Expanding this panel prepares a child-scope registration; only the explicit
+ // consent button requests permission/subscribes.
+ if(!preview&&db&&userId&&window.RikaClassPush&&typeof SB_URL!=="undefined"){
+  const options=el("details",null,{class:"ga-notice"}),settings=el("div");
+  options.append(el("summary","スマホ通知（任意）"),settings);host.append(options);
+  options.addEventListener("toggle",()=>{if(active&&options.open&&!pushCleanup)pushCleanup=window.RikaClassPush.mount(settings,{db,userId,keyUrl:SB_URL+"/functions/v1/rika-reminders?action=public_key"});});
+ }
  if(preview)return()=>{active=false;host.replaceChildren();};
  async function call(name,args={}){
   if(!active||!db||!userId)throw Error("not ready");
@@ -85,11 +94,12 @@ function student(host,{db,userId,preview=false,allowPopup=true,onStudy=()=>{},on
  document.addEventListener("visibilitychange",retry);window.addEventListener("online",retry);window.addEventListener("focus",retry);
  if(db&&userId)void refresh();else msg.textContent="登録・接続が完了すると表示されます。";
  const timer=setInterval(retry,20000);
- return()=>{active=false;clearInterval(timer);document.removeEventListener("visibilitychange",retry);window.removeEventListener("online",retry);window.removeEventListener("focus",retry);closePopup();host.replaceChildren();};
+ return()=>{active=false;pushCleanup?.();clearInterval(timer);document.removeEventListener("visibilitychange",retry);window.removeEventListener("online",retry);window.removeEventListener("focus",retry);closePopup();host.replaceChildren();};
 }
 
 function teacher(host,{db,userId}={}){
  let active=true,busy=false,reviewed=null,requestId=null;
+ let pushControls=[];const clearPushControls=()=>{for(const clean of pushControls)clean();pushControls=[];};
  host.replaceChildren();host.classList.add("ga-panel");
  const h=el("h2","お知らせ配信（学年別）"),status=el("p","配信する内容と対象を入力してください。",{role:"status",class:"ga-status"}),form=el("form"),hist=el("div",null,{class:"ga-list"}),preview=el("div",null,{class:"ga-confirm",hidden:""});
  const grade=el("select",null,{"aria-label":"対象学年"});grades.forEach(x=>grade.append(el("option",x,{value:x})));grade.value="中3";
@@ -148,7 +158,7 @@ function teacher(host,{db,userId}={}){
   if(!active)return;
   try{
    const data=await rpc("rika_teacher_announcement_list");if(!Array.isArray(data))throw Error("bad result");
-   hist.replaceChildren();
+   clearPushControls();hist.replaceChildren();
    if(!data.length)hist.append(el("p","配信はまだありません。"));
    for(const r of data){
     if(!validId(r.id))continue;
@@ -156,12 +166,16 @@ function teacher(host,{db,userId}={}){
     details.append(el("summary",r.target_grade+"・"+r.title+"　"+stamp(r.available_from)),el("p",r.popup_text,{class:"ga-detail"}),el("p",r.detail_text,{class:"ga-detail"}));
     card.append(details,el("p",(r.revoked_at?"取消済み":Date.parse(r.available_from)>Date.now()?"予約中":"配信済み")+"／対象 "+r.recipient_count+"人・詳細確認 "+r.seen_count+"人・ポップアップ発行 "+r.popup_count+"人",{class:"ga-status"}));
     if(!r.revoked_at)card.append(button("配信を取り消す",async()=>{if(!active||busy||!window.confirm("このお知らせの表示を停止しますか？"))return;try{const ok=await rpc("rika_teacher_announcement_revoke",{p_id:r.id});if(ok!==true)throw Error("revoke");await refresh();}catch{status.textContent="取消結果を確認できません。履歴を更新してください。";}}));
+    if(window.RikaClassPush){
+      const pushBox=el("div",null,{class:"ga-actions"});card.append(pushBox);
+      pushControls.push(window.RikaClassPush.teacherControls(pushBox,{db,userId,noticeId:r.id,popupUntil:r.popup_until,revoked:!!r.revoked_at}));
+    }
     hist.append(card);
    }
-  }catch{if(active){hist.replaceChildren(el("p","履歴を取得できません。機能の準備状況を確認してください。"));}}
+  }catch{if(active){clearPushControls();hist.replaceChildren(el("p","履歴を取得できません。機能の準備状況を確認してください。"));}}
  }
  void refresh();enable();
- return()=>{active=false;host.replaceChildren();};
+ return()=>{active=false;clearPushControls();host.replaceChildren();};
 }
 root.RikaGradeAnnouncement={student,teacher,parseJst};
 })(window);
