@@ -3,7 +3,7 @@
 (function(root){
  "use strict";
  const SIZE=280,BASE="preview/growth-lab/cutout/";
- const SPECS=Object.freeze(Object.fromEntries([["youth-05.webp",1,"okupon-youth05-wave.webp"],["youth-03.webp",0,"okupon-youth03-wave.webp"],["youth-15.webp",1,"okupon-youth15-wave.webp"]].map(([file,age,atlas])=>{
+ const SPECS=Object.freeze(Object.fromEntries([["youth-05.webp",1,"okupon-youth05-wave.webp"],["youth-03.webp",0,"okupon-youth03-wave.webp"],["youth-15.webp",1,"okupon-youth15-wave.webp"],["youth-01.webp",0,"okupon-youth01-wave.webp"]].map(([file,age,atlas])=>{
   const look=BASE+file;return [look,Object.freeze({look,age,atlas,frames:8,width:SIZE,height:SIZE})];
  })));
  const sequence=[0,1,2,3,4,5,4,3,4,5,6,7];
@@ -16,11 +16,16 @@
  const SHISA=Object.freeze({look:"shisa:basic:2",age:2,atlas:"shisa-adult-blink.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,5,6,7]),ms:Object.freeze([300,90,85,120,100,85,85,280]),duration:1145});
  const DRAGON=Object.freeze({look:"dragon:basic:2",age:2,atlas:"dragon-adult-wing.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,3,2,1,2,3,5,6,7]),ms:Object.freeze([140,110,100,95,140,100,100,90,100,110,120,140,170]),duration:1515});
  const ROBOT=Object.freeze({look:"robot:science:1",age:1,atlas:"robot-science-young-wave.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,3,2,3,4,5,6,7]),ms:Object.freeze([130,110,100,120,110,110,100,110,100,130,140,150]),duration:1410});
- function select(look){if(look?.id==="dragon"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return DRAGON;if(look?.id==="robot"&&look.age===1&&!look.appearance&&look.outfit==="science"&&look.parts==null)return ROBOT;if(look?.id==="deforme"&&look.age===1&&look.appearance===YOUTH_GAME.look)return YOUTH_GAME;if(look?.id==="shisa"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return SHISA;if(look?.id==="cat"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT_ADULT;if(look?.id==="dog"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return DOG;if(look?.id==="cat"&&look.age===1&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT;const spec=SPECS[look?.appearance];return look?.id==="deforme"&&spec&&look.age===spec.age?spec:null}
+ const CAT_BABY=Object.freeze({look:"cat:basic:0",age:0,atlas:"cat-baby-tail.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,5,6,7]),ms:Object.freeze([160,100,120,150,120,150,130,240]),duration:1170});
+ const DRAGON_BABY=Object.freeze({look:"dragon:basic:0",age:0,atlas:"dragon-baby-fin.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,5,6,0,2,3,4,6,7]),ms:Object.freeze([180,75,75,110,80,80,90,200,80,110,85,100,200]),duration:1465});
+ const SHISA_BABY=Object.freeze({look:"shisa:basic:0",age:0,atlas:"shisa-baby-blink.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,5,6,7]),ms:Object.freeze([280,90,90,80,150,90,90,280]),duration:1150});
+ const ROBOT_BABY=Object.freeze({look:"robot:science:0",age:0,atlas:"robot-science-baby-antenna.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,5,6,7]),ms:Object.freeze([200,110,160,100,100,180,110,200]),duration:1160});
+ const DOG_ALTS=Object.freeze(Object.fromEntries(["hoodie","suit","science","shisa"].map(outfit=>[outfit,Object.freeze({look:"dog:"+outfit+":2",age:2,atlas:"dog-"+outfit+"-adult-tail.webp",frames:8,width:160,height:160,idleDog:true,sequence:Object.freeze([0,1,2,3,4,5,6,7]),ms:Object.freeze([60,85,95,100,100,95,85,60]),duration:680})])));
+ function select(look){if(look?.id==="cat"&&look.age===0&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT_BABY;if(look?.id==="dragon"&&look.age===0&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return DRAGON_BABY;if(look?.id==="shisa"&&look.age===0&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return SHISA_BABY;if(look?.id==="robot"&&look.age===0&&!look.appearance&&look.outfit==="science"&&look.parts==null)return ROBOT_BABY;if(look?.id==="dog"&&look.age===2&&!look.appearance&&look.parts==null&&Object.prototype.hasOwnProperty.call(DOG_ALTS,look.outfit))return DOG_ALTS[look.outfit];if(look?.id==="dragon"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return DRAGON;if(look?.id==="robot"&&look.age===1&&!look.appearance&&look.outfit==="science"&&look.parts==null)return ROBOT;if(look?.id==="deforme"&&look.age===1&&look.appearance===YOUTH_GAME.look)return YOUTH_GAME;if(look?.id==="shisa"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return SHISA;if(look?.id==="cat"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT_ADULT;if(look?.id==="dog"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return DOG;if(look?.id==="cat"&&look.age===1&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT;const spec=SPECS[look?.appearance];return look?.id==="deforme"&&spec&&look.age===spec.age?spec:null}
  function frameAt(elapsed,spec=null){const times=spec?.ms||ms,order=spec?.sequence||sequence,total=spec?.duration||duration;if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=total)return 0;for(let i=0;i<times.length;i++){if(elapsed<times[i])return order[i];elapsed-=times[i]}return 0}
  const cached=new Map();
  function load(spec){if(cached.has(spec.look))return cached.get(spec.look);
- const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*spec.width&&img.naturalHeight===2*spec.height?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261230-multimotion1"}).catch(e=>{cached.delete(spec.look);throw e});
+ const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*spec.width&&img.naturalHeight===2*spec.height?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261230-multimotion2"}).catch(e=>{cached.delete(spec.look);throw e});
  cached.set(spec.look,promise);return promise}
  function preload(look){const spec=select(look);if(spec&&!matchMedia("(prefers-reduced-motion: reduce)").matches)load(spec).catch(()=>{})}
  function mount(canvas,look,onFinish){
@@ -48,7 +53,7 @@
  // Repeating idle playback is opt-in to an exact, verified seated dog look.
  // Keep the neutral original visible while hidden, disabled or still loading.
  function mountIdle(canvas,look){
-  const spec=select(look);if(!canvas||spec!==DOG)return ()=>{};
+  const spec=select(look);if(!canvas||!(spec===DOG||spec?.idleDog===true))return ()=>{};
   const size=spec.width,total=spec.duration,media=matchMedia("(prefers-reduced-motion: reduce)");
   let canceled=false,visible=typeof IntersectionObserver!=="function",raf=0,elapsed=0,last=null,lastFrame=-1,img=null,loading=false,failed=false;
   const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return ()=>{};

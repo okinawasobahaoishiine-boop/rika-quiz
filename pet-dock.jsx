@@ -396,7 +396,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
  const isBaby=age===0;
  const youthLook={id,outfit,parts,age,appearance};
  const youthSpec=lane===0&&window.RikaYouthWave?.select(youthLook);
- const idleDog=youthSpec?.look==="dog:basic:2";
+ const idleDog=youthSpec?.look==="dog:basic:2"||youthSpec?.idleDog===true;
  const youthWave=youthSpec&&action==="wave"?{look:youthLook,nonce:reaction,onDone:()=>onGestureDone?.(reaction)}:idleDog&&!action&&!task&&!pauseRoam?{look:youthLook,nonce:"dog-idle",loop:true}:null;
  // The approved tail artwork is a planted sitting pose, not a walking sprite.
  // Furniture/study requests still use the existing movement and care system.
@@ -465,7 +465,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    <span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
     {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat} data-action={action||"idle"} data-motion-nonce={reaction}>
-      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance} babyMotion={babyMotion} youthWave={youthWave}/>
+      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance} babyMotion={youthWave?null:babyMotion} youthWave={youthWave}/>
       <BuddyActionArt action={action} nonce={reaction}/>
     </button>:<BuddyPortrait id={id} outfit={outfit} parts={parts} age={age} babyMotion={babyMotion}/>}
    </div>
@@ -599,7 +599,7 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
         <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
-        {frontWave&&<button type="button" onClick={()=>react(window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊んでいるよ！":"こんにちは！","wave")}>{window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊ぶ":activeLook.id==="dog"?"しっぽを振る":activeLook.id==="cat"?(activeLook.age===2?"まばたき":"前足であいさつ"):activeLook.id==="shisa"?"まばたき":activeLook.id==="dragon"?"羽を動かす":window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
+        {frontWave&&<button type="button" onClick={()=>react(window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊んでいるよ！":"こんにちは！","wave")}>{window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊ぶ":activeLook.id==="robot"&&activeLook.age===0?"アンテナを振る":activeLook.id==="dog"?"しっぽを振る":activeLook.id==="cat"?(activeLook.age===2?"まばたき":activeLook.age===0?"しっぽを振る":"前足であいさつ"):activeLook.id==="shisa"?"まばたき":activeLook.id==="dragon"?(activeLook.age===0?"耳をぴくぴく":"羽を動かす"):window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" disabled={!!activeBasketShot} onClick={()=>placedProp?beachAction(placedProp):changeTab("家具")}>{basketAllowed?"ボールでシュート練習":placedProp?"家具で遊ぶ":"家具を置く"}</button>
