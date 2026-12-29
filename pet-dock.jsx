@@ -257,8 +257,8 @@ function BuddyWardrobeParts({s,id,age,balance,dispatchGame=buddyDispatch}){
 
 function BuddyYouthWave({motion}){
  const ref=React.useRef(null),spec=window.RikaYouthWave?.select(motion.look);
- React.useEffect(()=>window.RikaYouthWave.mount(ref.current,motion.look),[motion.nonce,spec?.look]);
- return <canvas ref={ref} aria-hidden="true" className="buddy-youth-wave" width={spec?.width||280} height={spec?.height||280} data-ready="0" data-gesture-look={spec?.look}/>;
+ React.useEffect(()=>motion.loop?window.RikaYouthWave.mountIdle(ref.current,motion.look):window.RikaYouthWave.mount(ref.current,motion.look,motion.onDone),[motion.nonce,spec?.look,motion.loop]);
+ return <canvas ref={ref} aria-hidden="true" className="buddy-youth-wave" width={spec?.width||280} height={spec?.height||280} data-ready="0" data-gesture-look={spec?.look} data-gesture-mode={motion.loop?"idle":"action"}/>;
 }
 function BuddyEvoCutoutPortrait({src,youthWave=null}){
  const [readySrc,setReadySrc]=React.useState(null),imgRef=React.useRef(null);
@@ -389,16 +389,20 @@ function BuddyBasketPlayback({shot,onFinish}) {
    <span className="buddy-basket-label">{ready?"シュート練習":"シュートの準備中…"}</span>
  </div>;
 }
-function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,onArrive,onPat,reaction=0,action=null,pauseRoam=false,stationaryIdle=false}){
+function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,onArrive,onPat,reaction=0,action=null,pauseRoam=false,stationaryIdle=false,onGestureDone}){
  const ref=React.useRef(null),lift=React.useRef(null),shadow=React.useRef(null);
  const input=React.useRef({}),pauseUntil=React.useRef(0);
  const babyMotion=window.RikaBabyMotion?.select({id,outfit,parts,age,appearance});
  const isBaby=age===0;
  const youthLook={id,outfit,parts,age,appearance};
  const youthSpec=lane===0&&window.RikaYouthWave?.select(youthLook);
- const youthWave=youthSpec&&action==="wave"?{look:youthLook,nonce:reaction}:null;
+ const idleDog=youthSpec?.look==="dog:basic:2";
+ const youthWave=youthSpec&&action==="wave"?{look:youthLook,nonce:reaction,onDone:()=>onGestureDone?.(reaction)}:idleDog&&!action&&!task&&!pauseRoam?{look:youthLook,nonce:"dog-idle",loop:true}:null;
+ // The approved tail artwork is a planted sitting pose, not a walking sprite.
+ // Furniture/study requests still use the existing movement and care system.
+ const keepStationary=stationaryIdle||idleDog;
  React.useEffect(()=>{if(youthSpec)window.RikaYouthWave.preload(youthLook)},[youthSpec?.look]);
- input.current={task,onArrive,pauseRoam:pauseRoam||!!youthWave};
+ input.current={task,onArrive,pauseRoam:pauseRoam||!!(youthWave&&!youthWave.loop)};
  React.useEffect(()=>{if(reaction)pauseUntil.current=performance.now()+2000;},[reaction]);
  React.useEffect(()=>{
   const actor=ref.current, scene=actor.parentElement, route=BUDDY_BEACH_ROUTES[lane];
@@ -431,7 +435,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
     move=null;actor.dataset.travel="planted";draw();start();return;
    }
    if(!move && (pending||now>=pauseUntil.current)){
-    if(pending||(!stationaryIdle&&(!isBaby||actor.dataset.localMotion==="ready")&&(hold=Math.max(0,hold-dt))===0&&(waiting=Math.max(0,waiting-dt))===0)){
+    if(pending||(!keepStationary&&(!isBaby||actor.dataset.localMotion==="ready")&&(hold=Math.max(0,hold-dt))===0&&(waiting=Math.max(0,waiting-dt))===0)){
       const target=pending, [tx,ty]=target?BUDDY_BEACH_SPOTS[target.kind]:route[next++%route.length];
       const dist=Math.hypot((tx-x)*w,(ty-y)*h);
       const hops=Math.max(1,Math.ceil(dist/(lane?16:18)));
@@ -456,7 +460,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
   actor.style.opacity="1";actor.dataset.travel="planted";draw();resize.observe(scene);observer.observe(scene);
   document.addEventListener("visibilitychange",start);start();
   return()=>{stop();resize.disconnect();observer.disconnect();document.removeEventListener("visibilitychange",start);};
- },[id,lane,appearance,isBaby,babyMotion?.look,stationaryIdle]);
+ },[id,lane,appearance,isBaby,babyMotion?.look,keepStationary]);
  return <div className={"buddy-beach-actor lane-"+lane} ref={ref} data-roam-actor={id}>
    <span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
@@ -510,7 +514,9 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
  if(action){requestNo.current++;setBeachTask(null);}
  setBehavior(null);
  setStatus(v=>({n:v.n+1,line,action,override:true,lookKey:roomLookKey}));
- careTimer.current=setTimeout(()=>setStatus(v=>({...v,action:null,override:false})),2100);
+ const exactWave=action==="wave"&&window.RikaYouthWave?.select(activeLook);
+ if(exactWave&&beachScene.current){const rect=beachScene.current.getBoundingClientRect();if(rect.top<0||rect.bottom>innerHeight)beachScene.current.scrollIntoView({block:"center",behavior:"instant"});}
+ careTimer.current=setTimeout(()=>setStatus(v=>({...v,action:null,override:false})),exactWave?6000:2100);
  };
   const changeTab=t=>{cancelBasket();if(t==="着せ替え")setWardrobeMode(s.partsMode?"parts":"set");setPending(null);setFitting(null);setBeachTask(null);setBehavior(null);setHasStudy(false);clearTimeout(behaviorTimer.current);clearTimeout(careTimer.current);setStatus(v=>({...v,action:null,override:false}));setTab(t);};
   const beachAction=kind=>{
@@ -586,14 +592,14 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
         {behavior==="study"&&<div className="buddy-beach-book"><BuddyStudyTools/></div>}
         
         {[...new Set(s.friends.map(buddySpecies))].filter(f=>f!==id).slice(0,2).map((f,i)=><BuddyBeachActor id={f} outfit="basic" age={0} lane={i+1} key={f}/>)}
-        <BuddyBeachActor {...buddyActiveLook(s)} task={beachTask} onArrive={arrived} onPat={()=>react(buddyActionSay(id,"pat","なでてくれてありがとう！"),"pat")} reaction={status.n} action={status.lookKey===roomLookKey?status.action:null} pauseRoam={!!activeBasketShot} stationaryIdle={!!basketLook}/>
+        <BuddyBeachActor {...buddyActiveLook(s)} task={beachTask} onArrive={arrived} onPat={()=>react(buddyActionSay(id,"pat","なでてくれてありがとう！"),"pat")} reaction={status.n} action={status.lookKey===roomLookKey?status.action:null} pauseRoam={!!activeBasketShot} stationaryIdle={!!basketLook} onGestureDone={n=>setStatus(v=>v.n===n&&v.action==="wave"&&v.lookKey===roomLookKey?{...v,action:null,override:false}:v)}/>
         {activeBasketShot&&<BuddyBasketPlayback key={activeBasketShot.seq} shot={activeBasketShot} onFinish={basketFinished}/>}
       </div></BuddyIdentityRoomScene>
       <p role="status" className="buddy-room-message"><b>{buddyActiveName(s)}</b>「{status.override||beachTask?status.line:starterLine||status.line}」</p>
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
         <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
-        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>{activeLook.id==="dog"?"しっぽを振る":activeLook.id==="cat"?"前足であいさつ":window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
+        {frontWave&&<button type="button" onClick={()=>react(window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊んでいるよ！":"こんにちは！","wave")}>{window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊ぶ":activeLook.id==="dog"?"しっぽを振る":activeLook.id==="cat"?(activeLook.age===2?"まばたき":"前足であいさつ"):activeLook.id==="shisa"?"まばたき":activeLook.id==="dragon"?"羽を動かす":window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" disabled={!!activeBasketShot} onClick={()=>placedProp?beachAction(placedProp):changeTab("家具")}>{basketAllowed?"ボールでシュート練習":placedProp?"家具で遊ぶ":"家具を置く"}</button>
