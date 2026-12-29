@@ -126,11 +126,11 @@ body.play-fixed .dir{min-height:32px;padding:4px 9px}
 .urasoe-catalog .catalog-item b{font-size:14px;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;padding:4px 2px;max-width:100%;min-height:2.5em;display:flex;align-items:center;justify-content:center}
 @media(max-width:740px){.catalog.urasoe-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.urasoe-catalog .catalog-art{max-height:100px}.urasoe-catalog .catalog-item b{font-size:14px}}
 
-#schoolGate{max-width:600px;margin:35px auto;padding:23px;background:#fff;border-radius:18px;line-height:1.7}#schoolGate a{display:block;margin:9px 0;padding:10px;background:#edf4ef;border-radius:8px;color:#163746;font-weight:700}#schoolGate[hidden],.app[hidden],#schoolRankNotice[hidden],body.play-fixed #schoolRankNotice{display:none!important}#schoolRankNotice{padding:10px 12px;background:#fff4d3;border:1px solid #d4b97e;border-radius:12px;margin:10px 0;font-size:14px}#schoolRankNotice button{border:1px solid #d4b97e;margin:4px;padding:6px;border-radius:8px;background:white}.rank-dialog select{padding:6px;border:1px solid #bfd2c9;border-radius:8px}</style></head><body><section id="schoolGate" aria-live="polite"><h1>塾生版・オクポンツクール</h1><p id="schoolGateMessage">登録済みアカウントを確認しています…</p><a href="./">理科アプリへ戻る</a><a href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site/" rel="noreferrer">公開版で遊ぶ（塾生ランキングとは別）</a><button id="schoolGateRetry" type="button" onclick="location.reload()">再確認</button></section><main class="app" hidden>
+#rankSyncStatus{display:block;font-size:11px;font-weight:700;line-height:1.3;margin-top:4px;color:#21674d;overflow-wrap:anywhere}#rankSyncStatus[data-state="error"]{color:#a83c33}#rankSyncStatus[data-state="pending"]{color:#825300}#rankSyncRetry{font-size:11px;padding:4px 6px;margin:3px auto 0;background:#fff0d4;border:1px solid #d8b67d;border-radius:7px;color:#8b470c}#rankSyncRetry[hidden]{display:none!important}#schoolGate{max-width:600px;margin:35px auto;padding:23px;background:#fff;border-radius:18px;line-height:1.7}#schoolGate a{display:block;margin:9px 0;padding:10px;background:#edf4ef;border-radius:8px;color:#163746;font-weight:700}#schoolGate[hidden],.app[hidden],#schoolRankNotice[hidden],body.play-fixed #schoolRankNotice{display:none!important}#schoolRankNotice{padding:10px 12px;background:#fff4d3;border:1px solid #d4b97e;border-radius:12px;margin:10px 0;font-size:14px}#schoolRankNotice button{border:1px solid #d4b97e;margin:4px;padding:6px;border-radius:8px;background:white}.rank-dialog select{padding:6px;border:1px solid #bfd2c9;border-radius:8px}</style></head><body><section id="schoolGate" aria-live="polite"><h1>塾生版・オクポンツクール</h1><p id="schoolGateMessage">登録済みアカウントを確認しています…</p><p>塾生は、この端末の理科アプリにいつものアカウントで登録・同期してから学校版を開いてください。</p><a href="./">理科アプリを開く（塾生登録・同期）</a><a href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site/" rel="noreferrer">一般・未登録の方：公開版で遊ぶ（ログイン不要）</a><p class="small">公開版の匿名記録は学校版と別集計です。過去の匿名記録を他人の学校アカウントに自動で結び付けることはありません。</p><button id="schoolGateRetry" type="button" onclick="location.reload()">再確認</button></section><main class="app" hidden>
 <header class="top"><div class="logo"><div class="logo-mark" aria-hidden="true"><span class="portrait" style="--cx:50%;--cy:100%"></span></div><div><h1>オクポンツクール</h1><p class="subtitle">塾生版・オクポンを育てて、世界を広げよう</p></div></div><div class="wallet"><span>持っているポイント</span><b><span style="font-size:15px">◆ </span><strong id="points">0</strong> pt</b></div></header>
 <nav class="cross-app-nav" aria-label="アプリを移動"><a href="https://okuponsoba.github.io/okupon-homepage/#apps">ホーム</a><a href="https://okuponsoba.github.io/math/">数学アプリ</a><a href="https://okinawasobahaoishiine-boop.github.io/rika-quiz/">理科アプリ</a><span aria-current="page">オクポンツクール</span></nav>
 <div class="theme-heading">ステージを選ぶ（ゲーム内ポイントで解放）</div><nav id="themes" class="themes" aria-label="ステージ選択"></nav>
-<div class="layout"><section class="play" aria-label="ゲーム"><div class="play-route"><button id="enterPlay">ゲーム画面を固定して遊ぶ</button><button id="exitPlay">ステージ・図鑑に戻る</button><span id="fixedWallet" class="small"></span></div><h2 id="themeName" class="theme-name"></h2><p id="themeDescription" class="theme-description"></p><div class="scores"><div class="stat main"><span>スコア</span><b id="score">0</b></div><div class="stat"><span>最高記録</span><b id="best">0</b><button type="button" class="rank-open" id="openRank">ランキング</button></div></div>
+<div class="layout"><section class="play" aria-label="ゲーム"><div class="play-route"><button id="enterPlay">ゲーム画面を固定して遊ぶ</button><button id="exitPlay">ステージ・図鑑に戻る</button><span id="fixedWallet" class="small"></span></div><h2 id="themeName" class="theme-name"></h2><p id="themeDescription" class="theme-description"></p><div class="scores"><div class="stat main"><span>スコア</span><b id="score">0</b></div><div class="stat"><span>最高記録</span><b id="best">0</b><button type="button" class="rank-open" id="openRank">ランキング</button><small id="rankSyncStatus" role="status" aria-live="polite">学校ランキングを確認中…</small><button type="button" id="rankSyncRetry" hidden>スコア再同期</button></div></div>
 <div id="schoolRankNotice" role="status" hidden>あなたは匿名表示でランキングに反映されています。ニックネームを設定しますか？<div><button id="rankNoticeSet" type="button">設定する</button><button id="rankNoticeAnon" type="button">匿名のまま</button></div></div><div class="board-wrap"><div id="board" class="board" aria-label="4×4の盤面" role="grid" tabindex="0"></div><div class="gameover" id="over" hidden><div><h2>もう動かせない！</h2><p>スコア <strong id="finalscore">0</strong></p><button id="again">もう一度遊ぶ</button><button id="gameoverRank" class="rank-open">ランキング</button></div></div></div>
 <div class="status"><div id="message" role="status" aria-live="polite">同じイラストを合わせよう！</div><div class="actions"><button id="reset" class="reset">リセット</button></div></div>
 </section>
@@ -500,10 +500,19 @@ document.addEventListener("pointerup",e=>{if(!start||e.pointerId!==start.id)retu
 document.addEventListener("pointercancel",()=>start=null);
 
 const rankDialog=$("#rankDialog"),rankOwn=$("#rankOwn"),rankRows=$("#rankRows"),rankMessage=$("#rankMessage"),rankScope=$("#schoolRankScope"),rankNotice=$("#schoolRankNotice");
-let rankState={...schoolConnection.status},rankPromise=null,rankTimer=null,rankRequest=0,editingRank=false;
+let rankState={...schoolConnection.status},rankPromise=null,rankTimer=null,rankRequest=0,editingRank=false,rankSyncFailed=false,rankRetryCount=0;
 const rankScores=()=>Object.entries(state.stages).filter(([key,s])=>Object.hasOwn(stageData,key)&&SchoolOkuponRanking.validScore(s.best)).map(([stage,s])=>({stage,score:s.best}));
 const rankLocalBest=()=>Math.max(0,...rankScores().map(r=>r.score));
 const schoolFmt=n=>Number(n||0).toLocaleString();
+function renderRankSync(){
+ const status=$("#rankSyncStatus"),retry=$("#rankSyncRetry"),local=rankLocalBest(),saved=rankState.best;
+ const missing=local>saved;
+ retry.hidden=!(missing&&rankSyncFailed&&schoolConnection.isActive());
+ if(!schoolConnection.isActive()){status.dataset.state="error";status.textContent="再ログインが必要です";return;}
+ if(rankPromise){status.dataset.state="pending";status.textContent="ランキングに保存中…";return;}
+ if(missing){status.dataset.state=rankSyncFailed?"error":"pending";status.textContent=rankSyncFailed?"未反映 "+schoolFmt(local)+"点"+(storageOK?"（端末内保存）":"（端末保存不可）"):"反映待ち "+schoolFmt(local)+"点";return;}
+ status.dataset.state="saved";status.textContent=saved>0?"学校に反映済み "+schoolFmt(saved)+"点":"学校ランキング：まだ記録なし";
+}
 if(rankState.role==="teacher"){
  rankScope.innerHTML='<option value="all">塾全体</option><option>中1</option><option>中2</option><option>中3</option>';
 }else $("#rankRegistered").textContent="登録ニックネームを使う（"+rankState.registered_alias+"）";
@@ -516,26 +525,32 @@ function renderRankControls(){
  $("#rankChoicePanel").hidden=teacher||!editingRank;
  $("#rankEdit").hidden=teacher||editingRank;
  if(!editingRank)$("#rankNicknameForm").hidden=true;
- refreshNotice();
+ refreshNotice();renderRankSync();
 }
 async function syncBest(){
  if(rankPromise){await rankPromise;return syncBest();}
  const best=rankLocalBest();
- if(!schoolConnection.isActive()||best<=rankState.best||!SchoolOkuponRanking.validScore(best))return;
+ if(!schoolConnection.isActive()||best<=rankState.best||!SchoolOkuponRanking.validScore(best)){renderRankSync();return;}
+ rankSyncFailed=false;
  const pending=schoolConnection.submit(best);
- rankPromise=pending;
+ rankPromise=pending;renderRankSync();
  try{
-  const data=await pending;rankState.best=Math.max(rankState.best,data.best);refreshNotice();
- }catch(e){if(rankDialog.open)rankMessage.textContent="最高点の同期に失敗しました。端末内の記録は残っています。";throw e;}
- finally{if(rankPromise===pending)rankPromise=null;}
+  const data=await pending;rankState.best=Math.max(rankState.best,data.best);rankRetryCount=0;refreshNotice();
+ }catch(e){
+  rankSyncFailed=true;
+  if(rankDialog.open)rankMessage.textContent="最高点の同期に失敗しました。端末内の記録は残っています。";
+  throw e;
+ }
+ finally{if(rankPromise===pending)rankPromise=null;renderRankSync();}
  if(rankLocalBest()>rankState.best)queueRankSync();
 }
 async function rankRefresh(){
  const seq=++rankRequest;rankMessage.textContent="読み込み中…";rankRows.replaceChildren();rankOwn.textContent="";renderRankControls();
  try{
-  await syncBest();
+  try{await syncBest();}catch(e){scheduleRankRetry();}
   const result=await schoolConnection.rank(rankScope.value);
   if(seq!==rankRequest||!rankDialog.open||!schoolConnection.isActive())return;
+  if(result.own&&SchoolOkuponRanking.validScore(result.own.score))rankState.best=Math.max(rankState.best,result.own.score);
   rankOwn.textContent=result.own?("あなたの順位："+result.own.rank+"位 / "+result.players+"人　"+schoolFmt(result.own.score)+"点"):(rankState.role==="teacher"?"先生の最高点："+schoolFmt(rankState.best)+"点":"あなたの最高点："+schoolFmt(rankState.best)+"点（この範囲では順位なし）");
   for(const row of result.top){
    if(!Number.isSafeInteger(row.rank)||!SchoolOkuponRanking.validScore(row.score))continue;
@@ -543,8 +558,8 @@ async function rankRefresh(){
    r.textContent=row.rank+"位";n.textContent=(typeof row.name==="string"?row.name:"匿名")+(row.you?"（あなた）":"");sc.textContent=schoolFmt(row.score)+"点";
    tr.append(r,n,sc);rankRows.append(tr);
   }
-  if(!result.top.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.textContent="まだ学校版のスコア記録がありません。";tr.append(td);rankRows.append(tr)}
-  rankMessage.textContent="記録のある塾生："+result.players+"人";renderRankControls();
+  if(!result.top.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.textContent="学校版で合体するとスコアが反映されます。公開版の匿名記録は別集計です。";tr.append(td);rankRows.append(tr)}
+  rankMessage.textContent="記録のある参加者："+result.players+"人"+(rankLocalBest()>rankState.best?"（あなたの新記録は未反映です。再同期できます。）":"");renderRankControls();
  }catch(e){if(seq!==rankRequest||!rankDialog.open)return;rankMessage.textContent="学校ランキングを取得できません。端末の記録は残っています。更新で再試行してください。";rankOwn.textContent="この端末の最高点："+schoolFmt(rankLocalBest())+"点";}
 }
 function showRanking(){
@@ -552,9 +567,19 @@ function showRanking(){
  editingRank=rankState.role==="student"&&rankState.best>0&&!rankState.prompt_seen;
  if(!rankDialog.open)rankDialog.showModal();void rankRefresh();
 }
+function scheduleRankRetry(){
+ if(rankTimer!==null||!schoolConnection.isActive()||rankLocalBest()<=rankState.best||rankRetryCount>=3||navigator.onLine===false)return;
+ const delay=[2000,5000,12000][rankRetryCount++];
+ rankTimer=setTimeout(()=>{rankTimer=null;syncBest().catch(scheduleRankRetry);},delay);
+}
 function queueRankSync(){
- if(!schoolConnection.isActive()||rankLocalBest()<=rankState.best)return;
- clearTimeout(rankTimer);rankTimer=setTimeout(()=>syncBest().catch(()=>{}),750);
+ renderRankSync();
+ if(!schoolConnection.isActive()||rankLocalBest()<=rankState.best||rankTimer!==null)return;
+ rankTimer=setTimeout(()=>{rankTimer=null;syncBest().catch(scheduleRankRetry);},350);
+}
+function retryRankNow(){
+ clearTimeout(rankTimer);rankTimer=null;rankRetryCount=0;
+ syncBest().then(()=>{if(rankDialog.open)void rankRefresh();}).catch(scheduleRankRetry);
 }
 async function chooseRank(mode,name){
  if(rankState.role!=="student")return;
@@ -577,8 +602,9 @@ $("#rankEdit").onclick=()=>{editingRank=true;renderRankControls()};
 $("#rankNoticeSet").onclick=()=>{showRanking();editingRank=true;renderRankControls()};
 $("#rankNoticeAnon").onclick=()=>void chooseRank("anonymous");
 rankDialog.addEventListener("close",()=>{rankRequest++;editingRank=false;});
-window.addEventListener("online",()=>queueRankSync());document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")queueRankSync()});
-render();applyPlayRoute();refreshNotice();queueRankSync();if(location.hash==="#ranking")showRanking();
+$("#rankSyncRetry").onclick=retryRankNow;
+window.addEventListener("online",retryRankNow);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")retryRankNow()});
+render();applyPlayRoute();refreshNotice();renderRankSync();queueRankSync();if(location.hash==="#ranking")showRanking();
 
 })().catch(()=>{document.querySelector('main.app').hidden=true;document.querySelector('#schoolGate').hidden=false;document.querySelector('#schoolGateMessage').textContent='学校版の起動に失敗しました。公開版の記録は変更していません。';});
 </script></body></html>
