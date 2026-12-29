@@ -255,11 +255,17 @@ function BuddyWardrobeParts({s,id,age,balance,dispatchGame=buddyDispatch}){
  </section>;
 }
 
-function BuddyEvoCutoutPortrait({src}){
+function BuddyYouthWave({motion}){
+ const ref=React.useRef(null);
+ React.useEffect(()=>window.RikaYouthWave.mount(ref.current,motion.look),[motion.nonce,motion.look.appearance]);
+ return <canvas ref={ref} aria-hidden="true" className="buddy-youth-wave" width="280" height="280" data-ready="0"/>;
+}
+function BuddyEvoCutoutPortrait({src,youthWave=null}){
  const [readySrc,setReadySrc]=React.useState(null),imgRef=React.useRef(null);
  React.useEffect(()=>{const img=imgRef.current;if(img?.complete&&img.naturalWidth>0)setReadySrc(src)},[src]);
  return <span className="buddy-dressed-art buddy-evo-art" data-evo-cutout={src} data-ready={readySrc===src?"1":"0"} aria-hidden="true" style={{background:"transparent",mixBlendMode:"normal",filter:"none"}}>
   <img key={src} ref={imgRef} src={src} alt="" onLoad={()=>setReadySrc(src)} onError={e=>{e.currentTarget.style.visibility="hidden"}} style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:0,background:"transparent",filter:"drop-shadow(0 2px 2px #372e3333)"}}/>
+ {youthWave&&<BuddyYouthWave key={youthWave.nonce} motion={youthWave}/>}
  </span>;
 }
 
@@ -268,10 +274,10 @@ function BuddyBabyAnimation({spec}){
  React.useEffect(()=>{if(!ref.current||!spec)return;return window.RikaBabyMotion.mount(ref.current,spec)},[spec.look]);
  return <canvas ref={ref} aria-hidden="true" className="buddy-baby-animation" width="160" height="160" data-ready="0" data-baby-look={spec.look}/>;
 }
-function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance=null,babyMotion=null}) {
+function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance=null,babyMotion=null,youthWave=null}) {
  if(!id)return <span className="buddy-egg" aria-hidden="true">🥚</span>;
  const pet=buddyInfo(id);
- if(appearance)return <BuddyEvoCutoutPortrait src={appearance}/>;
+ if(appearance)return <BuddyEvoCutoutPortrait src={appearance} youthWave={youthWave}/>;
  if(!outfit)return <img className="buddy-mini-art" src={pet.src} width="128" height="128" alt="" decoding="async" />;
  const row=parts?0:Math.max(0,BUDDY_CLOTHES.findIndex(o=>o[0]===outfit));
  return <span aria-hidden="true" className={"buddy-dressed-art"+(animate?" buddy-room-react":"")} data-pet-look={id+":"+outfit+":"+age} style={{
@@ -387,7 +393,11 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
  const input=React.useRef({}),pauseUntil=React.useRef(0);
  const babyMotion=window.RikaBabyMotion?.select({id,outfit,parts,age,appearance});
  const isBaby=age===0;
- input.current={task,onArrive,pauseRoam};
+ const youthLook={id,outfit,parts,age,appearance};
+ const youthSpec=lane===0&&window.RikaYouthWave?.select(youthLook);
+ const youthWave=youthSpec&&action==="wave"?{look:youthLook,nonce:reaction}:null;
+ React.useEffect(()=>{if(youthSpec)window.RikaYouthWave.preload(youthLook)},[youthSpec?.look]);
+ input.current={task,onArrive,pauseRoam:pauseRoam||!!youthWave};
  React.useEffect(()=>{if(reaction)pauseUntil.current=performance.now()+2000;},[reaction]);
  React.useEffect(()=>{
   const actor=ref.current, scene=actor.parentElement, route=BUDDY_BEACH_ROUTES[lane];
@@ -450,7 +460,7 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    <span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
     {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat} data-action={action||"idle"} data-motion-nonce={reaction}>
-      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance} babyMotion={babyMotion}/>
+      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance} babyMotion={babyMotion} youthWave={youthWave}/>
       <BuddyActionArt action={action} nonce={reaction}/>
     </button>:<BuddyPortrait id={id} outfit={outfit} parts={parts} age={age} babyMotion={babyMotion}/>}
    </div>
@@ -582,7 +592,7 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
         <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
-        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>正面で手を振る</button>}
+        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>{window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" disabled={!!activeBasketShot} onClick={()=>placedProp?beachAction(placedProp):changeTab("家具")}>{basketAllowed?"ボールでシュート練習":placedProp?"家具で遊ぶ":"家具を置く"}</button>

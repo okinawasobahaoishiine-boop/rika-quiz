@@ -92,14 +92,14 @@
  // visual selector and authored animation; unregistered looks get no new action.
  const ACTIONS=Object.freeze({
   wave:{renderer:"baby",furniture:null,select:look=>{
-   const pose=root.RikaBabyMotion?.select(look);return pose?.look==="deforme:basic:0"?pose:null;
+   const pose=root.RikaBabyMotion?.select(look);return pose?.look==="deforme:basic:0"?pose:root.RikaYouthWave?.select(look)||null;
   }},
   ball:{renderer:"basket",furniture:"ball",select}
  });
  function resolve(action,look){
   if(!Object.hasOwn(ACTIONS,action))return null;
   const entry=ACTIONS[action],spec=entry.select(look);
-  return spec?{action,renderer:entry.renderer,furniture:entry.furniture,spec}:null;
+  return spec?{action,renderer:action==="wave"&&spec.look!=="deforme:basic:0"?"youth":entry.renderer,furniture:entry.furniture,spec}:null;
  }
  function available(action,look,owned,placed){
   const spec=resolve(action,look);
