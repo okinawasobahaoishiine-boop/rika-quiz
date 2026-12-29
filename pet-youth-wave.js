@@ -3,7 +3,7 @@
 (function(root){
  "use strict";
  const SIZE=280,BASE="preview/growth-lab/cutout/";
- const SPECS=Object.freeze(Object.fromEntries([["youth-05.webp",1,"okupon-youth05-wave.webp"],["youth-03.webp",0,"okupon-youth03-wave.webp"]].map(([file,age,atlas])=>{
+ const SPECS=Object.freeze(Object.fromEntries([["youth-05.webp",1,"okupon-youth05-wave.webp"],["youth-03.webp",0,"okupon-youth03-wave.webp"],["youth-15.webp",1,"okupon-youth15-wave.webp"]].map(([file,age,atlas])=>{
   const look=BASE+file;return [look,Object.freeze({look,age,atlas,frames:8,width:SIZE,height:SIZE})];
  })));
  const sequence=[0,1,2,3,4,5,4,3,4,5,6,7];
@@ -13,7 +13,7 @@
  function frameAt(elapsed){if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=duration)return 0;for(let i=0;i<ms.length;i++){if(elapsed<ms[i])return sequence[i];elapsed-=ms[i]}return 0}
  const cached=new Map();
  function load(spec){if(cached.has(spec.look))return cached.get(spec.look);
- const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*SIZE&&img.naturalHeight===2*SIZE?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261229-youthwave2"}).catch(e=>{cached.delete(spec.look);throw e});
+ const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*SIZE&&img.naturalHeight===2*SIZE?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261229-youthwave3"}).catch(e=>{cached.delete(spec.look);throw e});
  cached.set(spec.look,promise);return promise}
  function preload(look){const spec=select(look);if(spec&&!matchMedia("(prefers-reduced-motion: reduce)").matches)load(spec).catch(()=>{})}
  function mount(canvas,look){
