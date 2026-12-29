@@ -16,7 +16,7 @@ function ScienceBuddyReminder({starter}){
   let live=true;
   async function init(){
    setPrepared(false);
-   if(SCIENCE_IS_PREVIEW||!window.isSecureContext||!navigator.serviceWorker||!("PushManager"in window)||!("Notification"in window)){setStatus("この端末では定時通知に対応していません。iPhone/iPadではホーム画面に追加して開いてください。");return;}
+   if(SCIENCE_IS_PREVIEW||!window.isSecureContext||!navigator.serviceWorker||!("PushManager"in window)||!("Notification"in window)){setStatus("この端末では通知に対応していません。iPhone/iPadではホーム画面に追加して開いてください。");return;}
    if(!sb){setStatus("学習サーバーへの接続が必要です。");return;}
    try{
     const {data:{session},error}=await sb.auth.getSession();
@@ -36,8 +36,8 @@ function ScienceBuddyReminder({starter}){
     if(!live)return;
     setInfo({uid,reg,key,row:row.data,local});
     setEnabled(Boolean(match));setSubscribed(Boolean(local));setPrepared(true);
-    setStatus(match?"毎日、日本時間18:00と22:00に通知します。":row.data?.enabled?"端末の通知設定が変わりました。再設定するか、通知を停止してください。":"通知はオフです。通知開始ボタンから受け取れます。");
-   }catch(e){if(live)setStatus("定時通知の設定を読み込めません。通信環境を確認して再読み込みしてください。");}
+    setStatus(match?"毎日18:00・22:00の学習通知と、先生からのお知らせを受け取ります。":row.data?.enabled?"端末の通知設定が変わりました。再設定するか、通知を停止してください。":"通知はオフです。通知開始ボタンから受け取れます。");
+   }catch(e){if(live)setStatus("通知の設定を読み込めません。通信環境を確認して再読み込みしてください。");}
   }
   void init();return()=>{live=false;};
  },[revision]);
@@ -52,7 +52,7 @@ function ScienceBuddyReminder({starter}){
    const obj=sub.toJSON();if(!obj.endpoint||!obj.keys?.p256dh||!obj.keys?.auth)throw Error("通知情報を取得できませんでした。");
    const {error}=await sb.from(RIKA_REMINDER_TABLE).upsert({user_id:info.uid,endpoint:obj.endpoint,p256dh:obj.keys.p256dh,auth:obj.keys.auth,pet:RIKA_REMINDER_PETS.has(starter)?starter:"deforme",enabled:true},{onConflict:"user_id"});
    if(error)throw Error("サーバーへの通知設定保存に失敗しました。");
-   update(setInfo,{...info,local:sub,row:{enabled:true,endpoint:sub.endpoint}});update(setEnabled,true);update(setSubscribed,true);update(setStatus,"毎日、日本時間18:00と22:00に通知します。");
+   update(setInfo,{...info,local:sub,row:{enabled:true,endpoint:sub.endpoint}});update(setEnabled,true);update(setSubscribed,true);update(setStatus,"毎日18:00・22:00の学習通知と、先生からのお知らせを受け取ります。");
   }catch(e){
    if(created)try{await created.unsubscribe()}catch{}
    update(setStatus,Notification.permission==="denied"?"端末の通知設定で許可してください。":"通知を開始できません。ネット接続と通知許可を確認してください。");
@@ -64,11 +64,11 @@ function ScienceBuddyReminder({starter}){
   try{const {error}=await sb.from(RIKA_REMINDER_TABLE).update({enabled:false}).eq("user_id",info.uid);ok=!error;}catch{}
   try{const local=await info.reg.pushManager.getSubscription();unsub=!local||await local.unsubscribe();}catch{}
   update(setInfo,{...info,local:unsub?null:info.local,row:{...info.row,enabled:!ok}});update(setEnabled,!(ok||unsub));update(setSubscribed,!unsub);
-  update(setStatus,ok&&unsub?"定時通知を停止しました。":unsub?"この端末の通知を解除しました。サーバー停止の保存は未確認です。":ok?"サーバーの定時通知は停止しました。":"停止に失敗しました。通信または端末の通知設定をご確認ください。");
+  update(setStatus,ok&&unsub?"通知を停止しました。":unsub?"この端末の通知を解除しました。サーバー停止の保存は未確認です。":ok?"サーバーの通知は停止しました。":"停止に失敗しました。通信または端末の通知設定をご確認ください。");
   lock.current=false;update(setBusy,false);
  }
- return <section className="buddy-confirm" aria-label="毎日の学習通知">
-  <h2>毎日の学習通知</h2><p>相棒が毎日2回、声をかけます（日本時間）。</p><div className="flex gap-3 my-2"><div className="flex-1 rounded-xl border p-3 text-center"><b className="text-xl">18:00</b><p className="text-xs">夕方の勉強</p></div><div className="flex-1 rounded-xl border p-3 text-center"><b className="text-xl">22:00</b><p className="text-xs">寝る前の確認</p></div></div><p className="text-xs">通知時刻は塾の設定で固定されています。</p>
+ return <section className="buddy-confirm" aria-label="学習・先生からのお知らせ">
+  <h2>学習・先生からのお知らせ</h2><p>相棒の学習通知（毎日2回）と、先生からのお知らせを受け取ります。</p><div className="flex gap-3 my-2"><div className="flex-1 rounded-xl border p-3 text-center"><b className="text-xl">18:00</b><p className="text-xs">夕方の勉強</p></div><div className="flex-1 rounded-xl border p-3 text-center"><b className="text-xl">22:00</b><p className="text-xs">寝る前の確認</p></div></div><p className="text-xs">学習通知の時刻は日本時間で固定です。先生からの連絡は必要な時に届きます。</p>
   <button type="button" disabled={!prepared||busy||enabled} onClick={enable}>{busy?"設定中…":enabled?"通知中":"通知を開始する"}</button>
   <button type="button" disabled={!prepared||busy||(!enabled&&!subscribed&&!info?.row?.enabled)} onClick={disable}>通知を停止する</button>
   {!prepared&&<button type="button" onClick={()=>refresh(v=>v+1)}>接続を確認する</button>}

@@ -24,7 +24,7 @@ Deno.serve(async req=>{
   const remaining=Math.floor((Date.parse(r.popup_until)-Date.now())/1000);
   if(current!==true||!Number.isFinite(remaining)||remaining<=0){await finish("skipped");skipped++;return;}
   try{
-   await webpush.sendNotification({endpoint:r.endpoint,keys:{p256dh:r.p256dh,auth:r.auth}},JSON.stringify({kind:"rika-class-notice",id:r.notice_id,body:r.popup_text,expires:r.popup_until,binding:r.consent_token}),{TTL:Math.min(remaining,300),urgency:"normal",timeout:10000});
+   await webpush.sendNotification({endpoint:r.endpoint,keys:{p256dh:r.p256dh,auth:r.auth}},JSON.stringify({kind:"rika-class-notice",id:r.notice_id,title:"先生からのお知らせ",body:r.popup_text,expires:r.popup_until}),{TTL:Math.min(remaining,300),urgency:"normal",timeout:10000});
    const result=await finish("sent");if(result.error||result.data!==true)failed++;else sent++;
   }catch(e){
    const status=(e as {statusCode?:number})?.statusCode;

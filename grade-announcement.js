@@ -14,15 +14,6 @@ function student(host,{db,userId,preview=false,allowPopup=true,onStudy=()=>{},on
  host.replaceChildren();host.classList.add("ga-panel");
  const heading=el("h2","先生からのお知らせ"),msg=el("p",preview?"テスト版：本番のお知らせは取得しません。":"お知らせを確認中…",{class:"ga-status",role:"status"}),list=el("div",null,{class:"ga-list"}),content=el("div",null,{class:"ga-popup-body"});
  dialog.append(content);host.append(heading,msg,list,dialog);
- let pushCleanup=null;
- // Optional settings, entirely independent of the daily study reminder switch.
- // Expanding this panel prepares a child-scope registration; only the explicit
- // consent button requests permission/subscribes.
- if(!preview&&db&&userId&&window.RikaClassPush&&typeof SB_URL!=="undefined"){
-  const options=el("details",null,{class:"ga-notice"}),settings=el("div");
-  options.append(el("summary","スマホ通知（任意）"),settings);host.append(options);
-  options.addEventListener("toggle",()=>{if(active&&options.open&&!pushCleanup)pushCleanup=window.RikaClassPush.mount(settings,{db,userId,keyUrl:SB_URL+"/functions/v1/rika-reminders?action=public_key"});});
- }
  if(preview)return()=>{active=false;host.replaceChildren();};
  async function call(name,args={}){
   if(!active||!db||!userId)throw Error("not ready");
@@ -94,7 +85,7 @@ function student(host,{db,userId,preview=false,allowPopup=true,onStudy=()=>{},on
  document.addEventListener("visibilitychange",retry);window.addEventListener("online",retry);window.addEventListener("focus",retry);
  if(db&&userId)void refresh();else msg.textContent="登録・接続が完了すると表示されます。";
  const timer=setInterval(retry,20000);
- return()=>{active=false;pushCleanup?.();clearInterval(timer);document.removeEventListener("visibilitychange",retry);window.removeEventListener("online",retry);window.removeEventListener("focus",retry);closePopup();host.replaceChildren();};
+ return()=>{active=false;clearInterval(timer);document.removeEventListener("visibilitychange",retry);window.removeEventListener("online",retry);window.removeEventListener("focus",retry);closePopup();host.replaceChildren();};
 }
 
 function teacher(host,{db,userId}={}){
