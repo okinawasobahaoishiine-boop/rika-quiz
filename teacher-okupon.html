@@ -5,14 +5,14 @@
 <p class="muted">※テスト版・集計調整中。登録済みニックネームと学年、塾生版の最高スコアを表示します。公開版は別集計。未プレイは「—」です。点数は端末計算の参考値で、厳密な改ざん検証は未実装です。</p>
 <p id="status" role="status">先生の権限を確認しています…</p><section id="panel" hidden>
 <div class="controls"><label>学年 <select id="grade"><option value="all">全学年</option><option>中1</option><option>中2</option><option>中3</option></select></label><button id="refresh" type="button">更新</button><a href="school-okupon.html">先生として遊ぶ</a></div>
-<p id="teacherScore"></p><p><span id="counts"></span></p>
+<p><span id="counts"></span></p>
 <div class="wrap"><table><thead><tr><th>順位</th><th>登録ニックネーム</th><th>学年</th><th>最高点</th><th>ランキング表示</th><th>状態</th></tr></thead><tbody id="people"></tbody></table></div>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app-config.js"></script><script src="school-okupon-rank.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app-config.js"></script><script src="school-okupon-rank.js?v=2"></script>
 <script>"use strict";(async()=>{
 const $=id=>document.getElementById(id), status=$("status"), panel=$("panel"), rows=$("people"), grade=$("grade");
 let schoolConnection,seq=0,busy=false;
-function deny(msg){seq++;rows.replaceChildren();$("teacherScore").replaceChildren();$("counts").replaceChildren();panel.hidden=true;status.textContent=msg;status.className="error";}
+function deny(msg){seq++;rows.replaceChildren();$("counts").replaceChildren();panel.hidden=true;status.textContent=msg;status.className="error";}
 try{schoolConnection=await SchoolOkuponRanking.open(typeof sb!=="undefined"?sb:null,()=>deny("ログインが変更されました。先生用ページで再ログインしてください。"));}
 catch(e){deny("学校ランキングを利用できません。先生用ページでログイン状態を確認してください。");return;}
 if(schoolConnection.kind!=="ready"||schoolConnection.status.role!=="teacher"){deny("先生としてログインしたアカウントだけがこの一覧を見ることができます。");return;}
@@ -22,8 +22,7 @@ async function refresh(){
  try{
   const result=await schoolConnection.teacherList(grade.value);
   if(thisSeq!==seq||!schoolConnection.isActive())return;
-  $("teacherScore").textContent="オクポン（先生）："+(result.teacher_best==null?"記録なし":fmt(result.teacher_best)+"点（順位外）");
-  $("counts").textContent="対象 "+result.people.length+"人 ・ 記録あり "+result.people.filter(p=>Number(p.score)>0).length+"人";
+  $("counts").textContent="生徒 "+result.people.filter(p=>p.grade!=="先生").length+"人 ・ 記録あり（先生含む） "+result.people.filter(p=>Number(p.score)>0).length+"人";
   for(const p of result.people){
    const tr=document.createElement("tr");
    tr.append(cell(p.rank==null?"—":p.rank+"位"),cell(p.nickname||"未設定"),cell(p.grade),cell(p.score==null?"—":fmt(p.score)+"点","score"),cell(!p.enrolled?"未登録":p.mode==="anonymous"?"匿名":p.alias||"匿名"));
@@ -39,7 +38,7 @@ async function refresh(){
    }
    tr.append(action);rows.append(tr);
   }
-  panel.hidden=false;status.textContent="取得済み（全ステージ共通、先生の記録は別）";status.className="";
+  panel.hidden=false;status.textContent="取得済み（全ステージ共通、先生も同じ順位）";status.className="";
  }catch(e){if(thisSeq===seq)deny("取得できません。先生の権限と接続状態をご確認ください。");}
 }
 $("refresh").onclick=()=>void refresh();grade.onchange=()=>void refresh();await refresh();

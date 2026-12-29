@@ -35,13 +35,13 @@ function fixtureSource(initialRole){return "("+(function(initialRole,ids){
   if(name==="school_okupon_rank"){
     if(!teacher&&!["own","all"].includes(args.p_scope))return deny();
     const target=args.p_scope==="own"?profile.grade:args.p_scope==="all"?null:args.p_scope;
-    const sorted=all.filter(([k,p])=>p.enrolled&&p.best>0&&(!target||target===p.grade)).sort((a,b)=>b[1].best-a[1].best);
+    const sorted=all.filter(([k,p])=>p.enrolled&&p.best>0&&(!target||target===p.grade)).concat([[ids.t,{best:db.teacherBest,mode:"teacher",alias:"オクポン（先生）"}]]).sort((a,b)=>b[1].best-a[1].best);
     const top=sorted.map(([k,p],i)=>({rank:sorted.findIndex(x=>x[1].best===p.best)+1,name:p.mode==="anonymous"?"匿名":p.alias,score:p.best,you:k===uid}));
     const own=top.find(p=>p.you)||null;
     return success({players:top.length,top,own:own?{rank:own.rank,score:own.score}:null,teacher_best:db.teacherBest});
   }
   if(name==="school_okupon_teacher_list"&&teacher){
-    const list=all.filter(([k,p])=>args.p_grade==="all"||args.p_grade===p.grade).sort((a,b)=>b[1].best-a[1].best);
+    const list=all.filter(([k,p])=>args.p_grade==="all"||args.p_grade===p.grade).concat([[ids.t,{nickname:"オクポン（先生）",grade:"先生",enrolled:true,best:db.teacherBest,mode:"teacher",alias:"オクポン（先生）"}]]).sort((a,b)=>b[1].best-a[1].best);
     return success({teacher_best:db.teacherBest,people:list.map(([k,p],i)=>({student_id:k,nickname:p.nickname,grade:p.grade,enrolled:p.enrolled,score:p.best||null,rank:p.best?i+1:null,mode:p.mode,alias:p.alias}))});
   }
   if(name==="school_okupon_teacher_add"&&teacher&&db[args.p_student_id]){db[args.p_student_id].enrolled=true;write(db);return success({enrolled:true});}
@@ -80,12 +80,12 @@ try{
  await p.locator("#rankNoticeAnon").click();await p.locator("#schoolRankNotice").waitFor({state:"hidden"});
  verify((await snap(p))[ids.a].prompt_seen===true,"first prompt accepted");
  await p.locator("#openRank").click();await p.locator("#rankRows tr").first().waitFor({state:"visible"});
- verify((await p.locator("#rankOwn").textContent()).includes("2位"),"own rank");
+ verify((await p.locator("#rankOwn").textContent()).includes("3位"),"own rank");
  verify(!(await p.locator("#rankRows").textContent()).includes("ひみつの登録ニック"),"no other profile nickname");
- verify((await p.locator("#schoolTeacherBest").textContent()).includes("順位外"),"teacher separate");
+ verify((await p.locator("#rankRows tr").first().textContent()).includes("オクポン（先生）"),"teacher same ranking");
  await p.locator("#schoolRankScope").selectOption("own");
- await p.waitForFunction(()=>document.querySelector("#rankMessage").textContent.includes("1人"));
- verify((await p.locator("#rankOwn").textContent()).includes("1位"),"own grade ranking");
+ await p.waitForFunction(()=>document.querySelector("#rankMessage").textContent.includes("2人"));
+ verify((await p.locator("#rankOwn").textContent()).includes("2位"),"own grade ranking");
  await p.locator("#rankEdit").click();await p.locator("#rankRegistered").click();
  await p.waitForFunction(()=>window.__fixture.snapshot()["11111111-1111-4111-8111-111111111111"].mode==="registered");
  await p.waitForFunction(()=>document.querySelector("#rankChoiceStatus").textContent.includes("そら"));
@@ -118,8 +118,8 @@ try{
 
  f=await setup("t");p=f.page;await p.goto(origin+"/rika-quiz/teacher-okupon.html");await p.locator("#people tr").first().waitFor({state:"visible"});
  verify((await p.locator("#people").textContent()).includes("ひみつの登録ニック"),"teacher registration nickname");
- verify((await p.locator("#teacherScore").textContent()).includes("順位外"),"teacher own record separate");
- await p.locator("#grade").selectOption("中3");await p.waitForFunction(()=>document.querySelector("#counts").textContent.includes("対象 1人"));
+ verify((await p.locator("#people tr").first().textContent()).includes("オクポン（先生）"),"teacher same roster");
+ await p.locator("#grade").selectOption("中3");await p.waitForFunction(()=>document.querySelector("#counts").textContent.includes("生徒 1人"));
  verify(!(await p.locator("#people").textContent()).includes("ひみつの登録ニック"),"teacher grade filter");
  await p.locator("#grade").selectOption("中1");await p.getByRole("button",{name:"塾生順位に追加"}).waitFor({state:"visible"});
  p.once("dialog",d=>d.accept());await p.getByRole("button",{name:"塾生順位に追加"}).click();await p.waitForFunction(()=>window.__fixture.snapshot()["44444444-4444-4444-8444-444444444444"].enrolled);
