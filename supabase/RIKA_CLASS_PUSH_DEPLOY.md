@@ -20,10 +20,10 @@
 ## 展開手順（管理者の承認後、現行の予約がある場合は慎重に）
 1. 既存学年別通知migrationと教師認証を先に確認。追加migrationだけ適用（予約0、購読0、送信行0の確認、テーブル3/RLS・RPC9のgrant確認）。既存学習・毎日通知テーブルや既存お知らせ行はいじらない。
 2. 既存 VAPID の公開/秘密キー、RIKA_CRON_SECRET（32文字以上）、Vaultの rika_reminder_cron_secret、Edge の SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY を運用者が値を出力せず設定済み確認。
-3. supabase/functions/rika-class-announcements/index.ts を別Edge Functionとして配置。既存の毎日通知functionを差し替えない。cron専用エンドポイントは秘密ヘッダーを必須としており、JWT検証を使わない運用の場合はこの関数だけ --no-verify-jwt を検討。認証なしPOSTが403になることを確認（実配信は発生させない）。
+3. supabase/functions/rika-class-announcements/index.ts を別Edge Functionとして配置。既存の毎日通知functionを差し替えない。cron専用エンドポイントは秘密ヘッダーを必須としており、新規関数の既定のlegacy JWT検証はONのままにし、cronでこのプロジェクトの公開legacy anon JWT（role=anon、service_roleではない）とVaultの既存秘密ヘッダーの両方を送る。秘密ヘッダーなしのPOSTが403になることを確認。
 4. 私的テスト環境でまず教師所有の仮アカウント・同意済みテスト端末のみを対象に、実Web PushとiOS/Androidの独立スコープ購読を検証する。実在生徒の過去・現行予約をテスト送信に使わない。端末が別スコープを許さない場合は本番導入保留。
 5. 実機検証後、候補HTML/CSS/JSおよび class-notice/sw.js をmainへ統合してキャッシュ番号を確認。元の grade-announcement.js の機能を保持。class-push.js はホームと先生ページの認証変更ガードを呼ぶ。
-6. **実プッシュ送信を開始する前に別途承認・検証**：supabase/rika-class-announcement-schedule.sql を確認して別cron jobだけ作成。既存 rika-study-reminders jobは変更しない。新規購読と教師の別予約がない限り送信されない。
+6. **実プッシュ送信を開始する前に別途承認・検証**：新規関数への公開legacy anon JWT＋既存Vault秘密ヘッダー付き正の空試験を、購読・予約・配信行がすべて0件である場合だけ1回実施し、HTTP200・sent0/failed0/skipped0を確認する。supabase/rika-class-announcement-schedule.sql は古い公開鍵を値としてリポジトリに保管せず、管理者が検証した公開legacy anon JWTのみプレースホルダーに置き換える。異なるrole/project/期限切れを拒否、既存ジョブ/購読/予約/配信行がない初回のみ別cron job登録。既存 rika-study-reminders jobは変更しない。新規購読と教師の別予約がない限り送信されない。legacy APIキーの将来廃止に備え、Supabaseの認証移行時には必ず別関数の再検証を行う。
 7. 先生画面で実際の対象と許可人数を確認し、配信文面・予約を明示確定。実端末への送信結果を確認する。
 8. ロールバック：まず別cron jobを停止、先生プッシュ予約を停止し、追加フロント機能を元へ戻す。既存学年別ポップアップや毎日の通知は残す。追加データを安易にdropしない。
 
