@@ -225,3 +225,8 @@
 .buddy-youth-wave{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;filter:drop-shadow(0 2px 2px #372e3333)}
 .buddy-youth-wave[data-ready="1"]{opacity:1}
 .buddy-evo-art:has(>.buddy-youth-wave[data-ready="1"])>img{visibility:hidden}
+
+/* Exact base-stage animal gesture; hide the sheet only during ready playback. */
+.buddy-room-pet .buddy-dressed-art:not(.buddy-evo-art):has(>.buddy-youth-wave){position:relative;isolation:isolate;animation:none!important;transform:none!important}
+.buddy-room-pet .buddy-dressed-art:not(.buddy-evo-art):has(>.buddy-youth-wave[data-ready="1"]){background-size:0!important}
+.buddy-room-pet .buddy-dressed-art:not(.buddy-evo-art)>.buddy-youth-wave{filter:none}

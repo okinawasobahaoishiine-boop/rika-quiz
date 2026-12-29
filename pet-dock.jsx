@@ -256,9 +256,9 @@ function BuddyWardrobeParts({s,id,age,balance,dispatchGame=buddyDispatch}){
 }
 
 function BuddyYouthWave({motion}){
- const ref=React.useRef(null);
- React.useEffect(()=>window.RikaYouthWave.mount(ref.current,motion.look),[motion.nonce,motion.look.appearance]);
- return <canvas ref={ref} aria-hidden="true" className="buddy-youth-wave" width="280" height="280" data-ready="0"/>;
+ const ref=React.useRef(null),spec=window.RikaYouthWave?.select(motion.look);
+ React.useEffect(()=>window.RikaYouthWave.mount(ref.current,motion.look),[motion.nonce,spec?.look]);
+ return <canvas ref={ref} aria-hidden="true" className="buddy-youth-wave" width={spec?.width||280} height={spec?.height||280} data-ready="0" data-gesture-look={spec?.look}/>;
 }
 function BuddyEvoCutoutPortrait({src,youthWave=null}){
  const [readySrc,setReadySrc]=React.useState(null),imgRef=React.useRef(null);
@@ -284,7 +284,8 @@ function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance
    backgroundImage:"url(pet-assets/"+pet.id+".webp?v=20261222-closet1)",
    backgroundPosition:(age*50)+"% "+(row*20)+"%"
  }}>{parts&&<BuddyParts id={id} age={age} parts={parts}/>}
- {babyMotion&&<BuddyBabyAnimation key={babyMotion.look} spec={babyMotion}/>}</span>;
+ {babyMotion&&<BuddyBabyAnimation key={babyMotion.look} spec={babyMotion}/>}
+ {youthWave&&<BuddyYouthWave key={youthWave.nonce} motion={youthWave}/>}</span>;
 }
 function ScienceBuddy({screen}) {
   const state=useBuddyState(),id=state.starter;
@@ -592,7 +593,7 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
         <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
-        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>{window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
+        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>{activeLook.id==="cat"?"前足であいさつ":window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" disabled={!!activeBasketShot} onClick={()=>placedProp?beachAction(placedProp):changeTab("家具")}>{basketAllowed?"ボールでシュート練習":placedProp?"家具で遊ぶ":"家具を置く"}</button>

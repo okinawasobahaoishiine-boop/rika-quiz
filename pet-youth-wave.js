@@ -1,4 +1,4 @@
-// Exact current youth-05 look; original face, backpack, feet and clothes retained.
+// Exact-look, hand-drawn gestures. Original appearance and planted feet retained.
 // Presentation only. No room, reward, or learning state writes.
 (function(root){
  "use strict";
@@ -9,15 +9,17 @@
  const sequence=[0,1,2,3,4,5,4,3,4,5,6,7];
  const ms=[120,110,110,130,100,100,100,100,100,105,140,125];
  const duration=ms.reduce((a,b)=>a+b,0);
- function select(look){const spec=SPECS[look?.appearance];return look?.id==="deforme"&&spec&&look.age===spec.age?spec:null}
- function frameAt(elapsed){if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=duration)return 0;for(let i=0;i<ms.length;i++){if(elapsed<ms[i])return sequence[i];elapsed-=ms[i]}return 0}
+ const CAT=Object.freeze({look:"cat:basic:1",age:1,atlas:"cat-young-paw.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,5,6,7]),ms:Object.freeze([160,130,140,180,160,140,170,160]),duration:1240});
+ function select(look){if(look?.id==="cat"&&look.age===1&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT;const spec=SPECS[look?.appearance];return look?.id==="deforme"&&spec&&look.age===spec.age?spec:null}
+ function frameAt(elapsed,spec=null){const times=spec?.ms||ms,order=spec?.sequence||sequence,total=spec?.duration||duration;if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=total)return 0;for(let i=0;i<times.length;i++){if(elapsed<times[i])return order[i];elapsed-=times[i]}return 0}
  const cached=new Map();
  function load(spec){if(cached.has(spec.look))return cached.get(spec.look);
- const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*SIZE&&img.naturalHeight===2*SIZE?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261229-youthwave3"}).catch(e=>{cached.delete(spec.look);throw e});
+ const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*spec.width&&img.naturalHeight===2*spec.height?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261229-catpaw1"}).catch(e=>{cached.delete(spec.look);throw e});
  cached.set(spec.look,promise);return promise}
  function preload(look){const spec=select(look);if(spec&&!matchMedia("(prefers-reduced-motion: reduce)").matches)load(spec).catch(()=>{})}
  function mount(canvas,look){
   const spec=select(look);if(!canvas||!spec)return ()=>{};
+  const size=spec.width,total=spec.duration||duration;
   const media=matchMedia("(prefers-reduced-motion: reduce)");let canceled=false,raf=0,elapsed=0,last=null,visible=true,done=false,ready=false,lastFrame=-1;
   const stop=()=>{cancelAnimationFrame(raf);raf=0;last=null};
   const reveal=()=>{canvas.dataset.ready="0"};
@@ -30,8 +32,8 @@
   if(!media.matches)load(spec).then(img=>{
    if(canceled||done||media.matches)return;
    const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)throw Error("canvas");
-   const draw=n=>{if(n===lastFrame)return;ctx.clearRect(0,0,SIZE,SIZE);ctx.drawImage(img,(n%4)*SIZE,Math.floor(n/4)*SIZE,SIZE,SIZE,0,0,SIZE,SIZE);canvas.dataset.frame=String(n);lastFrame=n};
-   const tick=now=>{raf=0;if(canceled||done||!visible||document.hidden)return;if(last!==null)elapsed+=Math.max(0,Math.min(now-last,100));last=now;if(elapsed>=duration){draw(0);finish();return}draw(frameAt(elapsed));resume()};
+   const draw=n=>{if(n===lastFrame)return;ctx.clearRect(0,0,size,size);ctx.drawImage(img,(n%4)*size,Math.floor(n/4)*size,size,size,0,0,size,size);canvas.dataset.frame=String(n);lastFrame=n};
+   const tick=now=>{raf=0;if(canceled||done||!visible||document.hidden)return;if(last!==null)elapsed+=Math.max(0,Math.min(now-last,100));last=now;if(elapsed>=total){draw(0);finish();return}draw(frameAt(elapsed,spec));resume()};
    resume=()=>{if(ready&&!canceled&&!done&&visible&&!document.hidden&&!raf)raf=requestAnimationFrame(tick)};
    draw(0);ready=true;canvas.dataset.ready="1";resume();
   }).catch(finish);
