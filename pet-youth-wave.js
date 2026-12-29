@@ -10,11 +10,12 @@
  const ms=[120,110,110,130,100,100,100,100,100,105,140,125];
  const duration=ms.reduce((a,b)=>a+b,0);
  const CAT=Object.freeze({look:"cat:basic:1",age:1,atlas:"cat-young-paw.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,5,6,7]),ms:Object.freeze([160,130,140,180,160,140,170,160]),duration:1240});
- function select(look){if(look?.id==="cat"&&look.age===1&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT;const spec=SPECS[look?.appearance];return look?.id==="deforme"&&spec&&look.age===spec.age?spec:null}
+ const DOG=Object.freeze({look:"dog:basic:2",age:2,atlas:"dog-adult-tail.webp",frames:8,width:160,height:160,sequence:Object.freeze([0,1,2,3,4,3,2,1,2,5,6,7]),ms:Object.freeze([120,110,105,110,105,100,100,100,110,120,130,160]),duration:1370});
+ function select(look){if(look?.id==="dog"&&look.age===2&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return DOG;if(look?.id==="cat"&&look.age===1&&!look.appearance&&look.outfit==="basic"&&look.parts==null)return CAT;const spec=SPECS[look?.appearance];return look?.id==="deforme"&&spec&&look.age===spec.age?spec:null}
  function frameAt(elapsed,spec=null){const times=spec?.ms||ms,order=spec?.sequence||sequence,total=spec?.duration||duration;if(!Number.isFinite(elapsed)||elapsed<0||elapsed>=total)return 0;for(let i=0;i<times.length;i++){if(elapsed<times[i])return order[i];elapsed-=times[i]}return 0}
  const cached=new Map();
  function load(spec){if(cached.has(spec.look))return cached.get(spec.look);
- const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*spec.width&&img.naturalHeight===2*spec.height?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261229-catpaw1"}).catch(e=>{cached.delete(spec.look);throw e});
+ const promise=new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===4*spec.width&&img.naturalHeight===2*spec.height?resolve(img):reject(Error("atlas dimensions"));img.onerror=reject;img.src="pet-assets/"+spec.atlas+"?v=20261230-dogtail1"}).catch(e=>{cached.delete(spec.look);throw e});
  cached.set(spec.look,promise);return promise}
  function preload(look){const spec=select(look);if(spec&&!matchMedia("(prefers-reduced-motion: reduce)").matches)load(spec).catch(()=>{})}
  function mount(canvas,look){

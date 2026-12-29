@@ -593,7 +593,7 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
         <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
-        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>{activeLook.id==="cat"?"前足であいさつ":window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
+        {frontWave&&<button type="button" onClick={()=>react("こんにちは！","wave")}>{activeLook.id==="dog"?"しっぽを振る":activeLook.id==="cat"?"前足であいさつ":window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" disabled={!!activeBasketShot} onClick={()=>placedProp?beachAction(placedProp):changeTab("家具")}>{basketAllowed?"ボールでシュート練習":placedProp?"家具で遊ぶ":"家具を置く"}</button>
