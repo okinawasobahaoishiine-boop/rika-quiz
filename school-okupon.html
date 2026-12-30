@@ -126,11 +126,13 @@ body.play-fixed .dir{min-height:32px;padding:4px 9px}
 .urasoe-catalog .catalog-item b{font-size:14px;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;padding:4px 2px;max-width:100%;min-height:2.5em;display:flex;align-items:center;justify-content:center}
 @media(max-width:740px){.catalog.urasoe-catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.urasoe-catalog .catalog-art{max-height:100px}.urasoe-catalog .catalog-item b{font-size:14px}}
 
-#rankSyncStatus{display:block;font-size:11px;font-weight:700;line-height:1.3;margin-top:4px;color:#21674d;overflow-wrap:anywhere}#rankSyncStatus[data-state="error"]{color:#a83c33}#rankSyncStatus[data-state="pending"]{color:#825300}#rankSyncRetry{font-size:11px;padding:4px 6px;margin:3px auto 0;background:#fff0d4;border:1px solid #d8b67d;border-radius:7px;color:#8b470c}#rankSyncRetry[hidden]{display:none!important}#schoolGate{max-width:600px;margin:35px auto;padding:23px;background:#fff;border-radius:18px;line-height:1.7}#schoolGate a{display:block;margin:9px 0;padding:10px;background:#edf4ef;border-radius:8px;color:#163746;font-weight:700}#schoolGate[hidden],.app[hidden],#schoolRankNotice[hidden],body.play-fixed #schoolRankNotice{display:none!important}#schoolRankNotice{padding:10px 12px;background:#fff4d3;border:1px solid #d4b97e;border-radius:12px;margin:10px 0;font-size:14px}#schoolRankNotice button{border:1px solid #d4b97e;margin:4px;padding:6px;border-radius:8px;background:white}.rank-dialog select{padding:6px;border:1px solid #bfd2c9;border-radius:8px}</style></head><body><section id="schoolGate" aria-live="polite"><h1>塾生版・オクポンツクール</h1><p id="schoolGateMessage">登録済みアカウントを確認しています…</p><p>塾生は、この端末の理科アプリにいつものアカウントで登録・同期してから学校版を開いてください。</p><a href="./">理科アプリを開く（塾生登録・同期）</a><a href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site/" rel="noreferrer">一般・未登録の方：公開版で遊ぶ（ログイン不要）</a><p class="small">ランキングは先生と登録済みの塾生だけが参加できます。一般公開版は自己記録のみです。</p><button id="schoolGateRetry" type="button" onclick="location.reload()">再確認</button></section><main class="app" hidden>
+#rankSyncStatus{display:block;font-size:11px;font-weight:700;line-height:1.3;margin-top:4px;color:#21674d;overflow-wrap:anywhere}#rankSyncStatus[data-state="error"]{color:#a83c33}#rankSyncStatus[data-state="pending"]{color:#825300}#rankSyncRetry{font-size:11px;padding:4px 6px;margin:3px auto 0;background:#fff0d4;border:1px solid #d8b67d;border-radius:7px;color:#8b470c}#rankSyncRetry[hidden]{display:none!important}#schoolGate{max-width:600px;margin:35px auto;padding:23px;background:#fff;border-radius:18px;line-height:1.7}#schoolGate a{display:block;margin:9px 0;padding:10px;background:#edf4ef;border-radius:8px;color:#163746;font-weight:700}#schoolGate[hidden],.app[hidden],#schoolRankNotice[hidden],body.play-fixed #schoolRankNotice{display:none!important}#schoolRankNotice{padding:10px 12px;background:#fff4d3;border:1px solid #d4b97e;border-radius:12px;margin:10px 0;font-size:14px}#schoolRankNotice button{border:1px solid #d4b97e;margin:4px;padding:6px;border-radius:8px;background:white}.rank-dialog select{padding:6px;border:1px solid #bfd2c9;border-radius:8px}
+.play-route #okuponBgm,.play-route #okuponSfx{background:#e3eee6;color:#22584b;padding:7px 8px;font-size:11px;white-space:nowrap;flex:none;border:1px solid #a8c4b5}.play-route #okuponBgm[aria-pressed=true],.play-route #okuponSfx[aria-pressed=true]{background:#276e5c;color:white}.play-route #okuponBgm[aria-pressed=false],.play-route #okuponSfx[aria-pressed=false]{opacity:.75}.play-route{gap:5px!important}.play-route #fixedWallet{white-space:nowrap;font-size:11px}.play-route #exitPlay,.play-route #enterPlay{min-width:0;padding-inline:8px;white-space:normal;line-height:1.15}@media(max-width:360px){.play-route #okuponBgm,.play-route #okuponSfx{padding:6px 4px;font-size:10px}.play-route #fixedWallet{font-size:10px}.play-route #exitPlay{font-size:11px}}
+</style></head><body><section id="schoolGate" aria-live="polite"><h1>塾生版・オクポンツクール</h1><p id="schoolGateMessage">登録済みアカウントを確認しています…</p><p>塾生は、この端末の理科アプリにいつものアカウントで登録・同期してから学校版を開いてください。</p><a href="./">理科アプリを開く（塾生登録・同期）</a><a href="https://city-life-puzzle-20261227.oishi-okinawa-soba.chatgpt.site/" rel="noreferrer">一般・未登録の方：公開版で遊ぶ（ログイン不要）</a><p class="small">ランキングは先生と登録済みの塾生だけが参加できます。一般公開版は自己記録のみです。</p><button id="schoolGateRetry" type="button" onclick="location.reload()">再確認</button></section><main class="app" hidden>
 <header class="top"><div class="logo"><div class="logo-mark" aria-hidden="true"><span class="portrait" style="--cx:50%;--cy:100%"></span></div><div><h1>オクポンツクール</h1><p class="subtitle">塾生版・オクポンを育てて、世界を広げよう</p></div></div><div class="wallet"><span>持っているポイント</span><b><span style="font-size:15px">◆ </span><strong id="points">0</strong> pt</b></div></header>
 <nav class="cross-app-nav" aria-label="アプリを移動"><a href="https://okuponsoba.github.io/okupon-homepage/#apps">ホーム</a><a href="https://okuponsoba.github.io/math/">数学アプリ</a><a href="https://okinawasobahaoishiine-boop.github.io/rika-quiz/">理科アプリ</a><span aria-current="page">オクポンツクール</span></nav>
 <div class="theme-heading">ステージを選ぶ（ゲーム内ポイントで解放）</div><nav id="themes" class="themes" aria-label="ステージ選択"></nav>
-<div class="layout"><section class="play" aria-label="ゲーム"><div class="play-route"><button id="enterPlay">ゲーム画面を固定して遊ぶ</button><button id="exitPlay">ステージ・図鑑に戻る</button><span id="fixedWallet" class="small"></span></div><h2 id="themeName" class="theme-name"></h2><p id="themeDescription" class="theme-description"></p><div class="scores"><div class="stat main"><span>スコア</span><b id="score">0</b></div><div class="stat"><span>最高記録</span><b id="best">0</b><button type="button" class="rank-open" id="openRank">ランキング</button><small id="rankSyncStatus" role="status" aria-live="polite">学校ランキングを確認中…</small><button type="button" id="rankSyncRetry" hidden>スコア再同期</button></div></div>
+<div class="layout"><section class="play" aria-label="ゲーム"><div class="play-route"><button id="enterPlay">ゲーム画面を固定して遊ぶ</button><button id="exitPlay">ステージ・図鑑に戻る</button><span id="fixedWallet" class="small"></span><button id="okuponBgm" aria-pressed="true" type="button">BGM ON</button><button id="okuponSfx" aria-pressed="true" type="button">効果音 ON</button></div><h2 id="themeName" class="theme-name"></h2><p id="themeDescription" class="theme-description"></p><div class="scores"><div class="stat main"><span>スコア</span><b id="score">0</b></div><div class="stat"><span>最高記録</span><b id="best">0</b><button type="button" class="rank-open" id="openRank">ランキング</button><small id="rankSyncStatus" role="status" aria-live="polite">学校ランキングを確認中…</small><button type="button" id="rankSyncRetry" hidden>スコア再同期</button></div></div>
 <div id="schoolRankNotice" role="status" hidden>あなたは匿名表示でランキングに反映されています。ニックネームを設定しますか？<div><button id="rankNoticeSet" type="button">設定する</button><button id="rankNoticeAnon" type="button">匿名のまま</button></div></div><div class="board-wrap"><div id="board" class="board" aria-label="4×4の盤面" role="grid" tabindex="0"></div><div class="gameover" id="over" hidden><div><h2>もう動かせない！</h2><p>スコア <strong id="finalscore">0</strong></p><button id="again">もう一度遊ぶ</button><button id="gameoverRank" class="rank-open">ランキング</button></div></div></div>
 <div class="status"><div id="message" role="status" aria-live="polite">同じイラストを合わせよう！</div><div class="actions"><button id="reset" class="reset">リセット</button></div></div>
 </section>
@@ -140,12 +142,81 @@ body.play-fixed .dir{min-height:32px;padding:4px 9px}
 "use strict";
 (async function(){
 const schoolGate=document.querySelector("#schoolGate"),schoolGateMessage=document.querySelector("#schoolGateMessage"),schoolGame=document.querySelector("main.app");
-const showSchoolGate=message=>{schoolGame.hidden=true;schoolGate.hidden=false;document.body.classList.remove("play-fixed");document.documentElement.classList.remove("play-fixed");schoolGateMessage.textContent=message;const d=document.querySelector("#rankDialog");if(d.open)d.close();};
+let schoolAudio=null;const showSchoolGate=message=>{schoolAudio?.stop();schoolGame.hidden=true;schoolGate.hidden=false;document.body.classList.remove("play-fixed");document.documentElement.classList.remove("play-fixed");schoolGateMessage.textContent=message;const d=document.querySelector("#rankDialog");if(d.open)d.close();};
 let schoolConnection;
 try{schoolConnection=await SchoolOkuponRanking.open(typeof sb!=="undefined"?sb:null,()=>showSchoolGate("ログインが変更されました。もう一度開き直してください。"));}
 catch(e){showSchoolGate("学校ランキングが利用できません。理科アプリに戻って同期状態を確認してください。");return;}
 if(schoolConnection.kind!=="ready"){showSchoolGate(schoolConnection.kind==="not-enrolled"?"学校名簿への登録確認が必要です。先生にお知らせください。":schoolConnection.kind==="preview"?"テスト版は本番の学校ランキングへ接続しません。":"このブラウザで理科アプリに登録・同期してから開いてください。");return;}
 schoolGame.hidden=false;schoolGate.hidden=true;
+
+/* Original instrumental: "Quiet little town", 12 bars, 84 BPM.
+   Synthesized once locally, no media download. Original arrangement and melody. */
+function createOkuponAudio(){
+ const AC=window.AudioContext||window.webkitAudioContext, OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ const key="okupon-school-audio-v1", b=document.getElementById("okuponBgm"), e=document.getElementById("okuponSfx");
+ let prefs={bgm:true,sfx:true};try{const p=JSON.parse(localStorage.getItem(key));if(p&&typeof p.bgm==="boolean"&&typeof p.sfx==="boolean")prefs=p;}catch{}
+ let ctx=null,master=null,bgm=null,source=null,pending=null,buffer=null,started=false,ended=false;
+ const tick=60/84, chord=[
+ [53,60,64,67,69], [57,64,67,71,72], [50,57,60,64,65], [55,62,65,69,70],
+ [58,65,69,72,74], [57,60,65,69,72], [55,62,65,69,70], [48,55,60,62,65],
+ [50,57,60,64,65], [57,64,67,69,72], [58,65,69,72,74], [48,55,60,62,67]
+ ];
+ const melody=[
+ [[0,69,1.4],[1.75,72,.62],[2.6,76,1.1]],
+ [[.4,76,.9],[1.65,74,.65],[2.5,72,1.35]],
+ [[0,69,1.15],[1.5,65,.7],[2.25,67,.65],[3,69,.8]],
+ [[.2,70,1.5],[2,74,.8],[3,72,.6]],
+ [[0,69,1.15],[1.5,74,1],[2.85,77,.9]],
+ [[.2,76,1.05],[1.5,72,.65],[2.5,69,1.35]],
+ [[.45,70,.65],[1.3,69,.6],[2,67,1.25]],
+ [[.15,65,1.45],[2,67,.8],[3,72,.6]],
+ [[0,74,1.3],[1.5,72,.65],[2.3,69,1.3]],
+ [[.35,67,.75],[1.35,69,.85],[2.5,76,1.1]],
+ [[0,77,1.3],[1.55,74,.8],[2.65,72,1.15]],
+ [[.25,67,1.2],[1.8,69,.7],[2.7,67,.65]]
+ ];
+ function update(){b.textContent="BGM "+(prefs.bgm?"ON":"OFF");e.textContent="効果音 "+(prefs.sfx?"ON":"OFF");b.setAttribute("aria-pressed",String(prefs.bgm));e.setAttribute("aria-pressed",String(prefs.sfx));b.disabled=e.disabled=!AC;}
+ function keep(){try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}update();}
+ function note(c,dest,midi,time,duration,amp,timbre="key",pan=0){
+  const f=440*Math.pow(2,(midi-69)/12),g=c.createGain(),att=timbre==="pad"?.22:timbre==="bass"?.045:.014,release=timbre==="pad"?.46:timbre==="bass"?.3:.38;
+  const harmonics=timbre==="pad"?[[1,1],[2,.1]]:timbre==="bass"?[[1,1],[2,.11]]:[[1,1],[2,.32],[3,.09],[4,.035]];
+  g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(amp,time+att);g.gain.exponentialRampToValueAtTime(Math.max(.0001,amp*.46),time+Math.max(att+.01,duration*.52));g.gain.exponentialRampToValueAtTime(.0001,time+duration+release);
+  if(c.createStereoPanner){let p=c.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(dest)}else g.connect(dest);
+  for(const [mul,vol] of harmonics){const o=c.createOscillator(),h=c.createGain();o.type="sine";o.frequency.value=f*mul;h.gain.value=vol;o.connect(h);h.connect(g);o.start(time);o.stop(time+duration+release+.015);}
+ }
+ async function renderMusic(){
+  if(!OC)return null;
+  const rate=22050, bars=chord.length, loopFrames=Math.round(bars*4*tick*rate), loop=loopFrames/rate, c=new OC(2,loopFrames*2+rate*2,rate), dry=c.createGain(), wet=c.createGain();
+  dry.gain.value=.8;dry.connect(c.destination);wet.gain.value=.13;wet.connect(c.destination);
+  const delay=c.createDelay(.3);delay.delayTime.value=.185;dry.connect(delay);delay.connect(wet);
+  for(let pass=0;pass<2;pass++)for(let bar=0;bar<bars;bar++){
+   const at=pass*loop+bar*4*tick, ch=chord[bar];
+   note(c,dry,ch[0]-12,at,3.1*tick,.09,"bass",-.1);
+   for(let j=1;j<4;j++)note(c,dry,ch[j],at+.02,3.25*tick,.012,"pad",(j-2)*.2);
+   const ar=[1,2,3,4,2,3];const pos=[0,.78,1.55,2.02,2.8,3.38];
+   ar.forEach((x,i)=>note(c,dry,ch[x],at+pos[i]*tick,(i%2?.5:.75)*tick,.034+(i%3)*.004,"key",(i%2?-.24:.24)));
+   for(const [pos,midi,dur] of melody[bar])note(c,dry,midi,at+pos*tick,dur*tick,.065,"key",.13);
+  }
+  const raw=await c.startRendering(),out=ctx.createBuffer(2,loopFrames,rate);
+  for(let channel=0;channel<2;channel++){const data=raw.getChannelData(channel),dst=out.getChannelData(channel);let peak=0;for(let i=0;i<loopFrames;i++){dst[i]=data[i+loopFrames];peak=Math.max(peak,Math.abs(dst[i]));}if(peak>.9)for(let i=0;i<dst.length;i++)dst[i]*=.9/peak;const n=96;for(let i=0;i<n;i++){const a=i/(n-1);dst[i]*=a;dst[dst.length-1-i]*=a;}}
+  return out;
+ }
+ function activate(){
+  if(!AC||ended||document.hidden)return;started=true;
+  try{if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination);bgm=ctx.createGain();bgm.gain.value=.28;bgm.connect(master);}if(ctx.state!=="running")ctx.resume().catch(()=>{});
+   if(prefs.bgm&&!source&&!pending){pending=(buffer?Promise.resolve(buffer):renderMusic()).then(result=>{buffer=result;if(!result||!prefs.bgm||ended||document.hidden||source)return;source=ctx.createBufferSource();source.buffer=result;source.loop=true;source.connect(bgm);source.start();}).catch(()=>{b.textContent="BGM 再試行";}).finally(()=>{pending=null});}
+  }catch{}
+ }
+ function stopMusic(){if(source){try{source.stop()}catch{}source.disconnect();source=null;}}
+ b.addEventListener("click",()=>{prefs.bgm=!prefs.bgm;keep();if(prefs.bgm)activate();else stopMusic();});
+ e.addEventListener("click",()=>{prefs.sfx=!prefs.sfx;keep();if(prefs.sfx)activate();});
+ document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden){ctx.suspend().catch(()=>{});}else if(started&&!ended)activate();});
+ window.addEventListener("pagehide",()=>{stopMusic();ctx?.suspend().catch(()=>{});});
+ update();
+ return {activate,effect(merge){if(!prefs.sfx||!ctx||ctx.state!=="running"||document.hidden||ended)return;try{const at=ctx.currentTime+.015;if(merge){note(ctx,master,77,at,.10,.07,"key");note(ctx,master,81,at+.065,.15,.06,"key");note(ctx,master,84,at+.13,.18,.045,"key");}else note(ctx,master,67,at,.045,.026,"key");}catch{}},stop(){ended=true;stopMusic();ctx?.suspend().catch(()=>{});}};
+}
+const okuponAudio=createOkuponAudio();schoolAudio=okuponAudio;
+
 
 const cityNames=["庭付き住宅","集合住宅","街角カフェ","商店ビル","市立図書館","中央駅","市役所","ホテル","展望塔","空中庭園","未来都市","天空都市","黄金の王都","星晶メガシティ"];
 const bg=["#e2eee0","#f9ead1","#ffe7cc","#d8e9e9","#e5def7","#d4e9f4","#f9e0d5","#e4d6ef","#ffedb3","#c9eddb","#cddaf2","#d9e9fa","#fae5aa","#e2d4f5"];
@@ -462,7 +533,7 @@ function animateMove(s,m,q){
  if(!animations.length){finish();return}
  Promise.allSettled(animations.map(a=>a.finished)).then(finish);setTimeout(finish,260);
 }
-function move(d){let s=current(),m=meta();if(animating||!hasMove(s.board,m.names.length)||$("#confirm").open||$("#rankDialog").open)return;let q=slide(s.board,d,m.names.length);if(!q.changed){notice="この方向には動けません";$("#message").textContent=notice;return}if(window.matchMedia("(pointer: coarse)").matches)enterFixedPlay();animateMove(s,m,q)}
+function move(d){let s=current(),m=meta();if(animating||!hasMove(s.board,m.names.length)||$("#confirm").open||$("#rankDialog").open)return;let q=slide(s.board,d,m.names.length);if(!q.changed){notice="この方向には動けません";$("#message").textContent=notice;return}okuponAudio.activate();okuponAudio.effect(q.gain>0);if(window.matchMedia("(pointer: coarse)").matches)enterFixedPlay();animateMove(s,m,q)}
 function selectTheme(id){if(animating||!Object.hasOwn(stageData,id))return;if(id===state.active){enterFixedPlay();return}let m=stageData[id];if(state.unlocked.includes(id)){state.active=id;notice="前回の続きをプレイ";render();enterFixedPlay();return}if(state.points<m.cost){notice="あと "+(m.cost-state.points)+" pt で解放";$("#message").textContent=notice;return}
 openDialog(m.name+"を解放する？","ゲーム内ポイント "+m.cost+" pt を使います。解放後は何度でも無料で遊べます。","解放する",()=>{if(state.unlocked.includes(id)||state.points<m.cost)return;state.points-=m.cost;state.unlocked.push(id);state.active=id;state.stages[id]=freshStage();notice="新しいステージ解放！";render();enterFixedPlay()})}
 let dialog=$("#confirm");
@@ -480,7 +551,7 @@ function applyPlayRoute(){
  document.documentElement.classList.toggle("play-fixed",fixed);document.body.classList.toggle("play-fixed",fixed);
  $("#fixedWallet").textContent=fixed?state.points.toLocaleString()+" pt":"";
 }
-function enterFixedPlay(){if(location.hash!=="#play"){history.pushState(null,"","#play");applyPlayRoute();}}
+function enterFixedPlay(){okuponAudio.activate();if(location.hash!=="#play"){history.pushState(null,"","#play");applyPlayRoute();}}
 function exitFixedPlay(){history.replaceState(null,"",location.pathname+location.search);applyPlayRoute();}
 $("#enterPlay").onclick=enterFixedPlay;$("#exitPlay").onclick=exitFixedPlay;
 window.addEventListener("popstate",applyPlayRoute);window.addEventListener("hashchange",applyPlayRoute);
