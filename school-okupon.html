@@ -203,7 +203,7 @@ function createOkuponAudio(){
  }
  function activate(){
   if(!AC||ended||document.hidden)return;started=true;
-  try{if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination);bgm=ctx.createGain();bgm.gain.value=.28;bgm.connect(master);}if(ctx.state!=="running")ctx.resume().catch(()=>{});
+  try{if(!ctx){ctx=new AC();master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination);bgm=ctx.createGain();bgm.gain.value=.60;bgm.connect(master);}if(ctx.state!=="running")ctx.resume().catch(()=>{});
    if(prefs.bgm&&!source&&!pending){pending=(buffer?Promise.resolve(buffer):renderMusic()).then(result=>{buffer=result;if(!result||!prefs.bgm||ended||document.hidden||source)return;source=ctx.createBufferSource();source.buffer=result;source.loop=true;source.connect(bgm);source.start();}).catch(()=>{b.textContent="BGM 再試行";}).finally(()=>{pending=null});}
   }catch{}
  }
@@ -213,7 +213,7 @@ function createOkuponAudio(){
  document.addEventListener("visibilitychange",()=>{if(!ctx)return;if(document.hidden){ctx.suspend().catch(()=>{});}else if(started&&!ended)activate();});
  window.addEventListener("pagehide",()=>{stopMusic();ctx?.suspend().catch(()=>{});});
  update();
- return {activate,effect(merge){if(!prefs.sfx||!ctx||ctx.state!=="running"||document.hidden||ended)return;try{const at=ctx.currentTime+.015;if(merge){note(ctx,master,77,at,.10,.07,"key");note(ctx,master,81,at+.065,.15,.06,"key");note(ctx,master,84,at+.13,.18,.045,"key");}else note(ctx,master,67,at,.045,.026,"key");}catch{}},stop(){ended=true;stopMusic();ctx?.suspend().catch(()=>{});}};
+ return {activate,effect(merge){if(!prefs.sfx||!ctx||ctx.state!=="running"||document.hidden||ended)return;try{const at=ctx.currentTime+.015;if(merge){note(ctx,master,77,at,.10,.031,"key");note(ctx,master,81,at+.065,.15,.027,"key");note(ctx,master,84,at+.13,.18,.020,"key");}else note(ctx,master,67,at,.045,.012,"key");}catch{}},stop(){ended=true;stopMusic();ctx?.suspend().catch(()=>{});}};
 }
 const okuponAudio=createOkuponAudio();schoolAudio=okuponAudio;
 
