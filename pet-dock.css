@@ -230,3 +230,10 @@
 .buddy-room-pet .buddy-dressed-art:not(.buddy-evo-art):has(>.buddy-youth-wave){position:relative;isolation:isolate;animation:none!important;transform:none!important}
 .buddy-room-pet .buddy-dressed-art:not(.buddy-evo-art):has(>.buddy-youth-wave[data-ready="1"]){background-size:0!important}
 .buddy-room-pet .buddy-dressed-art:not(.buddy-evo-art)>.buddy-youth-wave{filter:none}
+
+/* Distance-synchronized walking, only for an exact approved appearance. */
+.buddy-room-pet .buddy-dressed-art:has(>.buddy-walk-canvas){position:relative;isolation:isolate}
+.buddy-walk-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.buddy-walk-canvas[data-ready="1"]{opacity:1}
+.buddy-room-pet .buddy-dressed-art:has(>.buddy-walk-canvas[data-ready="1"]){background-size:0!important;animation:none!important}
+.buddy-dressed-art:has(>.buddy-walk-canvas[data-ready="1"])>img,.buddy-dressed-art:has(>.buddy-walk-canvas[data-ready="1"])>.buddy-youth-wave,.buddy-dressed-art:has(>.buddy-walk-canvas[data-ready="1"])>.buddy-baby-animation{visibility:hidden}

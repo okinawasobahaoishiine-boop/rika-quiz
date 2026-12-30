@@ -260,12 +260,22 @@ function BuddyYouthWave({motion}){
  React.useEffect(()=>motion.loop?window.RikaYouthWave.mountIdle(ref.current,motion.look):window.RikaYouthWave.mount(ref.current,motion.look,motion.onDone),[motion.nonce,spec?.look,motion.loop]);
  return <canvas ref={ref} aria-hidden="true" className="buddy-youth-wave" width={spec?.width||280} height={spec?.height||280} data-ready="0" data-gesture-look={spec?.look} data-gesture-mode={motion.loop?"idle":"action"}/>;
 }
-function BuddyEvoCutoutPortrait({src,youthWave=null}){
+function BuddyWalkCanvas({motion}){
+ const canvas=React.useRef(null);
+ React.useEffect(()=>{
+  const control=window.RikaPetWalk.mount(canvas.current,motion.spec);
+  motion.control.current=control;
+  return ()=>{control.cancel();if(motion.control.current===control)motion.control.current=null};
+ },[motion.spec.key]);
+ return <canvas ref={canvas} aria-hidden="true" className="buddy-walk-canvas" width={motion.spec.width} height={motion.spec.height} data-ready="0" data-walk-look={motion.spec.key}/>;
+}
+function BuddyEvoCutoutPortrait({src,youthWave=null,walk=null}){
  const [readySrc,setReadySrc]=React.useState(null),imgRef=React.useRef(null);
  React.useEffect(()=>{const img=imgRef.current;if(img?.complete&&img.naturalWidth>0)setReadySrc(src)},[src]);
  return <span className="buddy-dressed-art buddy-evo-art" data-evo-cutout={src} data-ready={readySrc===src?"1":"0"} aria-hidden="true" style={{background:"transparent",mixBlendMode:"normal",filter:"none"}}>
   <img key={src} ref={imgRef} src={src} alt="" onLoad={()=>setReadySrc(src)} onError={e=>{e.currentTarget.style.visibility="hidden"}} style={{width:"100%",height:"100%",objectFit:"contain",borderRadius:0,background:"transparent",filter:"drop-shadow(0 2px 2px #372e3333)"}}/>
  {youthWave&&<BuddyYouthWave key={youthWave.nonce} motion={youthWave}/>}
+ {walk&&<BuddyWalkCanvas key={walk.spec.key} motion={walk}/>}
  </span>;
 }
 
@@ -274,10 +284,10 @@ function BuddyBabyAnimation({spec}){
  React.useEffect(()=>{if(!ref.current||!spec)return;return window.RikaBabyMotion.mount(ref.current,spec)},[spec.look]);
  return <canvas ref={ref} aria-hidden="true" className="buddy-baby-animation" width="160" height="160" data-ready="0" data-baby-look={spec.look}/>;
 }
-function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance=null,babyMotion=null,youthWave=null}) {
+function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance=null,babyMotion=null,youthWave=null,walk=null}) {
  if(!id)return <span className="buddy-egg" aria-hidden="true">🥚</span>;
  const pet=buddyInfo(id);
- if(appearance)return <BuddyEvoCutoutPortrait src={appearance} youthWave={youthWave}/>;
+ if(appearance)return <BuddyEvoCutoutPortrait src={appearance} youthWave={youthWave} walk={walk}/>;
  if(!outfit)return <img className="buddy-mini-art" src={pet.src} width="128" height="128" alt="" decoding="async" />;
  const row=parts?0:Math.max(0,BUDDY_CLOTHES.findIndex(o=>o[0]===outfit));
  return <span aria-hidden="true" className={"buddy-dressed-art"+(animate?" buddy-room-react":"")} data-pet-look={id+":"+outfit+":"+age} style={{
@@ -285,7 +295,8 @@ function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance
    backgroundPosition:(age*50)+"% "+(row*20)+"%"
  }}>{parts&&<BuddyParts id={id} age={age} parts={parts}/>}
  {babyMotion&&<BuddyBabyAnimation key={babyMotion.look} spec={babyMotion}/>}
- {youthWave&&<BuddyYouthWave key={youthWave.nonce} motion={youthWave}/>}</span>;
+ {youthWave&&<BuddyYouthWave key={youthWave.nonce} motion={youthWave}/>}
+ {walk&&<BuddyWalkCanvas key={walk.spec.key} motion={walk}/>}</span>;
 }
 function ScienceBuddy({screen}) {
   const state=useBuddyState(),id=state.starter;
@@ -391,7 +402,9 @@ function BuddyBasketPlayback({shot,onFinish}) {
 }
 function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,onArrive,onPat,reaction=0,action=null,pauseRoam=false,stationaryIdle=false,onGestureDone}){
  const ref=React.useRef(null),lift=React.useRef(null),shadow=React.useRef(null);
- const input=React.useRef({}),pauseUntil=React.useRef(0);
+ const input=React.useRef({}),pauseUntil=React.useRef(0),walkControl=React.useRef(null);
+ const gaitSpec=lane===0?window.RikaPetWalk?.select({id,outfit,parts,age,appearance}):null;
+ const walk=gaitSpec?{spec:gaitSpec,control:walkControl}:null;
  const babyMotion=window.RikaBabyMotion?.select({id,outfit,parts,age,appearance});
  const isBaby=age===0;
  const youthLook={id,outfit,parts,age,appearance,...(action==="cat-bow"?{motion:"cat-bow"}:{})};
@@ -414,13 +427,13 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
     lift.current.style.transform="translateY("+(-hop).toFixed(2)+"px) rotate("+lean.toFixed(2)+"deg)";
     shadow.current.style.opacity=String(.45-hop*.019);
   };
-  const stop=()=>{cancelAnimationFrame(raf);raf=0;t0=null;};
+  const stop=()=>{cancelAnimationFrame(raf);raf=0;t0=null;walkControl.current?.hide()};
   const start=()=>{if(visible&&!document.hidden&&!raf)raf=requestAnimationFrame(tick);};
   const resize=new ResizeObserver(()=>{w=scene.clientWidth;h=scene.clientHeight;if(!raf)draw();});
   const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible)start();else stop();});
   function tick(now){
    raf=0;const dt=t0===null?0:Math.min(32,now-t0);t0=now;
-   if(input.current.pauseRoam){move=null;pending=null;actor.dataset.travel="planted";draw();start();return;}
+   if(input.current.pauseRoam){move=null;pending=null;actor.dataset.travel="planted";walkControl.current?.hide();draw();start();return;}
    const current=input.current.task;
    if(current?.seq&&current.seq!==seenTask){
      seenTask=current.seq;pending=current;hold=0;waiting=0;
@@ -432,40 +445,46 @@ function BuddyBeachActor({id,outfit,parts=null,appearance=null,age,lane=0,task,o
    }
    if(media.matches){
     if(pending){const spot=BUDDY_BEACH_SPOTS[pending.kind];if(spot)[x,y]=spot;input.current.onArrive?.(pending);pending=null;}
-    move=null;actor.dataset.travel="planted";draw();start();return;
+    move=null;actor.dataset.travel="planted";walkControl.current?.hide();draw();start();return;
    }
    if(!move && (pending||now>=pauseUntil.current)){
-    if(pending||(!keepStationary&&(!isBaby||actor.dataset.localMotion==="ready")&&(hold=Math.max(0,hold-dt))===0&&(waiting=Math.max(0,waiting-dt))===0)){
+    if(pending||((!keepStationary||(!stationaryIdle&&gaitSpec&&walkControl.current?.ready()))&&(!isBaby||actor.dataset.localMotion==="ready")&&(hold=Math.max(0,hold-dt))===0&&(waiting=Math.max(0,waiting-dt))===0)){
       const target=pending, [tx,ty]=target?BUDDY_BEACH_SPOTS[target.kind]:route[next++%route.length];
       const dist=Math.hypot((tx-x)*w,(ty-y)*h);
       const hops=Math.max(1,Math.ceil(dist/(lane?16:18)));
-      move={x,y,tx,ty,target,ms:0,duration:hops*(lane?380:415),hops};actor.dataset.travel="moving";pending=null;
+      const gait=!!gaitSpec&&!!walkControl.current?.ready();
+      const gaitWidth=actor.querySelector(".buddy-walk-canvas")?.getBoundingClientRect().width||100;
+      const speed=gait?gaitSpec.stridePx*gaitWidth/(100*gaitSpec.duration):0;
+      move={x,y,tx,ty,target,ms:0,duration:gait?Math.max(380,dist/Math.min(.055,Math.max(.012,speed))):hops*(lane?380:415),hops,gait,distance:dist};actor.dataset.travel="moving";pending=null;
     }
    }
    if(move){
     move.ms=Math.min(move.duration,move.ms+dt);const p=move.ms/move.duration;
     const piece=p*move.hops, completed=Math.floor(piece), phase=piece-completed, air=Math.min(1,Math.max(0,(phase-.09)/.82));
-    const smooth=air*air*(3-2*air),pos=isBaby?p*p*(3-2*p):Math.min(1,(completed+smooth)/move.hops);
+    const smooth=air*air*(3-2*air),pos=move.gait?p:isBaby?p*p*(3-2*p):Math.min(1,(completed+smooth)/move.hops);
     x=move.x+(move.tx-move.x)*pos;y=move.y+(move.ty-move.y)*pos;
     // A baby may shuffle while its limbs move, but never bob the whole illustration.
-    const hop=isBaby?0:Math.sin(Math.PI*air);draw(hop*(appearance?2:lane?5:8),isBaby||appearance?0:Math.sign(move.tx-move.x)*hop*2.4);
-    if(!move.target&&now<pauseUntil.current&&(air===1||p===1)){move=null;actor.dataset.travel="planted";waiting=980;draw();start();return;}
+    const walking=move.gait&&walkControl.current?.draw(move.distance*p,move.tx-move.x);
+    const hop=walking||isBaby?0:Math.sin(Math.PI*air);
+    if(!walking)walkControl.current?.hide();
+    draw(hop*(appearance?2:lane?5:8),isBaby||appearance?0:Math.sign(move.tx-move.x)*hop*2.4);
+    if(!move.target&&now<pauseUntil.current&&(air===1||p===1)){move=null;actor.dataset.travel="planted";walkControl.current?.hide();waiting=980;draw();start();return;}
     if(p===1){
      if(move.target&&!pending){input.current.onArrive?.(move.target);hold=move.target.kind==="study"?6800:4700;}
-     move=null;actor.dataset.travel="planted";waiting=lane?1050:980;
+     move=null;actor.dataset.travel="planted";walkControl.current?.hide();waiting=lane?1050:980;
     }
-   }else draw();
+   }else{walkControl.current?.hide();draw()}
    start();
   }
   actor.style.opacity="1";actor.dataset.travel="planted";draw();resize.observe(scene);observer.observe(scene);
   document.addEventListener("visibilitychange",start);start();
   return()=>{stop();resize.disconnect();observer.disconnect();document.removeEventListener("visibilitychange",start);};
- },[id,lane,appearance,isBaby,babyMotion?.look,keepStationary]);
+ },[id,lane,appearance,isBaby,babyMotion?.look,keepStationary,gaitSpec?.key,stationaryIdle]);
  return <div className={"buddy-beach-actor lane-"+lane} ref={ref} data-roam-actor={id}>
    <span className="buddy-beach-shadow" ref={shadow} aria-hidden="true"/>
    <div className="buddy-beach-lift" ref={lift}>
     {lane===0?<button type="button" className="buddy-room-pet" aria-label={buddyInfo(id).name+"をなでる"} onClick={onPat} data-action={action||"idle"} data-motion-nonce={reaction}>
-      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance} babyMotion={youthWave?null:babyMotion} youthWave={youthWave}/>
+      <BuddyPortrait key={age} id={id} outfit={outfit} parts={parts} age={age} appearance={appearance} babyMotion={youthWave?null:babyMotion} youthWave={youthWave} walk={walk}/>
       <BuddyActionArt action={action} nonce={reaction}/>
     </button>:<BuddyPortrait id={id} outfit={outfit} parts={parts} age={age} babyMotion={babyMotion}/>}
    </div>
