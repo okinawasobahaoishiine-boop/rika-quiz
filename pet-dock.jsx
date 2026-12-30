@@ -230,7 +230,7 @@ function BuddyParts({id,age,parts}){
  };
  const slots=["glasses","top","pants","accessory"];
  return <svg className="buddy-part-layers" viewBox="0 0 100 100" aria-hidden="true" data-parts={slots.filter(k=>parts[k]).join(" ")}>
-  <defs><mask id={alpha} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style={{maskType:"alpha"}}><image href={"pet-assets/"+id+".webp?v=20261222-closet1"} width="300" height="600" x={-age*100} y="0"/></mask></defs>
+  <defs><mask id={alpha} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style={{maskType:"alpha"}}><image href={"pet-assets/"+id+".webp?v="+(id==="dog"?"20261230-dogrepair1":"20261222-closet1")} width="300" height="600" x={-age*100} y="0"/></mask></defs>
   <g mask={"url(#"+alpha+")"}>
   {textile("pants",pants,BUDDY_TEXTILES[parts.pants])}
   {textile("top",top,BUDDY_TEXTILES[parts.top])}
@@ -281,7 +281,7 @@ function BuddyPortrait({id,outfit=null,parts=null,age=0,animate=false,appearance
  if(!outfit)return <img className="buddy-mini-art" src={pet.src} width="128" height="128" alt="" decoding="async" />;
  const row=parts?0:Math.max(0,BUDDY_CLOTHES.findIndex(o=>o[0]===outfit));
  return <span aria-hidden="true" className={"buddy-dressed-art"+(animate?" buddy-room-react":"")} data-pet-look={id+":"+outfit+":"+age} style={{
-   backgroundImage:"url(pet-assets/"+pet.id+".webp?v=20261222-closet1)",
+   backgroundImage:"url(pet-assets/"+pet.id+".webp?v="+(pet.id==="dog"?"20261230-dogrepair1":"20261222-closet1")+")",
    backgroundPosition:(age*50)+"% "+(row*20)+"%"
  }}>{parts&&<BuddyParts id={id} age={age} parts={parts}/>}
  {babyMotion&&<BuddyBabyAnimation key={babyMotion.look} spec={babyMotion}/>}
@@ -599,7 +599,7 @@ function ScienceBuddyRoom({onDaily,onGameAction}){
       <div className="buddy-room-care" role="group" aria-label="相棒とふれあう">
         <button type="button" onClick={()=>react(buddyActionSay(id,"pat","もう一回なでてくれる？"),"pat")}>なでる</button>
         <button type="button" onClick={()=>react(buddyActionSay(id,"praise","えへへ。いっしょにがんばろうね！"),"praise")}>ほめる</button>
-        {frontWave&&<button type="button" onClick={()=>react(window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊んでいるよ！":"こんにちは！","wave")}>{window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊ぶ":window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-11.webp"?"親指で応援":activeLook.id==="robot"&&activeLook.age===0?"アンテナを振る":activeLook.id==="dog"?"しっぽを振る":activeLook.id==="cat"?(activeLook.age===2?"まばたき":activeLook.age===0?"しっぽを振る":"前足であいさつ"):activeLook.id==="shisa"?(activeLook.age===1?"しっぽを振る":"まばたき"):activeLook.id==="dragon"?(activeLook.age===0?"耳をぴくぴく":"羽を動かす"):window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る"}</button>}
+        {frontWave&&<button type="button" onClick={()=>react(window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊んでいるよ！":"こんにちは！","wave")}>{window.RikaYouthWave?.select(activeLook)?.label||(window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-16.webp"?"ゲームで遊ぶ":window.RikaYouthWave?.select(activeLook)?.look==="preview/growth-lab/cutout/youth-11.webp"?"親指で応援":activeLook.id==="robot"&&activeLook.age===0?"アンテナを振る":activeLook.id==="dog"?"しっぽを振る":activeLook.id==="cat"?(activeLook.age===2?"まばたき":activeLook.age===0?"しっぽを振る":"前足であいさつ"):activeLook.id==="shisa"?(activeLook.age===1?"しっぽを振る":"まばたき"):activeLook.id==="dragon"?(activeLook.age===0?"耳をぴくぴく":"羽を動かす"):window.RikaYouthWave?.select(activeLook)?"手を振る":"正面で手を振る")}</button>}
       </div>
       <div className="buddy-room-care" role="group" aria-label="すみかでの行動">
         <button type="button" disabled={!!activeBasketShot} onClick={()=>placedProp?beachAction(placedProp):changeTab("家具")}>{basketAllowed?"ボールでシュート練習":placedProp?"家具で遊ぶ":"家具を置く"}</button>
